@@ -5,7 +5,6 @@ import { LISTS } from '../subs'
 import { HeaderCtx, type HeaderActions, type HeaderMode } from '../state/header'
 import BottomNav from '../components/BottomNav'
 import SubTabs from '../components/SubTabs'
-import Toast from '../components/Toast'
 import { BackIcon, PlusCircleIcon, SaveCheckIcon } from '../components/Icons'
 import Assessment from './Assessment'
 import Keepsake from './Keepsake'
@@ -15,7 +14,6 @@ import s from './SectionPage.module.css'
 export default function SectionPage() {
   const { sectionId, subId } = useParams()
   const nav = useNavigate()
-  const [toast, setToast] = useState('')
   const [mode, setMode] = useState<HeaderMode>('none')
   const actions = useRef<HeaderActions>({})
   const ctx = useMemo(() => ({ setMode, actions }), [])
@@ -54,8 +52,7 @@ export default function SectionPage() {
           {!editing && <SubTabs labels={sec.subs.map((x) => x.label)} active={idx} onChange={goSub} />}
           {body}
         </div>
-        <BottomNav onLocked={(l) => setToast(`「${l}」下一版開放`)} />
-        {toast && <Toast text={toast} onDone={() => setToast('')} />}
+        <BottomNav />
       </div>
     </HeaderCtx.Provider>
   )

@@ -1,0 +1,35 @@
+.page { padding: 28px 28px 120px; }
+.head { display: flex; justify-content: space-between; align-items: baseline; }
+.head h2 { margin: 0; font-size: 22px; font-weight: 700; }
+.head button { font-size: 12px; color: #3d9aa6; }
+.card { margin-top: 16px; padding: 30px 20px 14px; border-radius: 22px; background: linear-gradient(160deg, #c5eab5 0%, #f6e8a0 100%); box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+.row { margin-bottom: 22px; }
+.row h3 { margin: 0 0 6px; font-size: 16px; font-weight: 800; display: flex; align-items: baseline; gap: 4px; }
+.row h3 small { margin-left: auto; font-size: 10px; font-weight: 400; color: #555; }
+.track { height: 12px; border-radius: 6px; background: #b8b49d; overflow: hidden; }
+.track i { display: block; height: 100%; background: #ff8c2b; border-radius: 6px; transition: width .3s; }
+.row p { margin: 6px 0 0; font-size: 10px; line-height: 16px; }
+.sec { margin: 36px 0 14px 6px; font-size: 16px; font-weight: 700; }
+.mission { position: relative; display: flex; justify-content: space-between; align-items: center; width: 100%; text-align: left; background: #fff; border-radius: 20px; padding: 14px 18px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+.mission div { display: flex; flex-direction: column; min-width: 0; }
+.mission small { font-size: 12px; }
+.mission b { font-size: 16px; line-height: 24px; }
+.mission span { font-size: 10px; color: #747474; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mission em { font-style: normal; font-size: 34px; flex: none; margin-left: 8px; }
+.x { position: absolute; right: 14px; top: 14px; font-size: 18px; width: 28px; height: 28px; border-radius: 14px; border: 1.5px solid #222; line-height: 1; }
+.pop { margin-top: -6px; }
+.pop h4 { margin: 0 0 10px; font-size: 14px; }
+.pop h5 { margin: 12px 0 4px; font-size: 14px; }
+.pop p { margin: 0 0 8px; font-size: 12px; line-height: 22px; }
+.pop .tiny { font-size: 8px; line-height: 12px; color: #555; }
+.go { display: inline-block; margin-top: 8px; background: #c1e1ba; border-radius: 20px; padding: 8px 18px; font-size: 12px; font-weight: 700; }
+.plan { padding: 20px 20px 120px; }
+.theme { margin: 18px 6px 8px; font-size: 14px; }
+.place { border: 1px solid #8e8e8e; border-radius: 26px; padding: 18px 16px 16px; margin-bottom: 18px; }
+.place b { display: block; font-size: 14px; }
+.place u { display: block; font-size: 8px; color: #747474; margin: 2px 0 10px; }
+.place small { display: block; font-size: 10px; color: #747474; margin-top: 6px; }
+.place p { margin: 4px 0 0; font-size: 12px; line-height: 21px; }
+.empty { text-align: center; color: #747474; margin-top: 80px; }
+.export { display: block; width: 100%; height: 42px; border-radius: 21px; background: var(--primary); font-size: 16px; font-weight: 500; margin-top: 8px; }
+.link { display: block; margin: 16px auto 0; font-size: 12px; color: #747474; text-decoration: underline; }

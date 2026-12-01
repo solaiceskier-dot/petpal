@@ -1,7 +1,5 @@
-import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import BottomNav from '../components/BottomNav'
-import Toast from '../components/Toast'
 import f1 from '../assets/home/forest-1.svg'
 import f2 from '../assets/home/forest-2.svg'
 import f3 from '../assets/home/forest-3.svg'
@@ -14,9 +12,7 @@ import s from './Home.module.css'
 
 export default function Home() {
   const nav = useNavigate()
-  const [toast, setToast] = useState('')
   const go = (sec: string, sub: string) => nav(`/s/${sec}/${sub}`)
-  const soon = (l: string) => setToast(`「${l}」下一版開放`)
   return (
     <>
       <div className={s.page}>
@@ -52,10 +48,9 @@ export default function Home() {
           <span className={s.tag} style={{ left: 13.89, top: 140.09, background: 'var(--hollow)' }}>心靈樹洞</span>
         </button>
 
-        <button className={s.journey} onClick={() => soon('我的旅程')}>我的旅程</button>
+        <button className={s.journey} onClick={() => nav('/journey')}>我的旅程</button>
       </div>
-      <BottomNav onLocked={soon} />
-      {toast && <Toast text={toast} onDone={() => setToast('')} />}
+      <BottomNav />
     </>
   )
 }

@@ -1,5 +1,7 @@
 import { useContext, useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import type { Item, ListConfig, Mood, Pair } from '../subs'
+import type { ThemeId } from '../data/game'
 import { useStored, uid } from '../data/storage'
 import { useSeen } from '../state/progress'
 import { HeaderCtx } from '../state/header'
@@ -31,8 +33,13 @@ function Tip({ text, onClose }: { text: string; onClose: () => void }) {
   return <Modal onClose={onClose}><p style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{text}</p></Modal>
 }
 
+const THEME_OF: Record<string, ThemeId> = { '1': 'forest', '2': 'valley', '3': 'garden', '4': 'harbor', '5': 'hollow' }
+
 export default function ListSub({ cfg }: { cfg: ListConfig }) {
   const hdr = useContext(HeaderCtx)
+  const navigate = useNavigate()
+  const pendingGo = useRef<Item | null>(null)
+  const theme = THEME_OF[cfg.id[0]]
   const [items, setItems] = useStored<Item[]>(`list:${cfg.id}`, [])
   const [title, setTitle] = useStored<string>(`title:${cfg.id}`, cfg.title)
   const [introSeen, markIntro] = useSeen(`intro:${cfg.id}`)
@@ -152,11 +159,15 @@ export default function ListSub({ cfg }: { cfg: ListConfig }) {
 
   // ───────── 一般頁（含查詢） ─────────
   const results = cfg.search && q.trim() ? cfg.search.fake(q.trim()) : null
-  const goButton = (hint = cfg.go?.hint) => cfg.go && (
+  const goTo = (it: Item) => {
+    const f = cfg.fields.find((x) => x.type === 'area' && it[x.key])
+    navigate('/navigate', { state: { name: it.name, address: it.address, theme, label: f?.label, summary: f ? it[f.key] : undefined } })
+  }
+  const goButton = (it: Item, hint = cfg.go?.hint) => cfg.go && (
     <>
       <button className={u.btn} style={{ marginTop: 16 }}
-        onPointerEnter={(e) => { if (e.pointerType === 'mouse' && !goTipSeen) setGoTip(true) }}
-        onClick={() => { if (!goTipSeen) setGoTip(true) /* 導航頁下一版接上 */ }}>{cfg.go.label}</button>
+        onPointerEnter={(e) => { if (e.pointerType === 'mouse' && !goTipSeen) { pendingGo.current = null; setGoTip(true) } }}
+        onClick={() => { if (!goTipSeen) { pendingGo.current = it; setGoTip(true) } else goTo(it) }}>{cfg.go.label}</button>
       <p className={u.hint}>{hint}</p>
     </>
   )
@@ -205,7 +216,7 @@ export default function ListSub({ cfg }: { cfg: ListConfig }) {
             <button className={u.btn} style={{ marginTop: 16 }} onClick={() => setMoodEdit({ itemId: it.id, mood: null })}>新增心情</button>
           </>
         )}
-        {goButton()}
+        {goButton(it)}
         {mv && (
           <Modal onClose={() => setMoodView(null)} width={310} plain>
             <div style={{ margin: -12 }}>
@@ -268,7 +279,7 @@ export default function ListSub({ cfg }: { cfg: ListConfig }) {
       )}
 
       {help && <Modal onClose={() => setHelp(false)}><p style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{cfg.help}</p>{cfg.introFootnote && <p className={s.footnote} style={{ marginTop: 22 }}>{cfg.introFootnote}</p>}</Modal>}
-      {goTip && cfg.go?.tip && <Tip text={cfg.go.tip} onClose={() => { setGoTip(false); markGoTip() }} />}
+      {goTip && cfg.go?.tip && <Tip text={cfg.go.tip} onClose={() => { setGoTip(false); markGoTip(); const it = pendingGo.current; pendingGo.current = null; if (it) goTo(it) }} />}
       {genTip && cfg.generalTip && <Tip text={cfg.generalTip} onClose={() => { setGenTip(false); markGenTip() }} />}
       {moodEdit && (
         <RecordModal fields={MOOD_FIELDS} isNew={!moodEdit.mood} onClose={() => setMoodEdit(null)}
