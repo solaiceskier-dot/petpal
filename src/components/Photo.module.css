@@ -1,0 +1,5 @@
+.box { position: relative; width: 100%; border-radius: 12px; background: var(--bg); overflow: hidden; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.empty { display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--muted); }
+.empty em { font-style: normal; font-size: 10px; }
+.clear { position: absolute; top: 6px; right: 6px; width: 22px; height: 22px; border-radius: 11px; background: rgba(0,0,0,.45); color: #fff; font-size: 15px; line-height: 20px; }

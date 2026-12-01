@@ -1,0 +1,18 @@
+:root {
+  --primary: #95d1a2;
+  --bg: #f4f4f4;
+  --text: #222;
+  --muted: #747474;
+  --white: #fff;
+  --forest: #c1e1ba;
+  --forest-soft: #edf7eb;
+  --valley: #e1dfba;
+  --garden: #f8ccd7;
+  --harbor: #c5d7de;
+  --hollow: #e1cab1;
+  --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.1);
+  --font-zh: 'Noto Sans TC', -apple-system, 'PingFang TC', system-ui, sans-serif;
+  --font-head: -apple-system, 'SF Pro', system-ui, 'Noto Sans TC', sans-serif;
+  --accent: var(--forest);
+  --accent-soft: var(--forest-soft);
+}

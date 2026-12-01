@@ -1,0 +1,22 @@
+.page { padding: 20px 40px 120px; }
+.title { margin: 0; font-family: var(--font-head); font-size: 17px; font-weight: 600; line-height: 22px; letter-spacing: -.43px; }
+.titleRow { display: flex; align-items: center; gap: 4px; margin-bottom: 20px; }
+.help { display: inline-flex; color: var(--text); }
+.introText { margin: 26px 0 30px; font-size: 12px; line-height: 21px; white-space: pre-wrap; }
+.chart { position: relative; height: 261px; margin: 0 0 20px; }
+.yTop, .y0 { position: absolute; left: 0; font-size: 9px; color: #747474; line-height: 14px; }
+.yTop { top: -4px; } .y0 { top: 230px; }
+.pop { position: absolute; z-index: 4; display: flex; align-items: center; gap: 14px; width: 130px; height: 38px; padding: 0 10px 0 14px; border-radius: 19px; background: #fff; box-shadow: var(--shadow-card); justify-content: space-between; }
+.pop div { display: flex; flex-direction: column; line-height: 14px; }
+.pop small { font-size: 8px; color: var(--muted); } .pop b { font-size: 12px; }
+.dateRow { position: relative; display: flex; align-items: center; gap: 4px; margin-bottom: 14px; font-size: 12px; }
+.dateInput { position: absolute; left: 0; top: 20px; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.q { margin: 14px 0 12px; font-size: 12px; line-height: 21px; }
+.slider { position: relative; height: 34px; padding-top: 2px; }
+.val { position: absolute; top: 18px; transform: translateX(-50%); font-size: 10px; font-weight: 700; line-height: 16px; pointer-events: none; }
+.slider input { -webkit-appearance: none; appearance: none; width: 100%; height: 16px; margin: 0; border-radius: 8px; outline: none; background: linear-gradient(to right, var(--accent) 0 var(--p), var(--accent-soft) var(--p) 100%); touch-action: pan-y; }
+.slider input::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 8px; background: var(--primary); border: 0; }
+.slider input::-moz-range-thumb { width: 16px; height: 16px; border-radius: 8px; background: var(--primary); border: 0; }
+.total { text-align: center; margin: 8px 0 14px; }
+.sum { font-size: 28px; font-weight: 700; line-height: 34px; }
+.note { font-size: 8px; line-height: 18px; color: var(--muted); }

@@ -1,0 +1,7 @@
+.page { position: absolute; inset: 0; }
+.title { position: absolute; top: 0; left: 0; right: 0; height: 64px; margin: 0; padding-top: 5px; display: flex; align-items: center; justify-content: center; font-family: var(--font-head); font-size: 14px; font-weight: 600; line-height: 1.4; color: var(--text); }
+.zone { position: absolute; display: block; text-align: left; }
+.art, .abs { position: absolute; }
+.art img, .abs { position: absolute; display: block; max-width: none; }
+.tag { position: absolute; padding: 0 16px; border-radius: 20px; font-size: 14px; font-weight: 700; line-height: 32px; color: var(--text); white-space: nowrap; filter: drop-shadow(0 4px 2px rgba(0,0,0,.1)); }
+.journey { position: absolute; right: 25.1px; bottom: 115px; padding: 12px; width: 59.56px; border-radius: 40px; background: var(--primary); font-size: 12px; font-weight: 700; line-height: normal; color: #000; filter: drop-shadow(0 4px 4px rgba(0,0,0,.08)); z-index: 10; }

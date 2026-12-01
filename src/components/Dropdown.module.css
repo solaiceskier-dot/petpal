@@ -1,0 +1,4 @@
+.shield { position: fixed; inset: 0; z-index: 30; }
+.menu { position: absolute; z-index: 31; list-style: none; margin: 0; padding: 4px 16px; min-width: 203px; background: #fff; border-radius: 16px; box-shadow: 0 4px 16px rgba(0,0,0,.18); font-weight: 400; }
+.menu li { display: flex; align-items: center; justify-content: space-between; height: 32px; font-size: 12px; cursor: pointer; }
+.menu i { width: 8px; height: 8px; border-radius: 4px; background: var(--primary); }

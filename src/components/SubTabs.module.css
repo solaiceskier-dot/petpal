@@ -1,0 +1,5 @@
+.tabs { display: flex; gap: 37px; padding: 0 40px; height: 26px; white-space: nowrap; overflow-x: auto; overflow-y: hidden; }
+.tabs::-webkit-scrollbar { display: none; }
+.tabs button { position: relative; font-size: 12px; line-height: 21px; color: var(--muted); height: 21px; }
+.tabs .on { color: var(--text); }
+.tabs .on::after { content: ''; position: absolute; left: 0; right: 0; bottom: -4px; height: 3px; border-radius: 2px; background: var(--accent); }
