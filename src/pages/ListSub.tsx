@@ -1,118 +1,182 @@
-import { useEffect, useState } from 'react'
-import type { ListConfig, Item, Mood } from '../subs'
+import { useContext, useEffect, useRef, useState } from 'react'
+import type { Item, ListConfig, Mood, Pair } from '../subs'
 import { useStored, uid } from '../data/storage'
 import { useSeen } from '../state/progress'
+import { HeaderCtx } from '../state/header'
 import EditableText from '../components/EditableText'
 import SortableList from '../components/SortableList'
 import Modal from '../components/Modal'
 import Photo from '../components/Photo'
+import MultiPhoto from '../components/MultiPhoto'
+import PairList from '../components/PairList'
 import Dropdown from '../components/Dropdown'
+import Confirm from '../components/Confirm'
 import RecordModal from '../components/RecordModal'
-import { ChevronDownIcon, HelpIcon, PencilIcon, PlusIcon, SearchIcon } from '../components/Icons'
+import { ChevronDownIcon, HelpIcon, PencilIcon, SearchIcon, TrashIcon } from '../components/Icons'
 import u from '../components/ui.module.css'
 import s from './ListSub.module.css'
 
 const CN = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十']
 const MOOD_FIELDS = [
   { key: 'date', label: '日期', type: 'date' as const },
-  { key: 'text', label: '心情', type: 'area' as const, placeholder: '今天的心情…' },
-  { key: 'photo', label: '照片', type: 'photo' as const },
+  { key: 'text', label: '心情', type: 'area' as const },
+  { key: 'photo', label: '照片上傳', type: 'photo' as const },
 ]
 const mdate = (d: string) => (d ? d.slice(5).replace('-', '/') : '')
+const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
 
-function Intro({ title, text, button, onGo }: { title: string; text: string; button: string; onGo: () => void }) {
-  return (
-    <div className={s.page}>
-      <h2 className={s.title}>{title}</h2>
-      <p className={s.introText}>{text}</p>
-      <button className={u.btn} onClick={onGo}>{button}</button>
-    </div>
-  )
-}
+interface Draft { data: Item; isNew: boolean; base: string }
 
 function Tip({ text, onClose }: { text: string; onClose: () => void }) {
-  return <Modal onClose={onClose}><p style={{ margin: 0 }}>{text}</p></Modal>
+  return <Modal onClose={onClose}><p style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{text}</p></Modal>
 }
 
-export default function ListSub({ cfg, editId, setEditId }: { cfg: ListConfig; editId: string | null; setEditId: (id: string | null) => void }) {
-  const [items, setItems, updateItems] = useStored<Item[]>(`list:${cfg.id}`, [])
-  const [title, setTitle] = useStored<string>(`title:${cfg.id}`, cfg.defaultTitle)
+export default function ListSub({ cfg }: { cfg: ListConfig }) {
+  const hdr = useContext(HeaderCtx)
+  const [items, setItems] = useStored<Item[]>(`list:${cfg.id}`, [])
+  const [title, setTitle] = useStored<string>(`title:${cfg.id}`, cfg.title)
   const [introSeen, markIntro] = useSeen(`intro:${cfg.id}`)
   const [editTipSeen, markEditTip] = useSeen(`tip:${cfg.id}:edit`)
   const [goTipSeen, markGoTip] = useSeen(`tip:${cfg.id}:go`)
   const [genTipSeen, markGenTip] = useSeen(`tip:${cfg.id}:general`)
+
+  const [draft, setDraft] = useState<Draft | null>(null)
   const [help, setHelp] = useState(false)
   const [goTip, setGoTip] = useState(false)
-  const [q, setQ] = useState('')
-  const [added, setAdded] = useState<Record<string, string>>({})
-  const [menu, setMenu] = useState<string | null>(null)
-  const [moodEdit, setMoodEdit] = useState<{ itemId: string; mood: Mood | null } | null>(null)
-  const [moodView, setMoodView] = useState<{ itemId: string; moodId: string } | null>(null)
   const [genTip, setGenTip] = useState(false)
   const [editTip, setEditTip] = useState(false)
+  const [q, setQ] = useState('')
+  const [added, setAdded] = useState<Record<string, string>>({})
+  const [menu, setMenu] = useState(false)
+  const [askLeave, setAskLeave] = useState(false)
+  const [askDelete, setAskDelete] = useState(false)
+  const [moodEdit, setMoodEdit] = useState<{ itemId: string; mood: Mood | null } | null>(null)
+  const [moodView, setMoodView] = useState<{ itemId: string; moodId: string } | null>(null)
 
-  const patch = (id: string, p: Partial<Item>) => updateItems((l) => l.map((i) => (i.id === id ? { ...i, ...p } : i)))
+  const editing = !!draft
   const kindName = (kind: string, n: number) => `${kind}${CN[n] ?? n + 1}`
-
-  const add = (init: Partial<Item> = {}): string => {
-    const id = uid()
+  const makeItem = (init: Partial<Item> = {}): Item => {
     const kind = cfg.kindOptions?.[0]
-    const base: Item = { id, name: kind ? kindName(kind, items.filter((i) => i.kind === kind).length) : '', ...(kind ? { kind } : {}), ...init }
-    updateItems((l) => [...l, base])
-    return id
+    const n = items.filter((i) => (kind ? i.kind === kind : true)).length
+    const name = cfg.nameOptions ? cfg.defaultName : kindName(kind ?? cfg.defaultName, n)
+    return { id: uid(), name, ...(kind ? { kind } : {}), ...init }
   }
-  const startFromIntro = () => { markIntro(); const id = cfg.search ? null : add(); if (id) setEditId(id) }
+  const startNew = () => { const data = makeItem(); setDraft({ data, isNew: true, base: JSON.stringify(data) }) }
+  const startEdit = (it: Item) => setDraft({ data: it, isNew: false, base: JSON.stringify(it) })
+  const patch = (p: Partial<Item>) => setDraft((d) => (d ? { ...d, data: { ...d.data, ...p } } : d))
+  const dirty = !!draft && JSON.stringify(draft.data) !== draft.base
 
-  // 一次性提示：第一次進修改頁 / 第一次進一般頁
-  useEffect(() => { if (editId && introSeen && cfg.editTip && !editTipSeen) setEditTip(true) }, [editId]) // eslint-disable-line
-  useEffect(() => { if (!editId && introSeen && cfg.generalTip && !genTipSeen) setGenTip(true) }, [introSeen]) // eslint-disable-line
+  const save = () => {
+    if (!draft) return
+    const fallback = cfg.nameOptions ? cfg.defaultName : kindName(draft.data.kind ?? cfg.defaultName, 0)
+    const clean = { ...draft.data, name: draft.data.name.trim() || fallback }
+    setItems((l) => (draft.isNew ? [...l, clean] : l.map((i) => (i.id === clean.id ? clean : i))))
+    setDraft(null)
+  }
+  const back = () => { if (dirty) setAskLeave(true); else setDraft(null) }
 
-  if (!introSeen) return <Intro title={title} text={cfg.intro} button={cfg.introButton} onGo={startFromIntro} />
+  // 頁首右上角：一般頁 ⊕、修改頁 ✓
+  hdr.actions.current = { onBack: editing ? back : undefined, onAdd: startNew, onSave: save }
+  useEffect(() => { hdr.setMode(editing ? 'save' : introSeen ? 'add' : 'none') }, [editing, introSeen]) // eslint-disable-line
+  useEffect(() => () => hdr.setMode('none'), []) // eslint-disable-line
 
-  const fieldsFor = (it: Item) => (cfg.kindFields && it.kind ? cfg.fields.filter((f) => cfg.kindFields![it.kind!].includes(f.key)) : cfg.fields)
+  // 一次性提示：第一次進修改頁／第一次進一般頁
+  useEffect(() => { if (editing && cfg.editTip && !editTipSeen) setEditTip(true) }, [editing]) // eslint-disable-line
+  useEffect(() => { if (!editing && introSeen && items.length > 0 && cfg.generalTip && !genTipSeen) setGenTip(true) }, [editing, introSeen, items.length]) // eslint-disable-line
+  const listTop = useRef<HTMLDivElement>(null)
 
-  // ───────── 修改頁 ─────────
-  if (editId) {
-    const it = items.find((i) => i.id === editId)
-    if (!it) return null
-    const opts = cfg.nameOptions ?? cfg.kindOptions
+  const startFromIntro = () => { markIntro(); if (!cfg.search) startNew() }
+
+  // ───────── 引言 ─────────
+  if (!introSeen) {
     return (
-      <div className={s.page} style={{ paddingTop: 0 }}>
-        <div className={u.card} style={{ padding: '16px 16px 20px' }}>
-          <div className={s.nameRow}>
-            <input className={s.nameInput} value={it.name} placeholder={cfg.namePlaceholder}
-              onChange={(e) => patch(it.id, { name: e.target.value })} />
-            {it.badge && <span className={s.badge}>{cfg.search?.badge}</span>}
-            {opts && (
-              <span style={{ position: 'relative' }}>
-                <button className={u.iconBtn} onClick={() => setMenu('name')}><ChevronDownIcon /></button>
-                {menu === 'name' && <Dropdown options={opts} value={cfg.kindOptions ? it.kind : it.name} onClose={() => setMenu(null)} left={-170}
-                  onPick={(o) => {
-                    if (cfg.kindOptions) {
-                      const auto = new RegExp(`^(${cfg.kindOptions.join('|')})[${CN.join('')}]+$`).test(it.name) || !it.name
-                      patch(it.id, { kind: o, ...(auto ? { name: kindName(o, items.filter((x) => x.kind === o && x.id !== it.id).length) } : {}) })
-                    } else patch(it.id, { name: o === '自訂' ? '' : o })
-                  }} />}
-              </span>
-            )}
-          </div>
-          {fieldsFor(it).map((f) => (
-            <div key={f.key} style={{ marginTop: 12 }}>
-              <div className={u.name} style={{ marginBottom: 4 }}>{f.label}</div>
-              {f.type === 'photo' ? <Photo value={it[f.key]} onChange={(v) => patch(it.id, { [f.key]: v })} />
-                : f.type === 'area' ? <textarea className={u.input} rows={f.rows ?? 3} value={it[f.key] ?? ''} placeholder={f.placeholder} onChange={(e) => patch(it.id, { [f.key]: e.target.value })} />
-                : <input className={u.input} value={it[f.key] ?? ''} placeholder={f.placeholder} onChange={(e) => patch(it.id, { [f.key]: e.target.value })} />}
-            </div>
-          ))}
-        </div>
-        {editTip && cfg.editTip && <Tip text={cfg.editTip} onClose={() => { setEditTip(false); markEditTip() }} />}
+      <div className={s.page}>
+        <h2 className={s.title}>{title}</h2>
+        <p className={s.introText}>{cfg.intro}</p>
+        <button className={u.btn} onClick={startFromIntro}>{cfg.introButton}</button>
+        {cfg.introFootnote && <p className={s.footnote}>{cfg.introFootnote}</p>}
       </div>
     )
   }
 
-  // ───────── 一般頁 / 查詢 ─────────
+  const visibleFields = (it: Item) => (cfg.kindFields && it.kind ? cfg.fields.filter((f) => cfg.kindFields![it.kind!].includes(f.key)) : cfg.fields)
+  const Link = () => cfg.link ? <a className={s.link} href={cfg.link.href} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>{cfg.link.text}↗</a> : null
+
+  // ───────── 修改頁 ─────────
+  if (draft) {
+    const it = draft.data
+    const opts = cfg.nameOptions ?? cfg.kindOptions
+    return (
+      <div className={s.page} style={{ paddingTop: 16 }}>
+        <div className={u.card} style={{ padding: '16px 16px 22px' }}>
+          <div className={s.nameRow} style={{ position: 'relative' }}>
+            <input className={s.nameInput} style={{ flex: opts ? '0 1 auto' : 1, width: opts ? `${Math.max(it.name.length, 4) * 12 + 8}px` : undefined }} value={it.name}
+              placeholder={cfg.nameOptions ? '自訂標題' : cfg.defaultName} onChange={(e) => patch({ name: e.target.value })} />
+            {opts && (
+              <>
+                <button className={u.iconBtn} style={{ width: 20 }} onClick={() => setMenu(true)} aria-label="選單"><ChevronDownIcon width={16} height={16} /></button>
+                {menu && <Dropdown options={opts} value={cfg.kindOptions ? it.kind : undefined} onClose={() => setMenu(false)} left={0} top={28}
+                  onPick={(o) => {
+                    if (cfg.kindOptions) {
+                      const auto = new RegExp(`^(${cfg.kindOptions.join('|')})[${CN.join('')}]*$`).test(it.name) || !it.name
+                      const n = items.filter((x) => x.kind === o && x.id !== it.id).length
+                      patch({ kind: o, ...(auto ? { name: kindName(o, n) } : {}) })
+                    } else patch({ name: o === '自訂' ? '' : o })
+                  }} />}
+              </>
+            )}
+            {!opts && <Link />}
+          </div>
+          {visibleFields(it).map((f) => f.type === 'pairs' ? (
+            <PairList key={f.key} label={f.label} hints={f.hints!} value={it[f.key] as Pair[]} onChange={(v) => patch({ [f.key]: v })} />
+          ) : (
+            <div key={f.key}>
+              <div className={u.fieldLabel}>{f.label}</div>
+              {f.type === 'photo' ? <Photo value={it[f.key]} onChange={(v) => patch({ [f.key]: v })} />
+                : f.type === 'photos' ? <MultiPhoto value={it[f.key]} onChange={(v) => patch({ [f.key]: v })} />
+                : f.type === 'area' ? <textarea className={u.input} rows={3} style={{ minHeight: 69 }} value={it[f.key] ?? ''} onChange={(e) => patch({ [f.key]: e.target.value })} />
+                : <input className={u.input} value={it[f.key] ?? ''} onChange={(e) => patch({ [f.key]: e.target.value })} />}
+            </div>
+          ))}
+        </div>
+        <button className={s.trash} onClick={() => setAskDelete(true)} aria-label="刪除"><TrashIcon width={28} height={28} /></button>
+
+        {editTip && cfg.editTip && <Tip text={cfg.editTip} onClose={() => { setEditTip(false); markEditTip() }} />}
+        {askLeave && <Confirm text="尚未儲存，確定離開？" yesLabel="離開" noLabel="繼續編輯" onNo={() => setAskLeave(false)} onYes={() => { setAskLeave(false); setDraft(null) }} />}
+        {askDelete && <Confirm text={draft.isNew ? '確定放棄這張卡片？' : '確定刪除？'} yesLabel={draft.isNew ? '放棄' : '刪除'}
+          onNo={() => setAskDelete(false)}
+          onYes={() => { setAskDelete(false); if (!draft.isNew) setItems((l) => l.filter((i) => i.id !== it.id)); setDraft(null) }} />}
+      </div>
+    )
+  }
+
+  // ───────── 一般頁（含查詢） ─────────
   const results = cfg.search && q.trim() ? cfg.search.fake(q.trim()) : null
-  const onGo = () => { if (cfg.go && !goTipSeen) setGoTip(true) /* 導航頁下一版接上 */ }
+  const goButton = (hint = cfg.go?.hint) => cfg.go && (
+    <>
+      <button className={u.btn} style={{ marginTop: 16 }}
+        onPointerEnter={(e) => { if (e.pointerType === 'mouse' && !goTipSeen) setGoTip(true) }}
+        onClick={() => { if (!goTipSeen) setGoTip(true) /* 導航頁下一版接上 */ }}>{cfg.go.label}</button>
+      <p className={u.hint}>{hint}</p>
+    </>
+  )
+
+  const renderField = (it: Item, f: ListConfig['fields'][number]) => {
+    const label = f.cardLabel === undefined ? f.label : f.cardLabel
+    const val = it[f.key]
+    if (f.type === 'photo') return val ? <div key={f.key}>{label && <div className={u.label}>{label}</div>}<img src={val} alt="" className={s.cardPhoto} /></div> : null
+    if (f.type === 'photos') return (val as string[] | undefined)?.length ? <div key={f.key}>{(val as string[]).map((src, i) => <img key={i} src={src} alt="" className={s.cardPhoto} />)}</div> : null
+    if (f.type === 'pairs') return (
+      <div key={f.key}>
+        <div className={u.label}>{f.label}</div>
+        {((val as Pair[] | undefined) ?? []).filter((p) => p.a || p.b).map((p, i) => (
+          <div key={i} className={s.pairRow}><span>{p.a}</span><span>{p.b}</span></div>
+        ))}
+      </div>
+    )
+    if (label === false && !val) return null
+    return <div key={f.key}>{label !== false && <div className={u.label}>{label}</div>}<div className={u.value} style={label === false ? { marginTop: 14 } : undefined}>{val}</div></div>
+  }
 
   const renderCard = (it: Item) => {
     const mv = moodView && moodView.itemId === it.id ? it.moods?.find((m) => m.id === moodView.moodId) : null
@@ -120,40 +184,38 @@ export default function ListSub({ cfg, editId, setEditId }: { cfg: ListConfig; e
       <div className={u.card} style={{ padding: '16px 16px 18px' }}>
         <div className={s.nameRow}>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div className={s.cardName}>{it.name || cfg.namePlaceholder}</div>
-            {it.badge && <div className={s.badge}>{cfg.search?.badge}</div>}
+            <div className={s.cardName}>{it.name}</div>
+            <Link />
           </div>
-          <button className={u.iconBtn} onClick={() => setEditId(it.id)} aria-label="編輯"><PencilIcon width={16} height={16} /></button>
+          <button className={u.iconBtn} onClick={() => startEdit(it)} aria-label="編輯"><PencilIcon width={18} height={18} /></button>
         </div>
-        {fieldsFor(it).filter((f) => it[f.key]).map((f) => (
-          <div key={f.key}>
-            {f.type === 'photo'
-              ? <img src={it[f.key]} alt="" className={s.cardPhoto} />
-              : <><div className={u.label}>{f.label}</div><div className={u.value}>{it[f.key]}</div></>}
-          </div>
-        ))}
+        {visibleFields(it).map((f) => renderField(it, f))}
         {cfg.moods && (
           <>
-            <div className={s.moods}>
-              {(it.moods ?? []).map((m) => (
-                <button key={m.id} className={s.mood} onClick={() => setMoodView({ itemId: it.id, moodId: m.id })}>
-                  {m.photo ? <img src={m.photo} alt="" /> : <span>{m.text.slice(0, 4) || '心情'}</span>}
-                  <em>{mdate(m.date)}</em>
-                </button>
-              ))}
-            </div>
-            <button className={`${u.btn} ${u.ghost}`} style={{ height: 32, fontSize: 12, marginTop: 12 }} onClick={() => setMoodEdit({ itemId: it.id, mood: null })}>新增心情</button>
+            {(it.moods ?? []).length > 0 && (
+              <div className={s.moods}>
+                {it.moods!.map((m) => (
+                  <button key={m.id} className={s.mood} onClick={() => setMoodView({ itemId: it.id, moodId: m.id })}>
+                    <span className={s.moodImg}>{m.photo ? <img src={m.photo} alt="" /> : <em>{m.text.slice(0, 6) || '心情'}</em>}</span>
+                    <small>{mdate(m.date)}</small>
+                  </button>
+                ))}
+              </div>
+            )}
+            <button className={u.btn} style={{ marginTop: 16 }} onClick={() => setMoodEdit({ itemId: it.id, mood: null })}>新增心情</button>
           </>
         )}
-        {cfg.go && (!cfg.kindFields || it.kind === '地點') && <button className={u.btn} style={{ marginTop: 16 }} onClick={onGo}>{cfg.go.label}</button>}
+        {goButton()}
         {mv && (
-          <Modal onClose={() => setMoodView(null)} width={310}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <b>{mdate(mv.date)}</b>
-              <button className={u.iconBtn} onClick={() => { setMoodView(null); setMoodEdit({ itemId: it.id, mood: mv }) }}><PencilIcon width={16} height={16} /></button>
+          <Modal onClose={() => setMoodView(null)} width={310} plain>
+            <div style={{ margin: -12 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <span style={{ fontSize: 12 }}>{mdate(mv.date)}</span>
+                <button className={u.iconBtn} onClick={() => { setMoodView(null); setMoodEdit({ itemId: it.id, mood: mv }) }} aria-label="編輯"><PencilIcon width={18} height={18} /></button>
+              </div>
+              <p style={{ margin: '10px 0', whiteSpace: 'pre-wrap' }}>{mv.text}</p>
+              {mv.photo && <img src={mv.photo} alt="" className={s.cardPhoto} style={{ marginTop: 0 }} />}
             </div>
-            <p style={{ margin: '6px 0 10px', whiteSpace: 'pre-wrap' }}>{mv.text}</p>
-            {mv.photo && <img src={mv.photo} alt="" className={s.cardPhoto} style={{ marginTop: 0 }} />}
           </Modal>
         )}
       </div>
@@ -161,18 +223,16 @@ export default function ListSub({ cfg, editId, setEditId }: { cfg: ListConfig; e
   }
 
   return (
-    <div className={s.page}>
+    <div className={s.page} ref={listTop}>
       <div className={s.titleRow}>
         <h2 className={s.title}><EditableText value={title} onSave={setTitle} /></h2>
-        <button className={s.help} onClick={() => setHelp(true)} aria-label="說明"><HelpIcon /></button>
-        <span style={{ flex: 1 }} />
-        <button className={s.plus} onClick={() => setEditId(add())} aria-label="新增"><PlusIcon width={18} height={18} /></button>
+        <button className={s.help} onClick={() => setHelp(true)} aria-label="說明"><HelpIcon width={20} height={20} /></button>
       </div>
 
       {cfg.search && (
         <label className={s.search}>
-          <SearchIcon width={14} height={14} />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={cfg.search.placeholder} />
+          <SearchIcon width={20} height={20} />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="查詢" />
         </label>
       )}
 
@@ -184,35 +244,44 @@ export default function ListSub({ cfg, editId, setEditId }: { cfg: ListConfig; e
             return (
               <div className={u.card} key={key} style={{ padding: '16px 16px 18px' }}>
                 <div className={s.cardName}>{r.name}</div>
-                {cfg.search!.badge && <div className={s.badge}>{cfg.search!.badge}</div>}
-                {cfg.fields.filter((f) => r[f.key]).map((f) => (
-                  <div key={f.key}><div className={u.label}>{f.label}</div><div className={u.value}>{r[f.key]}</div></div>
-                ))}
-                <button className={u.btn} style={{ marginTop: 16 }} onClick={() => {
-                  if (addedId) setEditId(addedId)
-                  else setAdded((a) => ({ ...a, [key]: add({ ...r, badge: !!cfg.search!.badge }) }))
-                }}>{addedId ? '前往編輯' : '加入清單'}</button>
+                <Link />
+                {cfg.fields.filter((f) => cfg.search!.previewKeys.includes(f.key)).map((f) => renderField(r as Item, f))}
+                {addedId ? (
+                  <button className={`${u.btn} ${u.ghost}`} style={{ marginTop: 16 }} onClick={() => { const it = items.find((x) => x.id === addedId); if (it) startEdit(it) }}>前往編輯</button>
+                ) : (
+                  <>
+                    <button className={u.btn} style={{ marginTop: 16 }} onClick={() => {
+                      const it = makeItem({ ...r })
+                      setItems((l) => [...l, it]); setAdded((a) => ({ ...a, [key]: it.id }))
+                    }}>加入清單</button>
+                    <p className={u.hint}>加入清單，填寫更多資訊</p>
+                  </>
+                )}
               </div>
             )
           })}
         </div>
       ) : items.length === 0 ? (
-        <p className={s.empty}>還沒有資料，按右上角「＋」新增{cfg.search ? '，或用上面的搜尋加入。' : '。'}</p>
+        <p className={s.empty}>還沒有資料，按右上角「⊕」新增{cfg.search ? '，或用上面的查詢加入。' : '。'}</p>
       ) : (
         <SortableList items={items} onChange={setItems} render={renderCard} />
       )}
 
-      {help && <Modal onClose={() => setHelp(false)}><p style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{cfg.help}</p></Modal>}
-      {goTip && cfg.go && <Tip text={cfg.go.tip} onClose={() => { setGoTip(false); markGoTip() }} />}
+      {help && <Modal onClose={() => setHelp(false)}><p style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{cfg.help}</p>{cfg.introFootnote && <p className={s.footnote} style={{ marginTop: 22 }}>{cfg.introFootnote}</p>}</Modal>}
+      {goTip && cfg.go?.tip && <Tip text={cfg.go.tip} onClose={() => { setGoTip(false); markGoTip() }} />}
       {genTip && cfg.generalTip && <Tip text={cfg.generalTip} onClose={() => { setGenTip(false); markGenTip() }} />}
       {moodEdit && (
-        <RecordModal fields={MOOD_FIELDS} onClose={() => setMoodEdit(null)}
-          initial={moodEdit.mood ? { date: moodEdit.mood.date, text: moodEdit.mood.text, photo: moodEdit.mood.photo } : { date: new Date().toISOString().slice(0, 10), text: '', photo: '' }}
-          onDelete={moodEdit.mood ? () => { const mid = moodEdit.mood!.id; patch(moodEdit.itemId, { moods: (items.find((i) => i.id === moodEdit.itemId)?.moods ?? []).filter((m) => m.id !== mid) }); setMoodEdit(null) } : undefined}
+        <RecordModal fields={MOOD_FIELDS} isNew={!moodEdit.mood} onClose={() => setMoodEdit(null)}
+          initial={moodEdit.mood ? { date: moodEdit.mood.date, text: moodEdit.mood.text, photo: moodEdit.mood.photo } : { date: todayStr(), text: '', photo: '' }}
+          onDelete={() => { const mid = moodEdit.mood!.id; setItems((l) => l.map((i) => (i.id === moodEdit.itemId ? { ...i, moods: (i.moods ?? []).filter((m) => m.id !== mid) } : i))); setMoodEdit(null) }}
           onSave={(v) => {
-            const cur = items.find((i) => i.id === moodEdit.itemId)?.moods ?? []
-            const next = moodEdit.mood ? cur.map((m) => (m.id === moodEdit.mood!.id ? { ...m, ...v } as Mood : m)) : [...cur, { id: uid(), date: v.date, text: v.text, photo: v.photo }]
-            patch(moodEdit.itemId, { moods: next }); setMoodEdit(null)
+            setItems((l) => l.map((i) => {
+              if (i.id !== moodEdit.itemId) return i
+              const cur = i.moods ?? []
+              const next = moodEdit.mood ? cur.map((m) => (m.id === moodEdit.mood!.id ? { ...m, ...v } as Mood : m)) : [...cur, { id: uid(), date: v.date, text: v.text, photo: v.photo }]
+              return { ...i, moods: next }
+            }))
+            setMoodEdit(null)
           }} />
       )}
     </div>

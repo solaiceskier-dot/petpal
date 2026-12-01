@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { CameraIcon } from './Icons'
+import { UploadIcon } from './Icons'
 import s from './Photo.module.css'
 
 /** 縮圖壓縮後存成 dataURL（localStorage 約 5MB 上限） */
@@ -20,11 +20,12 @@ export function compressImage(file: File, max = 720, quality = 0.72): Promise<st
   })
 }
 
+/** 單張照片上傳（心情、紀錄、親友、地點） */
 export default function Photo({ value, onChange, height = 157 }: { value?: string; onChange: (v: string) => void; height?: number }) {
   const ref = useRef<HTMLInputElement>(null)
   return (
     <div className={s.box} style={{ height }} onClick={() => ref.current?.click()}>
-      {value ? <img src={value} alt="" /> : <span className={s.empty}><CameraIcon /><em>上傳照片</em></span>}
+      {value ? <img src={value} alt="" /> : <span className={s.empty}><UploadIcon /></span>}
       {value && <button className={s.clear} onClick={(e) => { e.stopPropagation(); onChange('') }} aria-label="移除照片">×</button>}
       <input ref={ref} type="file" accept="image/*" hidden onChange={async (e) => {
         const f = e.target.files?.[0]; e.target.value = ''

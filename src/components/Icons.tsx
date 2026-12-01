@@ -9,3 +9,7 @@ export const SearchIcon = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><cir
 export const CheckIcon = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><path d="m4 10.5 4 4L16 6" strokeWidth={2} /></svg>
 export const ChevronDownIcon = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><path d="m5 8 5 5 5-5" strokeWidth={2} /></svg>
 export const CameraIcon = (p: SVGProps<SVGSVGElement>) => <svg {...base({ width: 28, height: 28, ...p })}><path d="M3 7h3l1.2-2h5.6L14 7h3v9H3z" /><circle cx="10" cy="11.3" r="2.6" /></svg>
+export const PlusCircleIcon = (p: SVGProps<SVGSVGElement>) => <svg {...base({ width: 24, height: 24, viewBox: '0 0 24 24', ...p })}><circle cx="12" cy="12" r="10" strokeWidth={2} /><path d="M12 7v10M7 12h10" strokeWidth={2} /></svg>
+export const SmallPlusCircleIcon = (p: SVGProps<SVGSVGElement>) => <svg {...base({ width: 18, height: 18, viewBox: '0 0 18 18', ...p })}><circle cx="9" cy="9" r="7.5" /><path d="M9 5.5v7M5.5 9h7" /></svg>
+export const UploadIcon = (p: SVGProps<SVGSVGElement>) => <svg {...base({ width: 32, height: 32, viewBox: '0 0 32 32', strokeWidth: 2, ...p })}><path d="M16 21V6M10 11.5 16 6l6 5.5M5 18v8h22v-8" /></svg>
+export const SaveCheckIcon = (p: SVGProps<SVGSVGElement>) => <svg {...base({ width: 24, height: 24, viewBox: '0 0 24 24', strokeWidth: 1.8, ...p })}><path d="m4 12.5 5.5 5.5L20 6.5" /></svg>

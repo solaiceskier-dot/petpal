@@ -16,24 +16,28 @@ const QUESTIONS = [
   ['好日子是否多於壞日子', '最近一段時間，開心舒適的日子有沒有多於狀況不好的日子？難受、不舒服的日子是否越來越頻繁？'],
 ]
 const INTRO = '我們朝夕和親愛的毛孩相處，走進獸醫診間時卻往往不知道怎麼精準說明毛孩的生活狀況。\n\n5H2M（HHHHHMM）寵物生活品質評估量表在2004年由獸醫學家Alice Villalobos開發，讓飼主可以簡易評估毛孩的生活品質，跟獸醫溝通醫療決定、安寧照護時也更有客觀依據。'
-const HELP = '5H2M 量表包含疼痛、進食、水分補充、身體清潔、快樂與情緒、行動能力，以及好日子是否多於壞日子，共 7 個面向。每項 0–10 分，10 分代表狀況最好，總分 70 分。\n\n定期記錄，可以看出毛孩生活品質的變化。'
+const HELP = INTRO
 const TIPS = {
-  score: '左右滑動綠色滑桿，為各個項目計分。0 分最差、10 分最好。',
-  total: '7 個項目的分數加總就是總分（滿分 70 分）。總分 35 分以上，代表生活品質不錯。',
-  add: '選好日期、評完分數後，按「加入記錄」，就會在上方圖表新增一筆記錄。',
+  score: '評估表有七大項目，請仔細回想近期毛孩的狀況，給予1-10的評分。\n\n10分為狀況良好，0分為狀況不佳。',
+  total: '總分35分以上代表生活品質不錯，分數低於35或是持續下滑代表需要多加注意。',
+  usage: '你可以在這裡查看每次填寫的分數，或者修改記錄。看診時也可以帶著這份趨勢表，讓獸醫更加清楚毛孩的狀況。',
 }
 interface Rec { id: string; date: string; scores: number[] }
-const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
+const pad = (n: number) => String(n).padStart(2, '0')
+const fmt = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+const parse = (s: string) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d) }
+const today = () => fmt(new Date())
 const md = (d: string) => d.slice(5).replace('-', '/')
 const total = (a: number[]) => a.reduce((x, y) => x + y, 0)
+/** 當週：週日～週六（與 Figma 11/01～11/07 一致） */
+const weekOf = (date: string) => { const d = parse(date); const s0 = new Date(d); s0.setDate(d.getDate() - d.getDay()); return Array.from({ length: 7 }, (_, i) => { const x = new Date(s0); x.setDate(s0.getDate() + i); return fmt(x) }) }
 
-function Chart({ recs, selId, onSelect, onDelete }: { recs: Rec[]; selId: string | null; onSelect: (id: string | null) => void; onDelete: (id: string) => void }) {
+function Chart({ week, recs, selId, onSelect, onDelete }: { week: string[]; recs: Rec[]; selId: string | null; onSelect: (id: string | null) => void; onDelete: (id: string) => void }) {
   const W = 310, H = 241, L = 14, R = 306
-  const sorted = [...recs].sort((a, b) => a.date.localeCompare(b.date))
-  const t0 = sorted.length ? +new Date(sorted[0].date) : 0, t1 = sorted.length ? +new Date(sorted[sorted.length - 1].date) : 0
-  const px = (d: string) => (t1 === t0 ? (L + R) / 2 : L + 18 + ((+new Date(d) - t0) / (t1 - t0)) * (R - L - 36))
+  const inWeek = recs.filter((r) => week.includes(r.date)).sort((a, b) => a.date.localeCompare(b.date))
+  const px = (d: string) => L + 20 + (week.indexOf(d) / 6) * (R - L - 40)
   const py = (sc: number) => H - (sc / 70) * H
-  const pts = sorted.map((r) => ({ r, x: px(r.date), y: py(total(r.scores)) }))
+  const pts = inWeek.map((r) => ({ r, x: px(r.date), y: py(total(r.scores)) }))
   const sel = pts.find((p) => p.r.id === selId)
   return (
     <div className={s.chart} onClick={() => onSelect(null)}>
@@ -47,8 +51,8 @@ function Chart({ recs, selId, onSelect, onDelete }: { recs: Rec[]; selId: string
             <circle cx={p.x} cy={p.y} r={p.r.id === selId ? 6 : 4.5} fill="var(--primary)" />
           </g>
         ))}
-        <text x={L} y={H + 14} fontSize="9" fill="#747474">{sorted.length ? md(sorted[0].date) : '11/01'}</text>
-        <text x={R} y={H + 14} fontSize="9" fill="#747474" textAnchor="end">{sorted.length > 1 ? md(sorted[sorted.length - 1].date) : '11/07'}</text>
+        <text x={L} y={H + 14} fontSize="9" fill="#747474">{md(week[0])}</text>
+        <text x={R} y={H + 14} fontSize="9" fill="#747474" textAnchor="end">{md(week[6])}</text>
       </svg>
       {sel && (
         <div className={s.pop} style={{ left: Math.min(Math.max(sel.x - 40, 0), W - 140), top: Math.max(sel.y - 50, 0) }} onClick={(e) => e.stopPropagation()}>
@@ -84,6 +88,7 @@ export default function Assessment() {
     )
   }
   const sum = total(scores)
+  const chartVisible = !firstUse || recs.length > 0
   const select = (id: string | null) => {
     setSel(id)
     const r = recs.find((x) => x.id === id)
@@ -93,10 +98,10 @@ export default function Assessment() {
     <div className={s.page}>
       <div className={s.titleRow}>
         <h2 className={s.title}>寵物生活品質評估量表（5H2M）</h2>
-        <button className={s.help} onClick={() => setHelp(true)} aria-label="說明"><HelpIcon /></button>
+        <button className={s.help} onClick={() => setHelp(true)} aria-label="說明"><HelpIcon width={20} height={20} /></button>
       </div>
 
-      {!firstUse && <Chart recs={recs} selId={sel} onSelect={select} onDelete={(id) => { setRecs((l) => l.filter((r) => r.id !== id)); setSel(null) }} />}
+      {chartVisible && <Chart week={weekOf(date)} recs={recs} selId={sel} onSelect={select} onDelete={(id) => { setRecs((l) => l.filter((r) => r.id !== id)); setSel(null) }} />}
 
       <div className={s.dateRow}>
         <b>{date.replace(/-/g, '/')}</b>
@@ -119,15 +124,15 @@ export default function Assessment() {
 
       <div className={s.total} onClick={() => showTip('total')}>
         <div className={s.sum}>{sum}/70</div>
-        <div className={s.note}>{sum >= 35 ? '總分35分以上，生活品質不錯' : '總分未滿35分，建議與獸醫討論照護安排'}</div>
+        <div className={s.note}>總分35分以上，生活品質不錯</div>
       </div>
       <button className={u.btn} onClick={() => {
         setRecs((l) => [...l.filter((r) => r.date !== date), { id: uid(), date, scores: [...scores] }])
-        setSel(null); showTip('add')
+        setSel(null); showTip('usage')
       }}>加入記錄</button>
 
       {help && <Modal onClose={() => setHelp(false)}><p style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{HELP}</p></Modal>}
-      {tip && <Modal onClose={() => setTip(null)}><p style={{ margin: 0 }}>{TIPS[tip]}</p></Modal>}
+      {tip && <Modal onClose={() => setTip(null)}><p style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{TIPS[tip]}</p></Modal>}
     </div>
   )
 }

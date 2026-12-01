@@ -1,4 +1,4 @@
-.box { position: relative; width: 100%; border-radius: 12px; background: var(--bg); overflow: hidden; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.box { position: relative; width: 100%; border-radius: 12px; background: var(--accent-soft, var(--bg)); overflow: hidden; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .box img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .empty { display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--muted); }
 .empty em { font-style: normal; font-size: 10px; }

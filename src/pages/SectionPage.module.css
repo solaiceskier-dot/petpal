@@ -2,3 +2,4 @@
 .header { position: relative; height: 64px; display: flex; align-items: center; justify-content: center; padding-top: 5px; }
 .header h1 { margin: 0; font-family: var(--font-head); font-size: 14px; font-weight: 600; line-height: 1.4; }
 .back { position: absolute; left: 22px; top: 21px; display: inline-flex; color: #000; }
+.right { position: absolute; right: 22px; top: 19px; display: inline-flex; color: #000; }

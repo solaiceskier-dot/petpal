@@ -1,6 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
+import { CLEAR_ON_LOAD } from '../config'
 
 const PREFIX = 'petpal:v1:'
+
+if (CLEAR_ON_LOAD) {
+  try {
+    Object.keys(localStorage).filter((k) => k.startsWith(PREFIX)).forEach((k) => localStorage.removeItem(k))
+  } catch { /* ignore */ }
+}
 
 export function load<T>(key: string, fallback: T): T {
   try {
