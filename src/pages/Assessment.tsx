@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useStored, uid } from '../data/storage'
 import { hasSeen, markSeen, useSeen } from '../state/progress'
 import Modal from '../components/Modal'
-import { HelpIcon, PencilIcon, TrashIcon } from '../components/Icons'
+import { CalendarIcon, HelpIcon, TrashIcon } from '../components/Icons'
 import u from '../components/ui.module.css'
 import s from './Assessment.module.css'
 
@@ -16,7 +16,16 @@ const QUESTIONS = [
   ['好日子是否多於壞日子', '最近一段時間，開心舒適的日子有沒有多於狀況不好的日子？難受、不舒服的日子是否越來越頻繁？'],
 ]
 const INTRO = '我們朝夕和親愛的毛孩相處，走進獸醫診間時卻往往不知道怎麼精準說明毛孩的生活狀況。\n\n5H2M（HHHHHMM）寵物生活品質評估量表在2004年由獸醫學家Alice Villalobos開發，讓飼主可以簡易評估毛孩的生活品質，跟獸醫溝通醫療決定、安寧照護時也更有客觀依據。'
-const HELP = '我們朝夕和親愛的毛孩相處，走進獸醫診間時卻往往不知道怎麼精準說明毛孩的生活狀況。5H2M（HHHHHMM）寵物生活品質評估量表在2004年由獸醫學家Alice Villalobos開發，讓飼主可以簡易評估毛孩的生活品質，跟獸醫溝通醫療決定、安寧照護時也更有客觀依據。評估表有七大項目，請仔細回想近期毛孩的狀況，給予1-10的評分。\n10分為狀況良好，0分為狀況不佳。\n總分35分以上代表生活品質不錯，分數低於35或是持續下滑代表需要多加注意。'
+const HelpBody = (): ReactNode => (
+  <div style={{ fontSize: 12, lineHeight: '26px' }}>
+    <p style={{ margin: '0 0 26px' }}>我們朝夕和親愛的毛孩相處，走進獸醫診間時卻往往不知道怎麼精準說明毛孩的生活狀況。</p>
+    <p style={{ margin: '0 0 26px' }}>5H2M（HHHHHMM）寵物生活品質評估量表在2004年由獸醫學家Alice Villalobos開發，讓飼主可以簡易評估毛孩的生活品質，跟獸醫溝通醫療決定、安寧照護時也更有客觀依據。</p>
+    <ul style={{ margin: 0, padding: 0, listStyle: 'none' }}>
+      <li style={{ display: 'flex', gap: 8, marginBottom: 26 }}><span>・</span><span>評估表有七大項目，請仔細回想近期毛孩的狀況，給予1-10的評分。</span></li>
+      <li style={{ display: 'flex', gap: 8 }}><span>・</span><span>10分為狀況良好，0分為狀況不佳。</span></li>
+    </ul>
+  </div>
+)
 const TIPS = {
   score: '評估表有七大項目，請仔細回想近期毛孩的狀況，給予1-10的評分。\n\n10分為狀況良好，0分為狀況不佳。',
   total: '總分35分以上代表生活品質不錯，分數低於35或是持續下滑代表需要多加注意。',
@@ -32,21 +41,19 @@ const total = (a: number[]) => a.reduce((x, y) => x + y, 0)
 /** 當週：週日～週六（與 Figma 11/01～11/07 一致） */
 const weekOf = (date: string) => { const d = parse(date); const s0 = new Date(d); s0.setDate(d.getDate() - d.getDay()); return Array.from({ length: 7 }, (_, i) => { const x = new Date(s0); x.setDate(s0.getDate() + i); return fmt(x) }) }
 
-function Chart({ week, recs, selId, onSelect, onDelete, onShiftWeek }: { week: string[]; recs: Rec[]; selId: string | null; onSelect: (id: string | null) => void; onDelete: (id: string) => void; onShiftWeek: (dir: 1 | -1) => void }) {
-  const W = 310, H = 150, L = 14, R = 306
+const WEEKS_BACK = 26
+const SLIDE = 310
+
+/** 單一週的折線圖 */
+function WeekChart({ week, recs, selId, onSelect, onDelete }: { week: string[]; recs: Rec[]; selId: string | null; onSelect: (id: string | null) => void; onDelete: (id: string) => void }) {
+  const W = SLIDE, H = 150, L = 14, R = 306
   const inWeek = recs.filter((r) => week.includes(r.date)).sort((a, b) => a.date.localeCompare(b.date))
   const px = (d: string) => L + 20 + (week.indexOf(d) / 6) * (R - L - 40)
   const py = (sc: number) => H - (sc / 70) * H
   const pts = inWeek.map((r) => ({ r, x: px(r.date), y: py(total(r.scores)) }))
   const sel = pts.find((p) => p.r.id === selId)
-  const down = useRef<number | null>(null)
   return (
-    <div className={s.chart} data-noswipe style={{ touchAction: 'pan-y' }}
-      onPointerDown={(e) => { down.current = e.clientX }}
-      onPointerMove={(e) => { if (down.current != null && Math.abs(e.clientX - down.current) > 10 && !e.currentTarget.hasPointerCapture(e.pointerId)) { try { e.currentTarget.setPointerCapture(e.pointerId) } catch { /* ignore */ } } }}
-      onPointerUp={(e) => { if (down.current != null) { const dx = e.clientX - down.current; if (Math.abs(dx) > 40) onShiftWeek(dx < 0 ? 1 : -1) } down.current = null }}
-      onPointerCancel={() => { down.current = null }}
-      onClick={() => onSelect(null)}>
+    <div className={s.slide} onClick={() => onSelect(null)}>
       <span className={s.yTop}>70</span><span className={s.y0} style={{ top: H - 12 }}>0</span>
       <svg width={W} height={H + 20} viewBox={`0 0 ${W} ${H + 20}`}>
         <path d={`M${L} 0V${H}H${R}`} stroke="#222" strokeWidth="1" fill="none" />
@@ -55,7 +62,7 @@ function Chart({ week, recs, selId, onSelect, onDelete, onShiftWeek }: { week: s
         {pts.map((p) => (
           <g key={p.r.id} onClick={(e) => { e.stopPropagation(); onSelect(p.r.id) }} style={{ cursor: 'pointer' }}>
             <circle cx={p.x} cy={p.y} r="14" fill="transparent" />
-            <circle cx={p.x} cy={p.y} r={p.r.id === selId ? 6.5 : 4.5} fill="var(--primary)" />
+            <circle cx={p.x} cy={p.y} r={p.r.id === selId ? 7 : 5} fill="var(--accent)" />
           </g>
         ))}
         <text x={L} y={H + 16} fontSize="9" fill="#747474">{md(week[0])}</text>
@@ -68,6 +75,60 @@ function Chart({ week, recs, selId, onSelect, onDelete, onShiftWeek }: { week: s
           <button className={u.iconBtn} onClick={() => onDelete(sel.r.id)} aria-label="刪除記錄"><TrashIcon width={16} height={16} /></button>
         </div>
       )}
+    </div>
+  )
+}
+
+/** 可橫向捲動的週軌道：原生觸控／觸控板橫向滑動＋滑鼠拖曳；捲動停下時回報目前是哪一週 */
+function WeekRail({ date, today: t0, recs, selId, onSelect, onDelete, onWeekChange }: { date: string; today: string; recs: Rec[]; selId: string | null; onSelect: (id: string | null) => void; onDelete: (id: string) => void; onWeekChange: (idx: number) => void }) {
+  const weeks = useMemo(() => { const cur = weekOf(t0); return Array.from({ length: WEEKS_BACK }, (_, i) => { const d = parse(cur[0]); d.setDate(d.getDate() - (WEEKS_BACK - 1 - i) * 7); return weekOf(fmt(d)) }) }, [t0])
+  const idxOf = (d: string) => Math.max(0, weeks.findIndex((w) => w.includes(d)))
+  const railRef = useRef<HTMLDivElement>(null)
+  const settle = useRef<number | undefined>(undefined)
+  const drag = useRef<{ x: number; left: number; moved: boolean } | null>(null)
+  const programmatic = useRef(false)
+  const want = idxOf(date)
+
+  // 初始直接停在本週
+  useLayoutEffect(() => { const el = railRef.current; if (el) el.scrollLeft = want * SLIDE }, []) // eslint-disable-line
+  // 日期被箭頭／日期框／點資料點改掉時，軌道捲到對應的那一週
+  useEffect(() => {
+    const el = railRef.current; if (!el) return
+    if (Math.round(el.scrollLeft / SLIDE) !== want) {
+      programmatic.current = true
+      el.scrollTo({ left: want * SLIDE, behavior: 'smooth' })
+      window.setTimeout(() => { programmatic.current = false }, 500)
+    }
+  }, [want])
+
+  const report = () => {
+    const el = railRef.current; if (!el || programmatic.current || drag.current) return
+    const i = Math.round(el.scrollLeft / SLIDE)
+    if (i !== want) onWeekChange(i)
+  }
+  return (
+    <div className={s.rail} data-noswipe ref={railRef}
+      onScroll={() => { window.clearTimeout(settle.current); settle.current = window.setTimeout(report, 140) }}
+      onPointerDown={(e) => { if (e.pointerType === 'mouse') drag.current = { x: e.clientX, left: railRef.current!.scrollLeft, moved: false } }}
+      onPointerMove={(e) => {
+        const d = drag.current; if (!d) return
+        const dx = e.clientX - d.x
+        if (!d.moved && Math.abs(dx) > 5) { d.moved = true; railRef.current!.classList.add(s.dragging); railRef.current!.setPointerCapture(e.pointerId) }
+        if (d.moved) railRef.current!.scrollLeft = d.left - dx
+      }}
+      onPointerUp={(e) => {
+        const d = drag.current; drag.current = null
+        const el = railRef.current!
+        if (d?.moved) {
+          el.classList.remove(s.dragging)
+          try { el.releasePointerCapture(e.pointerId) } catch { /* ignore */ }
+          const target = Math.min(weeks.length - 1, Math.max(0, Math.round(el.scrollLeft / SLIDE)))
+          el.scrollTo({ left: target * SLIDE, behavior: 'smooth' })
+          window.clearTimeout(settle.current); settle.current = window.setTimeout(() => { if (target !== want) onWeekChange(target) }, 320)
+        }
+      }}
+      onClickCapture={(e) => { if (drag.current?.moved) { e.stopPropagation(); e.preventDefault() } }}>
+      {weeks.map((w) => <WeekChart key={w[0]} week={w} recs={recs} selId={selId} onSelect={onSelect} onDelete={onDelete} />)}
     </div>
   )
 }
@@ -120,13 +181,13 @@ export default function Assessment() {
           <button className={s.help} onClick={() => setHelp(true)} aria-label="說明"><HelpIcon width={20} height={20} /></button>
         </div>
 
-        {chartVisible && <Chart week={weekOf(date)} recs={recs} selId={sel} onSelect={select} onDelete={(id) => { setRecs((l) => l.filter((r) => r.id !== id)); setSel(null) }}
-          onShiftWeek={(dir) => { const d = parse(date); d.setDate(d.getDate() + dir * 7); const nd = fmt(d); if (dir > 0 && weekOf(date)[6] >= t0) return; setDate(nd > t0 ? t0 : nd); setSel(null) }} />}
+        {chartVisible && <WeekRail date={date} today={t0} recs={recs} selId={sel} onSelect={select} onDelete={(id) => { setRecs((l) => l.filter((r) => r.id !== id)); setSel(null) }}
+          onWeekChange={(i) => { const cur = weekOf(t0); const base = parse(cur[0]); base.setDate(base.getDate() - (WEEKS_BACK - 1 - i) * 7); const target = weekOf(fmt(base)); const nd = target[parse(date).getDay()]; setDate(nd > t0 ? t0 : nd); setSel(null) }} />}
 
         <div className={s.dateRow}>
           <button className={s.arrow} onClick={() => shiftDays(-1)} aria-label="前一天">‹</button>
           <label className={s.dateBtn}>
-            <b>{date.replace(/-/g, '/')}</b><PencilIcon width={18} height={18} />
+            <b>{date.replace(/-/g, '/')}</b><CalendarIcon width={20} height={20} />
             <input ref={dateRef} type="date" value={date} max={t0} className={s.dateInput} onClick={() => dateRef.current?.showPicker?.()} onChange={(e) => { if (e.target.value) { setDate(e.target.value > t0 ? t0 : e.target.value); setSel(null) } }} />
           </label>
           <button className={s.arrow} onClick={() => shiftDays(1)} disabled={date >= t0} aria-label="後一天">›</button>
@@ -149,13 +210,12 @@ export default function Assessment() {
 
         <div className={s.total} onClick={() => showTip('total')}>
           <div className={s.sum}>{sum}/70</div>
-          <div className={s.note}>總分35分以上，生活品質不錯</div>
-          {sum < 35 && <div className={`${s.note} ${s.warn}`}>分數低於35，需要多加注意</div>}
+          {sum < 35 ? <div className={`${s.note} ${s.warn}`}>分數低於35，需要多加注意</div> : <div className={s.note}>總分35分以上，生活品質不錯</div>}
         </div>
         <button className={u.btn} onClick={addRecord}>加入記錄</button>
       </div>
 
-      {help && <Modal onClose={() => setHelp(false)}><p style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{HELP}</p></Modal>}
+      {help && <Modal onClose={() => setHelp(false)} width={304}><HelpBody /></Modal>}
       {tip && <Modal onClose={() => setTip(null)}><p style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{TIPS[tip]}</p></Modal>}
     </div>
   )

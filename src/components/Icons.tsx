@@ -13,3 +13,4 @@ export const PlusCircleIcon = (p: SVGProps<SVGSVGElement>) => <svg {...base({ wi
 export const SmallPlusCircleIcon = (p: SVGProps<SVGSVGElement>) => <svg {...base({ width: 18, height: 18, viewBox: '0 0 18 18', ...p })}><circle cx="9" cy="9" r="7.5" /><path d="M9 5.5v7M5.5 9h7" /></svg>
 export const UploadIcon = (p: SVGProps<SVGSVGElement>) => <svg {...base({ width: 32, height: 32, viewBox: '0 0 32 32', strokeWidth: 2, ...p })}><path d="M16 21V6M10 11.5 16 6l6 5.5M5 18v8h22v-8" /></svg>
 export const SaveCheckIcon = (p: SVGProps<SVGSVGElement>) => <svg {...base({ width: 24, height: 24, viewBox: '0 0 24 24', strokeWidth: 1.8, ...p })}><path d="m4 12.5 5.5 5.5L20 6.5" /></svg>
+export const CalendarIcon = (p: SVGProps<SVGSVGElement>) => <svg {...base({ width: 20, height: 20, ...p })}><rect x="3" y="4.5" width="14" height="12.5" rx="2" /><path d="M3 8.5h14M7 3v3M13 3v3" /></svg>
