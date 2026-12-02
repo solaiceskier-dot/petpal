@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { host } from '../components/portal'
 import { useStored, uid } from '../data/storage'
 import { hasSeen, markSeen, useSeen } from '../state/progress'
 import Modal from '../components/Modal'
@@ -42,93 +43,94 @@ const total = (a: number[]) => a.reduce((x, y) => x + y, 0)
 const weekOf = (date: string) => { const d = parse(date); const s0 = new Date(d); s0.setDate(d.getDate() - d.getDay()); return Array.from({ length: 7 }, (_, i) => { const x = new Date(s0); x.setDate(s0.getDate() + i); return fmt(x) }) }
 
 const WEEKS_BACK = 26
-const SLIDE = 310
+// 依 Figma（圖表 310×260）：Y 軸線在 x=14，X 軸線在圖表底部上方 19px，Y 軸線從 y=7 起
+const CW = 310, AX = 14, RW = 292, TOP = 7, FOOT = 19
+const calcChartH = () => { const ph = host().clientHeight || 852; return Math.max(170, Math.min(260, ph - 214 - 84 - 250)) }
 
-/** 單一週的折線圖 */
-function WeekChart({ week, recs, selId, onSelect, onDelete }: { week: string[]; recs: Rec[]; selId: string | null; onSelect: (id: string | null) => void; onDelete: (id: string) => void }) {
-  const W = SLIDE, H = 150, L = 14, R = 306
+/** 單一週的折線（只含 X 軸線、點、X 軸標籤；Y 軸固定在外面，不跟著滑） */
+function WeekChart({ week, h, recs, selId, onSelect, onDelete }: { week: string[]; h: number; recs: Rec[]; selId: string | null; onSelect: (id: string | null) => void; onDelete: (id: string) => void }) {
+  const axisY = h - FOOT, plotH = axisY - TOP
   const inWeek = recs.filter((r) => week.includes(r.date)).sort((a, b) => a.date.localeCompare(b.date))
-  const px = (d: string) => L + 20 + (week.indexOf(d) / 6) * (R - L - 40)
-  const py = (sc: number) => H - (sc / 70) * H
+  const px = (d: string) => 20 + (week.indexOf(d) / 6) * (RW - 40)
+  const py = (sc: number) => axisY - (sc / 70) * plotH
   const pts = inWeek.map((r) => ({ r, x: px(r.date), y: py(total(r.scores)) }))
   const sel = pts.find((p) => p.r.id === selId)
+  const bx = sel ? (sel.x + 10 + 101 > RW ? sel.x - 10 - 101 : sel.x + 10) : 0
   return (
-    <div className={s.slide} onClick={() => onSelect(null)}>
-      <span className={s.yTop}>70</span><span className={s.y0} style={{ top: H - 12 }}>0</span>
-      <svg width={W} height={H + 20} viewBox={`0 0 ${W} ${H + 20}`}>
-        <path d={`M${L} 0V${H}H${R}`} stroke="#222" strokeWidth="1" fill="none" />
-        {week.map((d) => <line key={d} x1={px(d)} x2={px(d)} y1={H} y2={H + 4} stroke="#222" />)}
+    <div className={s.slide} style={{ height: h }} onClick={() => onSelect(null)}>
+      <svg width={RW} height={h} viewBox={`0 0 ${RW} ${h}`}>
+        <line x1="0" x2={RW} y1={axisY} y2={axisY} stroke="#222" strokeWidth="1" />
         {pts.length > 1 && <polyline points={pts.map((p) => `${p.x},${p.y}`).join(' ')} fill="none" stroke="#222" strokeWidth="1" />}
         {pts.map((p) => (
           <g key={p.r.id} onClick={(e) => { e.stopPropagation(); onSelect(p.r.id) }} style={{ cursor: 'pointer' }}>
-            <circle cx={p.x} cy={p.y} r="14" fill="transparent" />
+            <circle cx={p.x} cy={p.y} r="16" fill="transparent" />
             <circle cx={p.x} cy={p.y} r={p.r.id === selId ? 7 : 5} fill="var(--accent)" />
           </g>
         ))}
-        <text x={L} y={H + 16} fontSize="9" fill="#747474">{md(week[0])}</text>
-        <text x={W / 2} y={H + 16} fontSize="8" fill="#a0a0a0" textAnchor="middle">‹ 左右滑動換週 ›</text>
-        <text x={R} y={H + 16} fontSize="9" fill="#747474" textAnchor="end">{md(week[6])}</text>
+        <text x="0" y={axisY + 14} fontSize="10" fill="#222">{md(week[0])}</text>
+        <text x={RW} y={axisY + 14} fontSize="10" fill="#222" textAnchor="end">{md(week[6])}</text>
       </svg>
       {sel && (
-        <div className={s.pop} style={{ left: Math.min(Math.max(sel.x - 40, 0), W - 140), top: Math.max(sel.y - 50, 0) }} onClick={(e) => e.stopPropagation()}>
+        <div className={s.pop} style={{ left: bx, top: Math.max(sel.y - 46, 0) }} onClick={(e) => e.stopPropagation()}>
           <div><small>{md(sel.r.date)}</small><b>{total(sel.r.scores)}/70</b></div>
-          <button className={u.iconBtn} onClick={() => onDelete(sel.r.id)} aria-label="刪除記錄"><TrashIcon width={16} height={16} /></button>
+          <button className={u.iconBtn} onClick={() => onDelete(sel.r.id)} aria-label="刪除記錄"><TrashIcon width={17} height={17} /></button>
         </div>
       )}
     </div>
   )
 }
 
-/** 可橫向捲動的週軌道：原生觸控／觸控板橫向滑動＋滑鼠拖曳；捲動停下時回報目前是哪一週 */
-function WeekRail({ date, today: t0, recs, selId, onSelect, onDelete, onWeekChange }: { date: string; today: string; recs: Rec[]; selId: string | null; onSelect: (id: string | null) => void; onDelete: (id: string) => void; onWeekChange: (idx: number) => void }) {
-  const weeks = useMemo(() => { const cur = weekOf(t0); return Array.from({ length: WEEKS_BACK }, (_, i) => { const d = parse(cur[0]); d.setDate(d.getDate() - (WEEKS_BACK - 1 - i) * 7); return weekOf(fmt(d)) }) }, [t0])
-  const idxOf = (d: string) => Math.max(0, weeks.findIndex((w) => w.includes(d)))
+/** 圖表：Y 軸（70／0 與軸線）固定在左側；右邊的軌道可左右滑動換週（觸控、觸控板、滑鼠拖曳皆可） */
+function Chart({ weeks, weekIdx, h, recs, selId, onSelect, onDelete, onWeekChange }: { weeks: string[][]; weekIdx: number; h: number; recs: Rec[]; selId: string | null; onSelect: (id: string | null) => void; onDelete: (id: string) => void; onWeekChange: (idx: number) => void }) {
   const railRef = useRef<HTMLDivElement>(null)
   const settle = useRef<number | undefined>(undefined)
   const drag = useRef<{ x: number; left: number; moved: boolean } | null>(null)
   const programmatic = useRef(false)
-  const want = idxOf(date)
 
-  // 初始直接停在本週
-  useLayoutEffect(() => { const el = railRef.current; if (el) el.scrollLeft = want * SLIDE }, []) // eslint-disable-line
-  // 日期被箭頭／日期框／點資料點改掉時，軌道捲到對應的那一週
-  useEffect(() => {
+  useLayoutEffect(() => { const el = railRef.current; if (el) el.scrollLeft = weekIdx * RW }, []) // eslint-disable-line
+  useEffect(() => {   // 日期／加入記錄讓「要看的週」改變時，軌道捲過去
     const el = railRef.current; if (!el) return
-    if (Math.round(el.scrollLeft / SLIDE) !== want) {
+    if (Math.round(el.scrollLeft / RW) !== weekIdx) {
       programmatic.current = true
-      el.scrollTo({ left: want * SLIDE, behavior: 'smooth' })
+      el.scrollTo({ left: weekIdx * RW, behavior: 'smooth' })
       window.setTimeout(() => { programmatic.current = false }, 500)
     }
-  }, [want])
+  }, [weekIdx])
 
   const report = () => {
     const el = railRef.current; if (!el || programmatic.current || drag.current) return
-    const i = Math.round(el.scrollLeft / SLIDE)
-    if (i !== want) onWeekChange(i)
+    const i = Math.round(el.scrollLeft / RW)
+    if (i !== weekIdx) onWeekChange(i)
   }
+  const axisY = h - FOOT
   return (
-    <div className={s.rail} data-noswipe ref={railRef}
-      onScroll={() => { window.clearTimeout(settle.current); settle.current = window.setTimeout(report, 140) }}
-      onPointerDown={(e) => { if (e.pointerType === 'mouse') drag.current = { x: e.clientX, left: railRef.current!.scrollLeft, moved: false } }}
-      onPointerMove={(e) => {
-        const d = drag.current; if (!d) return
-        const dx = e.clientX - d.x
-        if (!d.moved && Math.abs(dx) > 5) { d.moved = true; railRef.current!.classList.add(s.dragging); railRef.current!.setPointerCapture(e.pointerId) }
-        if (d.moved) railRef.current!.scrollLeft = d.left - dx
-      }}
-      onPointerUp={(e) => {
-        const d = drag.current; drag.current = null
-        const el = railRef.current!
-        if (d?.moved) {
-          el.classList.remove(s.dragging)
-          try { el.releasePointerCapture(e.pointerId) } catch { /* ignore */ }
-          const target = Math.min(weeks.length - 1, Math.max(0, Math.round(el.scrollLeft / SLIDE)))
-          el.scrollTo({ left: target * SLIDE, behavior: 'smooth' })
-          window.clearTimeout(settle.current); settle.current = window.setTimeout(() => { if (target !== want) onWeekChange(target) }, 320)
-        }
-      }}
-      onClickCapture={(e) => { if (drag.current?.moved) { e.stopPropagation(); e.preventDefault() } }}>
-      {weeks.map((w) => <WeekChart key={w[0]} week={w} recs={recs} selId={selId} onSelect={onSelect} onDelete={onDelete} />)}
+    <div className={s.chartWrap} style={{ height: h }}>
+      <span className={s.yLabel} style={{ top: 0 }}>70</span>
+      <span className={s.yLabel} style={{ top: axisY - 12 }}>0</span>
+      <i className={s.yLine} style={{ top: TOP, height: axisY - TOP }} />
+      <div className={s.rail} data-noswipe ref={railRef}
+        onScroll={() => { window.clearTimeout(settle.current); settle.current = window.setTimeout(report, 140) }}
+        onPointerDown={(e) => { if (e.pointerType === 'mouse') drag.current = { x: e.clientX, left: railRef.current!.scrollLeft, moved: false } }}
+        onPointerMove={(e) => {
+          const d = drag.current; if (!d) return
+          const dx = e.clientX - d.x
+          if (!d.moved && Math.abs(dx) > 5) { d.moved = true; railRef.current!.classList.add(s.dragging); railRef.current!.setPointerCapture(e.pointerId) }
+          if (d.moved) railRef.current!.scrollLeft = d.left - dx
+        }}
+        onPointerUp={(e) => {
+          const d = drag.current; drag.current = null
+          const el = railRef.current!
+          if (d?.moved) {
+            el.classList.remove(s.dragging)
+            try { el.releasePointerCapture(e.pointerId) } catch { /* ignore */ }
+            const target = Math.min(weeks.length - 1, Math.max(0, Math.round(el.scrollLeft / RW)))
+            el.scrollTo({ left: target * RW, behavior: 'smooth' })
+            window.clearTimeout(settle.current); settle.current = window.setTimeout(() => { if (target !== weekIdx) onWeekChange(target) }, 320)
+          }
+        }}
+        onClickCapture={(e) => { if (drag.current?.moved) { e.stopPropagation(); e.preventDefault() } }}>
+        {weeks.map((w) => <WeekChart key={w[0]} week={w} h={h} recs={recs} selId={selId} onSelect={onSelect} onDelete={onDelete} />)}
+      </div>
     </div>
   )
 }
@@ -138,17 +140,25 @@ export default function Assessment() {
   const firstUse = useRef(!hasSeen('visited:1-1')).current
   const [recs, setRecs] = useStored<Rec[]>('assess:records', [])
   const [scores, setScores] = useState<number[]>(Array(7).fill(5))
-  const [date, setDate] = useState(today())
+  const t0 = today()
+  const weeks = useMemo(() => { const cur = weekOf(t0); return Array.from({ length: WEEKS_BACK }, (_, i) => { const d = parse(cur[0]); d.setDate(d.getDate() - (WEEKS_BACK - 1 - i) * 7); return weekOf(fmt(d)) }) }, [t0])
+  const idxOf = (d: string) => Math.max(0, weeks.findIndex((w) => w.includes(d)))
+  const [date, setDate] = useState(t0)
+  const [weekIdx, setWeekIdx] = useState(WEEKS_BACK - 1)   // 圖表目前看的週（滑動只改這個，不改填寫日期）
   const [sel, setSel] = useState<string | null>(null)
   const [help, setHelp] = useState(false)
   const [tip, setTip] = useState<keyof typeof TIPS | null>(null)
+  const [page, setPage] = useState(0)
+  const [chartH, setChartH] = useState(calcChartH)
   const dateRef = useRef<HTMLInputElement>(null)
-  const listRef = useRef<HTMLDivElement>(null)
+  const pagerRef = useRef<HTMLDivElement>(null)
   useEffect(() => () => { if (hasSeen('intro:1-1')) markSeen('visited:1-1') }, [])
+  useEffect(() => { const f = () => setChartH(calcChartH()); window.addEventListener('resize', f); return () => window.removeEventListener('resize', f) }, [])
 
   const showTip = (k: keyof typeof TIPS) => { if (firstUse && !hasSeen(`tip:1-1:${k}`)) { markSeen(`tip:1-1:${k}`); setTip(k) } }
-  const t0 = today()
-  const shiftDays = (n: number) => { const d = parse(date); d.setDate(d.getDate() + n); const nd = fmt(d); setDate(nd > t0 ? t0 : nd); setSel(null) }
+  /** 改填寫日期（箭頭、日期框）→ 圖表跳到那一週 */
+  const changeDate = (nd: string) => { const d = nd > t0 ? t0 : nd; setDate(d); setWeekIdx(idxOf(d)); setSel(null) }
+  const shiftDays = (n: number) => { const d = parse(date); d.setDate(d.getDate() + n); changeDate(fmt(d)) }
 
   if (!introSeen) {
     return (
@@ -164,15 +174,17 @@ export default function Assessment() {
   const select = (id: string | null) => {
     setSel(id)
     const r = recs.find((x) => x.id === id)
-    if (r) { setScores(r.scores); setDate(r.date) }
+    if (r) { setScores(r.scores); setDate(r.date) }   // 點圖上的點 → 把當天日期與分數帶回來
   }
   const addRecord = () => {
     const id = uid()
     setRecs((l) => [...l.filter((r) => r.date !== date), { id, date, scores: [...scores] }])
-    setSel(id)
-    listRef.current?.scrollTo({ top: 0, behavior: 'smooth' })   // 回到最上方，讓人看見圖表多了一筆
+    setWeekIdx(idxOf(date)); setSel(id)               // 圖表跳到這筆記錄所在的週並選取
+    pagerRef.current?.scrollTo({ left: 0, behavior: 'smooth' })
     showTip('usage')
   }
+  const goPage = (i: number) => pagerRef.current?.scrollTo({ left: i * pagerRef.current.clientWidth, behavior: 'smooth' })
+
   return (
     <div className={s.fixedPage}>
       <div className={s.fixedTop}>
@@ -181,38 +193,48 @@ export default function Assessment() {
           <button className={s.help} onClick={() => setHelp(true)} aria-label="說明"><HelpIcon width={20} height={20} /></button>
         </div>
 
-        {chartVisible && <WeekRail date={date} today={t0} recs={recs} selId={sel} onSelect={select} onDelete={(id) => { setRecs((l) => l.filter((r) => r.id !== id)); setSel(null) }}
-          onWeekChange={(i) => { const cur = weekOf(t0); const base = parse(cur[0]); base.setDate(base.getDate() - (WEEKS_BACK - 1 - i) * 7); const target = weekOf(fmt(base)); const nd = target[parse(date).getDay()]; setDate(nd > t0 ? t0 : nd); setSel(null) }} />}
+        {chartVisible && <Chart weeks={weeks} weekIdx={weekIdx} h={chartH} recs={recs} selId={sel} onSelect={select} onWeekChange={(i) => { setWeekIdx(i); setSel(null) }}
+          onDelete={(id) => { setRecs((l) => l.filter((r) => r.id !== id)); setSel(null) }} />}
 
         <div className={s.dateRow}>
           <button className={s.arrow} onClick={() => shiftDays(-1)} aria-label="前一天">‹</button>
           <label className={s.dateBtn}>
             <b>{date.replace(/-/g, '/')}</b><CalendarIcon width={20} height={20} />
-            <input ref={dateRef} type="date" value={date} max={t0} className={s.dateInput} onClick={() => dateRef.current?.showPicker?.()} onChange={(e) => { if (e.target.value) { setDate(e.target.value > t0 ? t0 : e.target.value); setSel(null) } }} />
+            <input ref={dateRef} type="date" value={date} max={t0} className={s.dateInput} onClick={() => dateRef.current?.showPicker?.()} onChange={(e) => { if (e.target.value) changeDate(e.target.value) }} />
           </label>
           <button className={s.arrow} onClick={() => shiftDays(1)} disabled={date >= t0} aria-label="後一天">›</button>
         </div>
       </div>
 
-      <div className={s.cardsArea} ref={listRef}>
+      {/* 評估卡片：一次一整張，左右滑動翻頁（不是捲軸）；第 8 頁是總分與加入記錄 */}
+      <div className={s.pager} data-noswipe ref={pagerRef}
+        onScroll={(e) => { const el = e.currentTarget; setPage(Math.round(el.scrollLeft / el.clientWidth)) }}>
         {QUESTIONS.map(([t, d], i) => (
-          <div key={t} className={u.card} style={{ padding: '16px 16px 18px', marginBottom: 16 }}>
-            <div className={u.name}>{i + 1}. {t}</div>
-            <p className={s.q}>{d}</p>
-            <div className={s.slider} data-noswipe onPointerDown={() => showTip('score')}>
-              <input type="range" min={0} max={10} step={1} value={scores[i]}
-                style={{ ['--p' as string]: `${scores[i] * 10}%` }}
-                onChange={(e) => setScores((a) => a.map((v, k) => (k === i ? +e.target.value : v)))} />
-              <span className={s.val} style={{ left: `calc(${scores[i] * 10}% + ${8 - scores[i] * 1.6}px)` }}>{scores[i]}</span>
+          <div key={t} className={s.pageSlide}>
+            <div className={u.card} style={{ padding: '16px 16px 18px' }}>
+              <div className={u.name}>{i + 1}. {t}</div>
+              <p className={s.q}>{d}</p>
+              <div className={s.slider} onPointerDown={() => showTip('score')}>
+                <input type="range" min={0} max={10} step={1} value={scores[i]} aria-label={`${t}分數`}
+                  style={{ ['--p' as string]: `${scores[i] * 10}%` }}
+                  onChange={(e) => setScores((a) => a.map((v, k) => (k === i ? +e.target.value : v)))} />
+                <span className={s.val} style={{ left: `calc(${scores[i] * 10}% + ${8 - scores[i] * 1.6}px)` }}>{scores[i]}</span>
+              </div>
             </div>
           </div>
         ))}
-
-        <div className={s.total} onClick={() => showTip('total')}>
-          <div className={s.sum}>{sum}/70</div>
-          {sum < 35 ? <div className={`${s.note} ${s.warn}`}>分數低於35，需要多加注意</div> : <div className={s.note}>總分35分以上，生活品質不錯</div>}
+        <div className={s.pageSlide}>
+          <div className={s.summary}>
+            <div className={s.total} onClick={() => showTip('total')}>
+              <div className={s.sum}>{sum}/70</div>
+              {sum < 35 ? <div className={`${s.note} ${s.warn}`}>分數低於35，需要多加注意</div> : <div className={s.note}>總分35分以上，生活品質不錯</div>}
+            </div>
+            <button className={u.btn} onClick={addRecord}>加入記錄</button>
+          </div>
         </div>
-        <button className={u.btn} onClick={addRecord}>加入記錄</button>
+      </div>
+      <div className={s.dots} aria-hidden>
+        {Array.from({ length: QUESTIONS.length + 1 }, (_, i) => <button key={i} className={i === page ? s.dotOn : ''} onClick={() => goPage(i)} tabIndex={-1} />)}
       </div>
 
       {help && <Modal onClose={() => setHelp(false)} width={304}><HelpBody /></Modal>}
