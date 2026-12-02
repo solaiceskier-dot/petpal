@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { EXP_CATALOG, PROP_CATALOG, themeName, useBag, useProfile, useSettings, useVisits, type ThemeId } from '../data/game'
 import { useSeen } from '../state/progress'
+import usePhoneHeight from '../components/usePhoneHeight'
 import { BackIcon } from '../components/Icons'
 import BottomNav from '../components/BottomNav'
 import mapImg from '../assets/nav/map.jpg'
@@ -17,7 +18,7 @@ import hollow from '../assets/home/hollow.svg'
 import s from './Navigate.module.css'
 
 export interface NavTarget { name: string; address?: string; theme?: ThemeId; label?: string; summary?: string; photo?: string }
-const PIN_TIP = { x: 227, y: 295 }   // 圖釘尖端在地圖上的位置（縮放時以此為中心，圖釘永遠對在目的地上）
+const PIN_X = 227                 // 圖釘尖端 x（縮放時以此為中心，圖釘永遠對在目的地上）
 const ARRIVE_KM = 0.05            // ≤50 公尺判定抵達
 const fmtDist = (km: number) => (km >= 1 ? `${km.toFixed(1)} 公里` : `${Math.max(50, Math.round(km * 1000))} 公尺`)
 type Stage = 'pet' | 'perm' | 'go' | 'unlock' | 'flipped' | 'prop' | 'propDetail'
@@ -46,6 +47,11 @@ export default function Navigate() {
   const [settings] = useSettings()
   const near = dist <= ARRIVE_KM
   const [zoom, setZoom] = useState(1)
+  const ph = usePhoneHeight()
+  // 設計稿地圖高 606（手機 844）；可視高度不足（iPhone Safari 約 664）時地圖縮短，讓下方資訊面板留在底部導覽上方
+  const mapH = Math.round(Math.min(606, Math.max(280, ph - 260)))
+  const k = mapH / 606
+  const pinTipY = Math.round(189 * k) + 106
   const [flip, setFlip] = useState(false)
   const [read, setRead] = useState(false)
   const { addCard, addProp } = useBag()
@@ -74,9 +80,9 @@ export default function Navigate() {
   const dots = near ? 3 : dist > 1.5 ? 1 : 2
 
   return (
-    <div className={s.root}>
+    <div className={s.root} style={{ ['--mh' as string]: `${mapH}px`, ['--k' as string]: k }}>
       <div className={s.mapClip}>
-        <div className={s.map} style={{ backgroundImage: `url(${mapImg})`, transform: `scale(${zoom})`, transformOrigin: `${PIN_TIP.x}px ${PIN_TIP.y}px` }}>
+        <div className={s.map} style={{ backgroundImage: `url(${mapImg})`, transform: `scale(${zoom})`, transformOrigin: `${PIN_X}px ${pinTipY}px` }}>
           {mapMode && (
             <>
               <div className={s.pin} style={{ transform: `scale(${1 / zoom})` }}><img src={target.photo ?? clinicImg} alt="" /></div>

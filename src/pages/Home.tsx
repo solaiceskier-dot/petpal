@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import BottomNav from '../components/BottomNav'
+import usePhoneHeight from '../components/usePhoneHeight'
 import f1 from '../assets/home/forest-1.svg'
 import f2 from '../assets/home/forest-2.svg'
 import f3 from '../assets/home/forest-3.svg'
@@ -13,9 +14,13 @@ import s from './Home.module.css'
 export default function Home() {
   const nav = useNavigate()
   const go = (sec: string, sub: string) => nav(`/s/${sec}/${sub}`)
+  const ph = usePhoneHeight()
+  // 設計稿是 390×844；可視高度不夠（iPhone Safari 約 664）時整張地圖等比縮小，確保五個區塊與「我的旅程」都在底部導覽上方
+  const k = Math.min(1, Math.max(0.55, (ph - 84) / 729))
   return (
     <>
       <div className={s.page}>
+        <div className={s.stage} style={{ transform: `scale(${k})` }}>
         <h1 className={s.title}>毛孩小旅圖</h1>
 
         <button className={s.zone} style={{ left: 44.43, top: 84.07, width: 153.87, height: 202.08 }} onClick={() => go('forest', '1-1')}>
@@ -49,6 +54,7 @@ export default function Home() {
         </button>
 
         <button className={s.journey} onClick={() => nav('/journey')}>我的旅程</button>
+        </div>
       </div>
       <BottomNav />
     </>

@@ -1,6 +1,7 @@
 @import './tokens.css';
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body, #root { margin: 0; height: 100%; }
+@supports (height: 100dvh) { html, body, #root { height: 100dvh; } }
 #root { width: 100%; display: flex; justify-content: center; }
 body {
   font-family: var(--font-zh); font-size: 12px; line-height: 21px; color: var(--text);

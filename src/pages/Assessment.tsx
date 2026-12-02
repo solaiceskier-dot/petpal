@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { host } from '../components/portal'
+import usePhoneHeight from '../components/usePhoneHeight'
 import { useStored, uid } from '../data/storage'
 import { hasSeen, markSeen, useSeen } from '../state/progress'
 import Modal from '../components/Modal'
@@ -45,7 +45,7 @@ const weekOf = (date: string) => { const d = parse(date); const s0 = new Date(d)
 const WEEKS_BACK = 26
 // 依 Figma（圖表 310×260）：Y 軸線在 x=14，X 軸線在圖表底部上方 19px，Y 軸線從 y=7 起
 const CW = 310, AX = 14, RW = 292, TOP = 7, FOOT = 19
-const calcChartH = () => { const ph = host().clientHeight || 852; return Math.max(170, Math.min(260, ph - 214 - 84 - 250)) }
+const calcChartH = (ph: number) => Math.max(150, Math.min(260, ph - 525))
 
 /** 單一週的折線（只含 X 軸線、點、X 軸標籤；Y 軸固定在外面，不跟著滑） */
 function WeekChart({ week, h, recs, selId, onSelect, onDelete }: { week: string[]; h: number; recs: Rec[]; selId: string | null; onSelect: (id: string | null) => void; onDelete: (id: string) => void }) {
@@ -149,11 +149,11 @@ export default function Assessment() {
   const [help, setHelp] = useState(false)
   const [tip, setTip] = useState<keyof typeof TIPS | null>(null)
   const [page, setPage] = useState(0)
-  const [chartH, setChartH] = useState(calcChartH)
+  const ph = usePhoneHeight()
+  const chartH = calcChartH(ph)
   const dateRef = useRef<HTMLInputElement>(null)
   const pagerRef = useRef<HTMLDivElement>(null)
   useEffect(() => () => { if (hasSeen('intro:1-1')) markSeen('visited:1-1') }, [])
-  useEffect(() => { const f = () => setChartH(calcChartH()); window.addEventListener('resize', f); return () => window.removeEventListener('resize', f) }, [])
 
   const showTip = (k: keyof typeof TIPS) => { if (firstUse && !hasSeen(`tip:1-1:${k}`)) { markSeen(`tip:1-1:${k}`); setTip(k) } }
   /** 改填寫日期（箭頭、日期框）→ 圖表跳到那一週 */

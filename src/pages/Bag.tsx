@@ -1,10 +1,11 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { EXP_CAP, PROP_CAP, THEMES, themeName, useBag, DISCLAIMER, type ExpCard, type PropCard, type ThemeId } from '../data/game'
 import BottomNav from '../components/BottomNav'
 import TopBar from '../components/TopBar'
 import { host } from '../components/portal'
+import usePhoneHeight from '../components/usePhoneHeight'
 import { SearchIcon } from '../components/Icons'
 import s from './Bag.module.css'
 
@@ -24,6 +25,19 @@ export default function Bag() {
   const { theme, q } = filters[tab]
   const setF = (p: Partial<Filter>) => setFilters((o) => ({ ...o, [tab]: { ...o[tab], ...p } }))
   const [menu, setMenu] = useState(false)
+  const trigRef = useRef<HTMLButtonElement>(null)
+  const ph = usePhoneHeight()
+  // 下拉選單用固定定位掛在手機框最上層：不會被捲動容器或底部導覽裁掉；下方空間不夠就改往上展開，必要時可捲動
+  const [pos, setPos] = useState<{ top: number; right: number; maxH: number } | null>(null)
+  useLayoutEffect(() => {
+    if (!menu || !trigRef.current) { setPos(null); return }
+    const r = trigRef.current.getBoundingClientRect(); const ph0 = host().getBoundingClientRect()
+    const need = THEMES.length * 34 + 16, navTop = ph - 84 - 8
+    const below = navTop - (r.bottom - ph0.top) - 6, above = r.top - ph0.top - 8
+    const up = below < need && above > below
+    const maxH = Math.max(120, Math.min(need, up ? above : below))
+    setPos({ top: up ? r.top - ph0.top - maxH - 6 : r.bottom - ph0.top + 6, right: ph0.right - r.right, maxH })
+  }, [menu, ph, tab])
   const [openCard, setOpenCard] = useState<ExpCard | null>(null)
   const [openProp, setOpenProp] = useState<PropCard | null>(null)
 
@@ -47,17 +61,16 @@ export default function Bag() {
           <SearchIcon width={18} height={18} /><input value={q} onChange={(e) => setF({ q: e.target.value })} placeholder="關鍵字搜尋:" />
         </label>
         <div className={s.catWrap}>
-          <button className={s.cat} onClick={() => setMenu(true)}>{theme === 'all' ? '分類' : themeName(theme)} ⌄</button>
-          {menu && (
+          <button ref={trigRef} className={s.cat} onClick={() => setMenu(true)}>{theme === 'all' ? '分類' : themeName(theme)} ⌄</button>
+          {menu && pos && createPortal(
             <>
               <div className={s.shield} onClick={() => setMenu(false)} />
-              <ul className={s.menu}>
+              <ul className={s.menu} style={{ top: pos.top, right: pos.right, maxHeight: pos.maxH }}>
                 {THEMES.map((t) => (
                   <li key={t.id}><button className={theme === t.id ? s.picked : ''} onClick={() => { setF({ theme: theme === t.id ? 'all' : t.id }); setMenu(false) }}>{t.name}</button></li>
                 ))}
               </ul>
-            </>
-          )}
+            </>, host())}
         </div>
       </div>
       <p className={s.count}>({theme === 'all' && !q ? total : shown}/{cap})</p>
