@@ -2,10 +2,10 @@
 .tabs button { padding: 14px 18px 8px; font-size: 16px; color: #666; position: relative; }
 .tabs .on { color: #222; font-weight: 500; }
 .tabs .on::after { content: ''; position: absolute; left: 6px; right: 6px; bottom: 0; height: 3px; border-radius: 2px; background: #b89d96; }
-.filter { display: flex; gap: 40px; align-items: flex-start; padding: 24px 24px 0; }
-.search { flex: 1; display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px; border-radius: 18px; box-shadow: 0 1px 6px rgba(0,0,0,.18); color: #666; }
-.search input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font-size: 10px; }
-.catWrap { position: relative; width: 110px; flex: none; }
+.filter { display: flex; gap: 12px; align-items: flex-start; padding: 24px 24px 0; max-width: 100%; box-sizing: border-box; }
+.search { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px; border-radius: 18px; box-shadow: 0 1px 6px rgba(0,0,0,.18); color: #666; }
+.search input { flex: 1; min-width: 0; width: 100%; border: 0; outline: none; background: transparent; font-size: 10px; }
+.catWrap { position: relative; width: 96px; flex: none; }
 .cat { width: 100%; text-align: right; font-weight: 700; font-size: 12px; line-height: 36px; padding-right: 10px; }
 .catSel { width: 108px; height: 22px; margin-top: 7px; background: #fff; color: #7a3b3b; font-size: 10px; }
 .shield { position: fixed; inset: 0; z-index: 54; }

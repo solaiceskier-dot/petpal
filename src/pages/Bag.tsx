@@ -36,7 +36,7 @@ export default function Bag() {
     const below = navTop - (r.bottom - ph0.top) - 6, above = r.top - ph0.top - 8
     const up = below < need && above > below
     const maxH = Math.max(120, Math.min(need, up ? above : below))
-    setPos({ top: up ? r.top - ph0.top - maxH - 6 : r.bottom - ph0.top + 6, right: ph0.right - r.right, maxH })
+    setPos({ top: up ? r.top - ph0.top - maxH - 6 : r.bottom - ph0.top + 6, right: Math.min(Math.max(8, ph0.right - r.right), ph0.width - 116), maxH })
   }, [menu, ph, tab])
   const [openCard, setOpenCard] = useState<ExpCard | null>(null)
   const [openProp, setOpenProp] = useState<PropCard | null>(null)

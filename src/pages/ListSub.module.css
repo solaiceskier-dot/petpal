@@ -5,7 +5,7 @@
 .introText { margin: 26px 0 30px; font-size: 12px; line-height: 21px; white-space: pre-wrap; }
 .footnote { margin: 28px 0 0; font-size: 8px; line-height: 12px; color: var(--muted); white-space: pre-wrap; }
 .search { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px; margin: 0 0 24px; border-radius: 19px; background: var(--accent-soft); box-shadow: 0 0 6px 1px var(--accent); color: #333; }
-.search input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font-size: 10px; color: var(--text); }
+.search input { flex: 1; min-width: 0; width: 100%; border: 0; outline: none; background: transparent; font-size: 10px; color: var(--text); }
 .search input::placeholder { color: #747474; }
 .nameRow { display: flex; align-items: center; gap: 8px; }
 .cardName { font-size: 12px; font-weight: 700; line-height: 21px; }
