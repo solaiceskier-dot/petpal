@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useProfile } from '../../data/game'
 import { PencilIcon } from '../../components/Icons'
@@ -9,8 +8,7 @@ const MENU: [string, string][] = [['帳號', '/me/account'], ['通知與提醒',
 
 export default function Me() {
   const nav = useNavigate()
-  const { owner, pets, petIdx, setPetIdx } = useProfile()
-  const pet = pets[Math.min(petIdx, pets.length - 1)]
+  const { owner, pets } = useProfile()
   return (
     <div className="scroll" style={{ background: '#f4f4f4' }}>
       <div className={s.page}>
@@ -23,19 +21,18 @@ export default function Me() {
           <button className={s.edit} onClick={() => nav('/me/owner')} aria-label="編輯飼主資料"><PencilIcon width={22} height={22} /></button>
         </div>
 
-        <div className={s.tabs}>
-          {pets.map((p, i) => (
-            <button key={p.id} className={`${s.tab} ${i === petIdx ? s.tabOn : ''}`} onClick={() => setPetIdx(i)}>{p.memorial ? '🕊 ' : p.species === '貓' ? '喵孩' : '毛孩'}{p.name}</button>
-          ))}
-          <button className={s.tabAdd} onClick={() => nav('/me/pet/new')}>+ 新增</button>
-        </div>
-        {pet && (
-          <div className={`${s.panel} ${pet.memorial ? s.mem : ''}`}>
+        <h3 className={s.petsTitle}>我的毛孩<small>{pets.length} 隻</small></h3>
+        {pets.map((pet) => (
+          <div key={pet.id} className={`${s.panel} ${s.petCard} ${pet.memorial ? s.mem : ''}`}>
+            <div className={s.petHead}>
+              <b>{pet.memorial ? '🕊 ' : ''}{pet.species === '貓' ? '喵孩' : '毛孩'}{pet.name}</b>
+              <span>{pet.memorial ? '紀念模式' : pet.stage}</span>
+            </div>
             <div className={s.grid}>
               <div className={s.fields}>
                 <div className={s.f}><label>物種</label><span>{pet.species}・{pet.breed}{pet.gender === '男生' ? ' (公)' : pet.gender === '女生' ? ' (母)' : ''}</span></div>
                 <div className={s.f}><label>年齡</label><span>{pet.ageY}歲{pet.ageM}個月</span></div>
-                <div className={s.f}><label>體重</label><span>{pet.weight} 公斤</span></div>
+                <div className={s.f}><label>體重</label><span>{pet.weight || '—'} 公斤</span></div>
               </div>
               {pet.photo ? <img className={`${s.pet} ${pet.memorial ? s.gray : ''}`} src={pet.photo} alt="" /> : <div className={s.pet} />}
             </div>
@@ -49,7 +46,8 @@ export default function Me() {
               <button onClick={() => nav(`/me/pet/${pet.id}`)}><PencilIcon width={18} height={18} />編輯資料</button>
             </div>
           </div>
-        )}
+        ))}
+        <button className={s.addPet} onClick={() => nav('/me/pet/new')}>＋ 新增毛孩</button>
 
         <div className={s.menu}>
           {MENU.map(([t, to]) => <button key={t} onClick={() => nav(to)}>{t}</button>)}

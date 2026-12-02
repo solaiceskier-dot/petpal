@@ -1,9 +1,10 @@
-import { useMemo, useRef, useState, type TouchEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type TouchEvent } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { SECTIONS } from '../config'
 import { LISTS } from '../subs'
 import { HeaderCtx, type HeaderActions, type HeaderMode } from '../state/header'
 import BottomNav from '../components/BottomNav'
+import { host } from '../components/portal'
 import SubTabs from '../components/SubTabs'
 import { BackIcon, PlusCircleIcon, SaveCheckIcon } from '../components/Icons'
 import Assessment from './Assessment'
@@ -22,6 +23,11 @@ export default function SectionPage() {
   const idx = Math.max(0, sec.subs.findIndex((x) => x.id === subId))
   const sub = sec.subs[idx]
   const editing = mode === 'save'
+  useEffect(() => {
+    const el = host()
+    el.style.setProperty('--accent', sec.color); el.style.setProperty('--accent-soft', sec.soft)
+    return () => { el.style.removeProperty('--accent'); el.style.removeProperty('--accent-soft') }
+  }, [sec])
   const goSub = (i: number) => { if (i >= 0 && i < sec.subs.length && i !== idx) nav(`/s/${sec.id}/${sec.subs[i].id}`, { replace: true }) }
 
   const onTouchStart = (e: TouchEvent) => {
@@ -42,7 +48,7 @@ export default function SectionPage() {
   return (
     <HeaderCtx.Provider value={ctx}>
       <div style={{ ['--accent' as string]: sec.color, ['--accent-soft' as string]: sec.soft }} className={s.root}>
-        <div className="scroll" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+        <div className="scroll" style={sub.id === '1-1' ? { overflow: 'hidden' } : undefined} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
           <header className={s.header}>
             <button className={s.back} onClick={() => (actions.current.onBack ? actions.current.onBack() : nav('/'))} aria-label="返回"><BackIcon width={24} height={24} /></button>
             <h1>{sec.name}</h1>

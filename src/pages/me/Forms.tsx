@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { useProfile, type Med, type Pet } from '../../data/game'
 import { uid } from '../../data/storage'
 import { compressImage } from '../../components/Photo'
-import { SaveCheckIcon } from '../../components/Icons'
+import { SaveCheckIcon, TrashIcon } from '../../components/Icons'
 import TopBar from '../../components/TopBar'
 import Modal from '../../components/Modal'
 import Confirm from '../../components/Confirm'
@@ -67,6 +67,7 @@ export function PetForm() {
   const [d, setD] = useState<Pet>(() => (isNew ? blank() : pets.find((p) => p.id === petId) ?? blank()))
   const [med, setMed] = useState<{ m: Med | null } | null>(null)
   const [ask, setAsk] = useState(false)
+  const [askDel, setAskDel] = useState(false)
   const file = useRef<HTMLInputElement>(null)
   const set = (p: Partial<Pet>) => setD((o) => ({ ...o, ...p }))
   const save = () => {
@@ -108,11 +109,14 @@ export function PetForm() {
           <K>飲食與過敏備註</K><textarea className={s.area} value={d.diet} onChange={(e) => set({ diet: e.target.value })} />
         </div>
         {!isNew && !d.memorial && <button className={s.memorial} onClick={() => setAsk(true)}>設為紀念</button>}
+        <div className={s.trashRow}><button className={u.iconBtn} onClick={() => setAskDel(true)} aria-label="刪除"><TrashIcon width={28} height={28} /></button></div>
         {d.memorial && <button className={s.memorial} onClick={() => set({ memorial: false })}>取消紀念模式</button>}
       </div>
       {med && <Prompt title={med.m ? '編輯用藥' : '新增用藥'} fields={[{ key: 'name', ph: '藥名，例如：皮下輸液', init: med.m?.name }, { key: 'freq', ph: '頻率，例如：每日 1 次・20:00', init: med.m?.freq }]}
         onClose={() => setMed(null)}
         onOk={(v) => { if (v.name.trim()) set({ meds: med.m ? d.meds.map((x) => (x.id === med.m!.id ? { ...x, name: v.name, freq: v.freq } : x)) : [...d.meds, { id: uid(), name: v.name, freq: v.freq }] }); setMed(null) }} />}
+      {askDel && <Confirm text={isNew ? '確定放棄新增這隻毛孩？' : `確定刪除「${d.name || '這隻毛孩'}」的資料？`} yesLabel={isNew ? '放棄' : '刪除'} onNo={() => setAskDel(false)}
+        onYes={() => { if (!isNew) { setPets((l) => l.filter((p) => p.id !== d.id)); setPetIdx(0) } setAskDel(false); nav(-1) }} />}
       {ask && <Confirm text={`將「${d.name}」設為紀念模式？`} yesLabel="設為紀念" noLabel="取消" onNo={() => setAsk(false)} onYes={() => { set({ memorial: true }); setAsk(false) }} />}
       <BottomNav />
     </div>

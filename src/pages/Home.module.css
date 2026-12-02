@@ -5,3 +5,11 @@
 .art img, .abs { position: absolute; display: block; max-width: none; }
 .tag { position: absolute; padding: 0 16px; border-radius: 20px; font-size: 14px; font-weight: 700; line-height: 32px; color: var(--text); white-space: nowrap; filter: drop-shadow(0 4px 2px rgba(0,0,0,.1)); }
 .journey { position: absolute; right: 25.1px; bottom: 115px; padding: 12px; width: 59.56px; border-radius: 40px; background: var(--primary); font-size: 12px; font-weight: 700; line-height: normal; color: #000; filter: drop-shadow(0 4px 4px rgba(0,0,0,.08)); z-index: 10; }
+.zone { transition: transform .18s ease, filter .18s ease; cursor: pointer; }
+.zone:hover, .zone:focus-visible { transform: translateY(-4px) scale(1.05); filter: brightness(1.04); outline: none; }
+.zone:active { transform: scale(.96); filter: brightness(.97); }
+.zone:hover .tag, .zone:focus-visible .tag { filter: drop-shadow(0 7px 4px rgba(0,0,0,.2)); }
+.tag { transition: filter .18s ease; }
+.journey { transition: transform .18s ease, filter .18s ease; cursor: pointer; }
+.journey:hover, .journey:focus-visible { transform: translateY(-3px) scale(1.06); filter: drop-shadow(0 8px 6px rgba(0,0,0,.18)); outline: none; }
+.journey:active { transform: scale(.95); }

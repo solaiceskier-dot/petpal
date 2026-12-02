@@ -1,5 +1,4 @@
 import { useState, type ReactNode } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { useProfile, useSettings, type Settings as S } from '../../data/game'
 import TopBar from '../../components/TopBar'
 import Toggle from '../../components/Toggle'
@@ -35,15 +34,15 @@ function Choice({ title, options, value, onPick, onClose }: { title: string; opt
 }
 
 export function Account() {
-  const nav = useNavigate()
   const { owner, pets } = useProfile()
   const p = usePage()
+  const soon = () => p.setToast('尚未開放')
   return (
     <Page title="帳號" {...p}>
-      <Row label="飼主資料" value={owner.nick} onClick={() => nav('/me/owner')} />
-      <Row label="我的毛孩" value={`${pets.length} 隻`} onClick={() => nav('/me')} />
-      <Row label="共同照顧者" value={`${owner.carers.length}位`} onClick={() => nav('/me/owner')} />
-      <Row label="登入方式" value="Apple ID" onClick={() => p.setToast('目前以 Apple ID 登入（示意）')} />
+      <Row label="飼主資料" value={owner.nick} onClick={soon} />
+      <Row label="我的毛孩" value={`${pets.length} 隻`} onClick={soon} />
+      <Row label="共同照顧者" value={`${owner.carers.length}位`} onClick={soon} />
+      <Row label="登入方式" value="Apple ID" onClick={soon} />
     </Page>
   )
 }

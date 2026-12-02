@@ -3,6 +3,7 @@ import { useStored, uid } from '../data/storage'
 import { useSeen } from '../state/progress'
 import Modal from '../components/Modal'
 import RecordModal from '../components/RecordModal'
+import RecordView from '../components/RecordView'
 import EditableText from '../components/EditableText'
 import { HelpIcon, PencilIcon } from '../components/Icons'
 import u from '../components/ui.module.css'
@@ -78,21 +79,13 @@ export default function Keepsake() {
 
       {help && <Modal onClose={() => setHelp(false)}><p style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{INTRO}</p></Modal>}
       {view && (
-        <Modal onClose={() => setView(null)} width={310} plain>
-          <div style={{ margin: -12 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontSize: 12 }}>{mdate(view.date)}</span>
-              <button className={u.iconBtn} onClick={() => { setEdit({ rec: view }); setView(null) }} aria-label="編輯"><PencilIcon width={18} height={18} /></button>
-            </div>
-            <p style={{ margin: '10px 0', whiteSpace: 'pre-wrap' }}>{view.text}</p>
-            {view.photo && <img src={view.photo} alt="" className={s.cardPhoto} style={{ marginTop: 0 }} />}
-          </div>
-        </Modal>
+        <RecordView date={view.date} text={view.text} photo={view.photo} onClose={() => setView(null)}
+          onEdit={() => { setEdit({ rec: view }); setView(null) }}
+          onDelete={() => { setRecs((l) => l.filter((r) => r.id !== view.id)); setView(null) }} />
       )}
       {edit && (
-        <RecordModal fields={FIELDS} isNew={!edit.rec} onClose={() => setEdit(null)}
+        <RecordModal fields={FIELDS} onClose={() => setEdit(null)}
           initial={edit.rec ? { date: edit.rec.date, text: edit.rec.text, photo: edit.rec.photo } : { date: todayStr(), text: '', photo: '' }}
-          onDelete={() => { setRecs((l) => l.filter((r) => r.id !== edit.rec!.id)); setEdit(null) }}
           onSave={(v) => { setRecs((l) => edit.rec ? l.map((r) => (r.id === edit.rec!.id ? { ...r, ...v } : r)) : [...l, { id: uid(), date: v.date, text: v.text, photo: v.photo }]); setEdit(null) }} />
       )}
     </div>

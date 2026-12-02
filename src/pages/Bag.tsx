@@ -1,27 +1,37 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { EXP_CAP, PROP_CAP, THEMES, themeName, useBag, DISCLAIMER, type ExpCard, type PropCard, type ThemeId } from '../data/game'
 import BottomNav from '../components/BottomNav'
 import TopBar from '../components/TopBar'
+import { host } from '../components/portal'
 import { SearchIcon } from '../components/Icons'
 import s from './Bag.module.css'
 
 type Tab = 'props' | 'cards'
+interface Filter { theme: ThemeId | 'all'; q: string }
+
+function Overlay({ onClose, children }: { onClose: () => void; children: ReactNode }) {
+  return createPortal(<div className={s.overlay} onClick={onClose}>{children}</div>, host())
+}
 
 export default function Bag() {
   const nav = useNavigate()
   const { cards, props } = useBag()
   const [tab, setTab] = useState<Tab>('cards')
-  const [theme, setTheme] = useState<ThemeId | 'all'>('all')
+  // 道具與經驗卡片各自記住分類與關鍵字，互不影響
+  const [filters, setFilters] = useState<Record<Tab, Filter>>({ props: { theme: 'all', q: '' }, cards: { theme: 'all', q: '' } })
+  const { theme, q } = filters[tab]
+  const setF = (p: Partial<Filter>) => setFilters((o) => ({ ...o, [tab]: { ...o[tab], ...p } }))
   const [menu, setMenu] = useState(false)
-  const [q, setQ] = useState('')
   const [openCard, setOpenCard] = useState<ExpCard | null>(null)
   const [openProp, setOpenProp] = useState<PropCard | null>(null)
 
-  const match = (t: ThemeId, text: string) => (theme === 'all' || t === theme) && (!q.trim() || text.includes(q.trim()))
-  const shownCards = useMemo(() => cards.filter((c) => match(c.theme, `${c.title}${c.owner}${c.tags}${c.excerpt}`)), [cards, theme, q]) // eslint-disable-line
-  const shownProps = useMemo(() => props.filter((p) => match(p.theme, `${p.name}${p.category}${p.tags}`)), [props, theme, q]) // eslint-disable-line
+  const match = (f: Filter, t: ThemeId, text: string) => (f.theme === 'all' || t === f.theme) && (!f.q.trim() || text.includes(f.q.trim()))
+  const shownCards = useMemo(() => cards.filter((c) => match(filters.cards, c.theme, `${c.title}${c.owner}${c.tags}${c.excerpt}`)), [cards, filters.cards])
+  const shownProps = useMemo(() => props.filter((p) => match(filters.props, p.theme, `${p.name}${p.category}${p.tags}`)), [props, filters.props])
   const total = tab === 'cards' ? cards.length : props.length
+  const shown = tab === 'cards' ? shownCards.length : shownProps.length
   const cap = tab === 'cards' ? EXP_CAP : PROP_CAP
   const soft = tab === 'cards' ? '#efeed9' : '#fff'
 
@@ -29,32 +39,28 @@ export default function Bag() {
     <div className="scroll" style={{ background: '#f4f4f4' }}>
       <TopBar title="我的背包" onBack={() => nav('/')} />
       <div className={s.tabs}>
-        <button className={tab === 'props' ? s.on : ''} onClick={() => setTab('props')}>道具</button>
-        <button className={tab === 'cards' ? s.on : ''} onClick={() => setTab('cards')}>經驗卡片</button>
+        <button className={tab === 'props' ? s.on : ''} onClick={() => { setTab('props'); setMenu(false) }}>道具</button>
+        <button className={tab === 'cards' ? s.on : ''} onClick={() => { setTab('cards'); setMenu(false) }}>經驗卡片</button>
       </div>
       <div className={s.filter}>
         <label className={s.search} style={{ background: soft }}>
-          <SearchIcon width={18} height={18} /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="關鍵字搜尋:" />
+          <SearchIcon width={18} height={18} /><input value={q} onChange={(e) => setF({ q: e.target.value })} placeholder="關鍵字搜尋:" />
         </label>
         <div className={s.catWrap}>
-          {theme === 'all' ? (
-            <button className={s.cat} onClick={() => setMenu(true)}>分類 ⌄</button>
-          ) : (
-            <button className={s.catSel} onClick={() => setMenu(true)}>{themeName(theme)} ▾</button>
-          )}
+          <button className={s.cat} onClick={() => setMenu(true)}>{theme === 'all' ? '分類' : themeName(theme)} ⌄</button>
           {menu && (
             <>
               <div className={s.shield} onClick={() => setMenu(false)} />
               <ul className={s.menu}>
                 {THEMES.map((t) => (
-                  <li key={t.id}><button className={theme === t.id ? s.picked : ''} onClick={() => { setTheme(theme === t.id ? 'all' : t.id); setMenu(false) }}>{t.name}</button></li>
+                  <li key={t.id}><button className={theme === t.id ? s.picked : ''} onClick={() => { setF({ theme: theme === t.id ? 'all' : t.id }); setMenu(false) }}>{t.name}</button></li>
                 ))}
               </ul>
             </>
           )}
         </div>
       </div>
-      <p className={s.count}>({theme === 'all' && !q ? total : tab === 'cards' ? shownCards.length : shownProps.length}/{cap})</p>
+      <p className={s.count}>({theme === 'all' && !q ? total : shown}/{cap})</p>
 
       <div className={s.grid}>
         {tab === 'cards' && shownCards.map((c) => (
@@ -69,14 +75,14 @@ export default function Bag() {
             <b>{p.name}</b><small>{p.date} 收藏</small>
           </button>
         ))}
-        {((tab === 'cards' && shownCards.length === 0) || (tab === 'props' && shownProps.length === 0)) && <p className={s.empty}>沒有符合的{tab === 'cards' ? '經驗卡片' : '道具'}</p>}
+        {shown === 0 && <p className={s.empty}>沒有符合的{tab === 'cards' ? '經驗卡片' : '道具'}</p>}
       </div>
 
       {openCard && (
-        <div className={s.overlay} onClick={() => setOpenCard(null)}>
+        <Overlay onClose={() => setOpenCard(null)}>
           <div className={s.card} onClick={(e) => e.stopPropagation()}>
-            <button className={s.close} onClick={() => setOpenCard(null)} aria-label="關閉">✕</button>
-            <span className={s.polaroid} style={{ width: '100%', height: 'auto' }}><img src={openCard.img} alt="" style={{ height: 190 }} /></span>
+            <div className={s.top}><span className={s.chip}>{themeName(openCard.theme)}</span><button onClick={() => setOpenCard(null)} aria-label="關閉">✕</button></div>
+            <span className={s.polaroid} style={{ width: '100%', height: 'auto', marginTop: 10 }}><img src={openCard.img} alt="" style={{ height: 190 }} /></span>
             <div className={s.author}><span /><div><b>{openCard.owner}</b><small>{openCard.petInfo}</small></div></div>
             <p className={s.tags}>{openCard.tags}</p>
             <p className={s.body}>{openCard.excerpt}</p>
@@ -84,11 +90,11 @@ export default function Bag() {
             {openCard.tip && <><h4>飼主小提醒</h4><p className={s.body}>{openCard.tip}</p></>}
             <p className={s.disc}>免責聲明：{DISCLAIMER}　取得日期：{openCard.date}</p>
           </div>
-        </div>
+        </Overlay>
       )}
       {openProp && (
-        <div className={s.overlay} onClick={() => setOpenProp(null)}>
-          <div className={s.card} onClick={(e) => e.stopPropagation()} style={{ paddingTop: 22 }}>
+        <Overlay onClose={() => setOpenProp(null)}>
+          <div className={s.card} onClick={(e) => e.stopPropagation()}>
             <div className={s.top}><span className={s.chip}>{openProp.category}</span><button onClick={() => setOpenProp(null)} aria-label="關閉">✕</button></div>
             <img className={s.propBig} src={openProp.img} alt="" />
             <p className={s.tags}>{openProp.tags}</p>
@@ -97,7 +103,7 @@ export default function Bag() {
             {openProp.faq && <><h4>常見問題</h4><h5>{openProp.faq.q}</h5><p className={s.body}>{openProp.faq.a}</p></>}
             <p className={s.disc}>已收藏 {openProp.count} 個</p>
           </div>
-        </div>
+        </Overlay>
       )}
       <BottomNav />
     </div>

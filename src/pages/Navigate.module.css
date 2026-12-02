@@ -1,11 +1,12 @@
 .root { position: absolute; inset: 0; background: #f4f4f4; overflow: hidden; }
-.map { position: absolute; left: 0; right: 0; top: 0; height: 606px; background-size: cover; background-position: center; transform-origin: 50% 70%; transition: transform .2s; }
+.mapClip { position: absolute; left: 0; right: 0; top: 0; height: 606px; overflow: hidden; }
+.map { position: absolute; inset: 0; background-size: cover; background-position: center; transition: transform .2s; }
 .dim { position: absolute; left: 0; right: 0; top: 0; height: 606px; background: rgba(40, 40, 30, .55); z-index: 1; }
 .back { position: absolute; left: 15px; top: 15px; z-index: 6; width: 41px; height: 41px; border-radius: 14px; background: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 4px rgba(0,0,0,.2); }
-.pin { position: absolute; z-index: 2; left: 171px; top: 189px; width: 112px; height: 84px; background: #fff; padding: 5px; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+.pin { position: absolute; z-index: 2; left: 171px; top: 189px; width: 112px; height: 84px; background: #fff; padding: 5px; transform-origin: 56px 106px; transition: transform .2s; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
 .pin::after { content: ''; position: absolute; left: 44px; bottom: -22px; border: 12px solid transparent; border-top: 22px solid #fff; }
 .pin img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.me { position: absolute; z-index: 2; left: 226px; top: 457px; width: 70px; height: 48px; border-radius: 50%; background: rgba(120,120,120,.35); display: flex; align-items: center; justify-content: center; margin-left: -35px; }
+.me { position: absolute; z-index: 2; left: 226px; top: 457px; transition: transform .2s; width: 70px; height: 48px; border-radius: 50%; background: rgba(120,120,120,.35); display: flex; align-items: center; justify-content: center; margin-left: -35px; }
 .me i { width: 25px; height: 18px; border-radius: 50%; background: #2a3df0; border: 0; }
 .zoom { position: absolute; z-index: 3; right: 0; top: 514px; width: 51px; background: #fff; border: 1px solid #ccc; display: flex; flex-direction: column; }
 .zoom button { height: 39px; font-size: 22px; line-height: 39px; }
@@ -18,7 +19,11 @@
 .dots { display: flex; gap: 8px; }
 .dots i { width: 18px; height: 18px; border-radius: 9px; background: #d9d9d9; }
 .dots i.dotOn { background: #95d1a2; }
-.sim { margin-top: 8px; font-size: 11px; color: #747474; text-decoration: underline; }
+.sim { margin-top: 10px; height: 30px; padding: 0 16px; border-radius: 15px; border: 1px dashed #999; font-size: 11px; color: #555; }
+.arriveBtn { position: relative; display: flex; align-items: center; justify-content: center; width: calc(100% - 44px); height: 46px; margin: 16px 22px 0; border-radius: 23px; background: #95d1a2; font-size: 16px; font-weight: 700; color: #222; animation: pulse 1.2s ease-in-out infinite; box-shadow: 0 0 0 0 rgba(149,209,162,.7); }
+.ripple { position: absolute; inset: 0; border-radius: 23px; border: 2px solid #95d1a2; animation: ring 1.2s ease-out infinite; pointer-events: none; }
+@keyframes pulse { 0%, 100% { transform: scale(1) } 50% { transform: scale(1.04) } }
+@keyframes ring { from { transform: scale(1); opacity: .9 } to { transform: scale(1.18, 1.5); opacity: 0 } }
 .sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 25; background: #fff; border-radius: 26px 26px 0 0; padding: 12px 24px 30px; text-align: center; box-shadow: 0 -4px 20px rgba(0,0,0,.12); animation: up .25s ease; }
 @keyframes up { from { transform: translateY(40px); opacity: 0 } to { transform: none; opacity: 1 } }
 .grab { display: block; width: 40px; height: 4px; border-radius: 2px; background: #c8c8c8; margin: 0 auto 18px; }

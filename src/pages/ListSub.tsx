@@ -14,6 +14,7 @@ import PairList from '../components/PairList'
 import Dropdown from '../components/Dropdown'
 import Confirm from '../components/Confirm'
 import RecordModal from '../components/RecordModal'
+import RecordView from '../components/RecordView'
 import { ChevronDownIcon, HelpIcon, PencilIcon, SearchIcon, TrashIcon } from '../components/Icons'
 import u from '../components/ui.module.css'
 import s from './ListSub.module.css'
@@ -61,6 +62,8 @@ export default function ListSub({ cfg }: { cfg: ListConfig }) {
   const [moodView, setMoodView] = useState<{ itemId: string; moodId: string } | null>(null)
 
   const editing = !!draft
+  const viewItem = moodView ? items.find((i) => i.id === moodView.itemId) : undefined
+  const mv = viewItem?.moods?.find((m) => m.id === moodView!.moodId)
   const kindName = (kind: string, n: number) => `${kind}${CN[n] ?? n + 1}`
   const makeItem = (init: Partial<Item> = {}): Item => {
     const kind = cfg.kindOptions?.[0]
@@ -68,8 +71,8 @@ export default function ListSub({ cfg }: { cfg: ListConfig }) {
     const name = cfg.nameOptions ? cfg.defaultName : kindName(kind ?? cfg.defaultName, n)
     return { id: uid(), name, ...(kind ? { kind } : {}), ...init }
   }
-  const startNew = () => { const data = makeItem(); setDraft({ data, isNew: true, base: JSON.stringify(data) }) }
-  const startEdit = (it: Item) => setDraft({ data: it, isNew: false, base: JSON.stringify(it) })
+  const startNew = () => { setQ(''); const data = makeItem(); setDraft({ data, isNew: true, base: JSON.stringify(data) }) }
+  const startEdit = (it: Item) => { setQ(''); setDraft({ data: it, isNew: false, base: JSON.stringify(it) }) }
   const patch = (p: Partial<Item>) => setDraft((d) => (d ? { ...d, data: { ...d.data, ...p } } : d))
   const dirty = !!draft && JSON.stringify(draft.data) !== draft.base
 
@@ -190,7 +193,6 @@ export default function ListSub({ cfg }: { cfg: ListConfig }) {
   }
 
   const renderCard = (it: Item) => {
-    const mv = moodView && moodView.itemId === it.id ? it.moods?.find((m) => m.id === moodView.moodId) : null
     return (
       <div className={u.card} style={{ padding: '16px 16px 18px' }}>
         <div className={s.nameRow}>
@@ -217,18 +219,6 @@ export default function ListSub({ cfg }: { cfg: ListConfig }) {
           </>
         )}
         {goButton(it)}
-        {mv && (
-          <Modal onClose={() => setMoodView(null)} width={310} plain>
-            <div style={{ margin: -12 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ fontSize: 12 }}>{mdate(mv.date)}</span>
-                <button className={u.iconBtn} onClick={() => { setMoodView(null); setMoodEdit({ itemId: it.id, mood: mv }) }} aria-label="編輯"><PencilIcon width={18} height={18} /></button>
-              </div>
-              <p style={{ margin: '10px 0', whiteSpace: 'pre-wrap' }}>{mv.text}</p>
-              {mv.photo && <img src={mv.photo} alt="" className={s.cardPhoto} style={{ marginTop: 0 }} />}
-            </div>
-          </Modal>
-        )}
       </div>
     )
   }
@@ -281,10 +271,14 @@ export default function ListSub({ cfg }: { cfg: ListConfig }) {
       {help && <Modal onClose={() => setHelp(false)}><p style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{cfg.help}</p>{cfg.introFootnote && <p className={s.footnote} style={{ marginTop: 22 }}>{cfg.introFootnote}</p>}</Modal>}
       {goTip && cfg.go?.tip && <Tip text={cfg.go.tip} onClose={() => { setGoTip(false); markGoTip(); const it = pendingGo.current; pendingGo.current = null; if (it) goTo(it) }} />}
       {genTip && cfg.generalTip && <Tip text={cfg.generalTip} onClose={() => { setGenTip(false); markGenTip() }} />}
+      {mv && viewItem && (
+        <RecordView date={mv.date} text={mv.text} photo={mv.photo} onClose={() => setMoodView(null)}
+          onEdit={() => { setMoodView(null); setMoodEdit({ itemId: viewItem.id, mood: mv }) }}
+          onDelete={() => { setItems((l) => l.map((i) => (i.id === viewItem.id ? { ...i, moods: (i.moods ?? []).filter((m) => m.id !== mv.id) } : i))); setMoodView(null) }} />
+      )}
       {moodEdit && (
-        <RecordModal fields={MOOD_FIELDS} isNew={!moodEdit.mood} onClose={() => setMoodEdit(null)}
+        <RecordModal fields={MOOD_FIELDS} onClose={() => setMoodEdit(null)}
           initial={moodEdit.mood ? { date: moodEdit.mood.date, text: moodEdit.mood.text, photo: moodEdit.mood.photo } : { date: todayStr(), text: '', photo: '' }}
-          onDelete={() => { const mid = moodEdit.mood!.id; setItems((l) => l.map((i) => (i.id === moodEdit.itemId ? { ...i, moods: (i.moods ?? []).filter((m) => m.id !== mid) } : i))); setMoodEdit(null) }}
           onSave={(v) => {
             setItems((l) => l.map((i) => {
               if (i.id !== moodEdit.itemId) return i

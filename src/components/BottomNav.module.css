@@ -1,7 +1,12 @@
-.nav { position: absolute; left: 0; right: 0; bottom: 0; height: 84px; background: var(--primary); border-radius: 40px 40px 0 0; box-shadow: 0 -4px 20px rgba(0,0,0,.1); z-index: 20; }
+.nav { position: fixed; left: 0; right: 0; bottom: 0; height: 84px; background: var(--primary); border-radius: 40px 40px 0 0; box-shadow: 0 -4px 20px rgba(0,0,0,.1); z-index: 20; }
 .row { position: absolute; left: 50%; top: 22px; transform: translateX(-50%); width: 314px; height: 36px; display: flex; justify-content: space-between; }
 .item { position: relative; width: 36px; height: 36px; font-size: 10px; font-weight: 600; letter-spacing: 1px; color: #000; }
 .icon { position: absolute; left: 0; top: 0; width: 36px; height: 36px; }
 .icon img { position: absolute; display: block; }
 .item { display: block; }
 .item { padding-top: 27px; line-height: 32px; text-align: center; white-space: nowrap; margin: 0 -2px; width: 40px; }
+.item { cursor: pointer; transition: transform .15s ease; }
+.item .icon { transition: transform .15s ease; }
+.item:hover .icon, .item:focus-visible .icon { transform: translateY(-3px) scale(1.08); }
+.item:active { transform: scale(.92); }
+.item.on { font-weight: 800; }

@@ -2,18 +2,20 @@ import { useState } from 'react'
 import Modal from './Modal'
 import Photo from './Photo'
 import Confirm from './Confirm'
-import { SaveCheckIcon, TrashIcon } from './Icons'
+import { SaveCheckIcon } from './Icons'
 import u from './ui.module.css'
 
 export interface RField { key: string; label: string; type: 'line' | 'area' | 'photo' | 'date'; placeholder?: string }
 
-/** 「新增心情」「留下紀錄」共用：日期／心情／照片上傳，左下垃圾桶、右下打勾儲存 */
-export default function RecordModal({ fields, initial, isNew, onSave, onDelete, onClose }: { fields: RField[]; initial: Record<string, string>; isNew?: boolean; onSave: (v: Record<string, string>) => void; onDelete: () => void; onClose: () => void }) {
+/** 「新增心情」「留下紀錄」共用修改視窗：日期／心情／照片上傳，右下打勾儲存。
+ * 內容有更動就點外面關閉時，會先詢問是否退出（比照滿版修改頁）。刪除不在這裡，放在檢視視窗。 */
+export default function RecordModal({ fields, initial, onSave, onClose }: { fields: RField[]; initial: Record<string, string>; onSave: (v: Record<string, string>) => void; onClose: () => void }) {
   const [v, setV] = useState<Record<string, string>>(initial)
-  const [ask, setAsk] = useState(false)
+  const [askLeave, setAskLeave] = useState(false)
+  const dirty = JSON.stringify(v) !== JSON.stringify(initial)
   const set = (k: string, val: string) => setV((o) => ({ ...o, [k]: val }))
   return (
-    <Modal onClose={onClose} width={310} plain>
+    <Modal onClose={() => (dirty ? setAskLeave(true) : onClose())} width={310} plain>
       <div style={{ margin: -12 }}>
         {fields.map((f) => (
           <div key={f.key}>
@@ -23,12 +25,11 @@ export default function RecordModal({ fields, initial, isNew, onSave, onDelete, 
               : <input className={u.input} type={f.type === 'date' ? 'date' : 'text'} value={v[f.key] ?? ''} placeholder={f.placeholder} onChange={(e) => set(f.key, e.target.value)} />}
           </div>
         ))}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 14 }}>
-          <button className={u.iconBtn} onClick={() => (isNew ? onClose() : setAsk(true))} aria-label="刪除"><TrashIcon width={26} height={26} /></button>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 14 }}>
           <button className={u.iconBtn} onClick={() => onSave(v)} aria-label="儲存"><SaveCheckIcon /></button>
         </div>
       </div>
-      {ask && <Confirm onNo={() => setAsk(false)} onYes={() => { setAsk(false); onDelete() }} />}
+      {askLeave && <Confirm text="尚未儲存，確定離開？" yesLabel="離開" noLabel="繼續編輯" onNo={() => setAskLeave(false)} onYes={() => { setAskLeave(false); onClose() }} />}
     </Modal>
   )
 }

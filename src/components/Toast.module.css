@@ -1,1 +1,1 @@
-.toast { position: absolute; left: 50%; bottom: 110px; transform: translateX(-50%); z-index: 60; background: rgba(34,34,34,.88); color: #fff; padding: 8px 16px; border-radius: 20px; font-size: 12px; white-space: nowrap; }
+.toast { position: fixed; left: 50%; bottom: 110px; transform: translateX(-50%); z-index: 60; background: rgba(34,34,34,.88); color: #fff; padding: 8px 16px; border-radius: 20px; font-size: 12px; white-space: nowrap; }

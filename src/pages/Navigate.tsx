@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { EXP_CATALOG, PROP_CATALOG, THEMES, themeName, useBag, useProfile, useVisits, type ThemeId } from '../data/game'
+import { EXP_CATALOG, PROP_CATALOG, themeName, useBag, useProfile, useSettings, useVisits, type ThemeId } from '../data/game'
 import { useSeen } from '../state/progress'
 import { BackIcon } from '../components/Icons'
 import BottomNav from '../components/BottomNav'
@@ -17,6 +17,9 @@ import hollow from '../assets/home/hollow.svg'
 import s from './Navigate.module.css'
 
 export interface NavTarget { name: string; address?: string; theme?: ThemeId; label?: string; summary?: string; photo?: string }
+const PIN_TIP = { x: 227, y: 295 }   // 圖釘尖端在地圖上的位置（縮放時以此為中心，圖釘永遠對在目的地上）
+const ARRIVE_KM = 0.05            // ≤50 公尺判定抵達
+const fmtDist = (km: number) => (km >= 1 ? `${km.toFixed(1)} 公里` : `${Math.max(50, Math.round(km * 1000))} 公尺`)
 type Stage = 'pet' | 'perm' | 'go' | 'unlock' | 'flipped' | 'prop' | 'propDetail'
 
 const BACK_ART: Record<ThemeId, ReactNode> = {
@@ -40,6 +43,8 @@ export default function Navigate() {
   const [permSeen, markPerm] = useSeen('nav:perm')
   const [stage, setStage] = useState<Stage>(live.length > 1 ? 'pet' : permSeen ? 'go' : 'perm')
   const [dist, setDist] = useState(2.3)
+  const [settings] = useSettings()
+  const near = dist <= ARRIVE_KM
   const [zoom, setZoom] = useState(1)
   const [flip, setFlip] = useState(false)
   const [read, setRead] = useState(false)
@@ -47,15 +52,16 @@ export default function Navigate() {
   const { addVisit } = useVisits()
   const recorded = useRef(false)
 
-  // 距離隨時間縮短（模擬走近）；停在 0.05 公里，等「模擬抵達」或接近判定
+  // 距離隨時間縮短（模擬走近）；到 50 公尺時出現可點擊的「已抵達」按鈕並震動提示
   useEffect(() => {
     if (stage !== 'go') return
-    const t = setInterval(() => setDist((d) => (d > 0.2 ? +(d - 0.1).toFixed(1) : d)), 2500)
+    const t = setInterval(() => setDist((d) => (d > ARRIVE_KM ? Math.max(ARRIVE_KM, +(d - 0.18).toFixed(2)) : d)), 900)
     return () => clearInterval(t)
   }, [stage])
+  useEffect(() => { if (stage === 'go' && near && settings.vibrate) navigator.vibrate?.([120, 60, 120]) }, [stage, near]) // eslint-disable-line
 
   const arrive = () => {
-    setDist(0)
+    setDist(ARRIVE_KM)
     if (!recorded.current) {
       recorded.current = true
       addVisit({ theme, name: target.name, address: target.address, label: target.label, summary: target.summary })
@@ -65,23 +71,27 @@ export default function Navigate() {
   const exp = EXP_CATALOG[theme], prop = PROP_CATALOG[theme]
   const mapMode = stage === 'go' || stage === 'pet' || stage === 'perm'
   const dim = stage === 'unlock' || stage === 'flipped' || stage === 'prop' || stage === 'propDetail'
-  const dots = dist > 1.5 ? 1 : dist > 0.5 ? 2 : 3
+  const dots = near ? 3 : dist > 1.5 ? 1 : 2
 
   return (
     <div className={s.root}>
-      <div className={s.map} style={{ backgroundImage: `url(${mapImg})`, transform: `scale(${zoom})` }} />
+      <div className={s.mapClip}>
+        <div className={s.map} style={{ backgroundImage: `url(${mapImg})`, transform: `scale(${zoom})`, transformOrigin: `${PIN_TIP.x}px ${PIN_TIP.y}px` }}>
+          {mapMode && (
+            <>
+              <div className={s.pin} style={{ transform: `scale(${1 / zoom})` }}><img src={target.photo ?? clinicImg} alt="" /></div>
+              <div className={s.me} style={{ transform: `scale(${1 / zoom})` }}><i /></div>
+            </>
+          )}
+        </div>
+      </div>
       {dim && <div className={s.dim} />}
       <button className={s.back} onClick={() => nav(-1)} aria-label="返回"><BackIcon width={26} height={26} /></button>
-
       {mapMode && (
-        <>
-          <div className={s.pin}><img src={target.photo ?? clinicImg} alt="" /></div>
-          <div className={s.me}><i /></div>
-          <div className={s.zoom}>
-            <button onClick={() => setZoom((z) => Math.min(1.8, +(z + 0.2).toFixed(1)))} aria-label="放大">＋</button>
-            <button onClick={() => setZoom((z) => Math.max(1, +(z - 0.2).toFixed(1)))} aria-label="縮小">－</button>
-          </div>
-        </>
+        <div className={s.zoom}>
+          <button onClick={() => setZoom((z) => Math.min(1.8, +(z + 0.2).toFixed(1)))} aria-label="放大">＋</button>
+          <button onClick={() => setZoom((z) => Math.max(1, +(z - 0.2).toFixed(1)))} aria-label="縮小">－</button>
+        </div>
       )}
 
       {/* 下方資訊面板 */}
@@ -90,8 +100,12 @@ export default function Navigate() {
         <p>{target.address ?? ''}</p>
         {stage === 'go' ? (
           <>
-            <div className={s.pill}><span>距離我: {dist.toFixed(1)} 公里</span><span className={s.dots}>{[1, 2, 3].map((n) => <i key={n} className={n <= dots ? s.dotOn : ''} />)}</span></div>
-            <button className={s.sim} onClick={arrive}>模擬抵達</button>
+            {near ? (
+              <button className={s.arriveBtn} onClick={arrive}><i className={s.ripple} />已抵達！點擊領取</button>
+            ) : (
+              <div className={s.pill}><span>距離我: {fmtDist(dist)}</span><span className={s.dots}>{[1, 2, 3].map((n) => <i key={n} className={n <= dots ? s.dotOn : ''} />)}</span></div>
+            )}
+            {!near && <button className={s.sim} onClick={arrive}>模擬抵達（展示用）</button>}
           </>
         ) : stage === 'unlock' || stage === 'flipped' || stage === 'prop' || stage === 'propDetail' ? (
           <div className={`${s.pill} ${s.arrived}`}>已抵達</div>
@@ -196,4 +210,3 @@ export default function Navigate() {
     </div>
   )
 }
-export { THEMES }
