@@ -3,12 +3,13 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { useProfile, type Med, type Pet } from '../../data/game'
 import { uid } from '../../data/storage'
 import { compressImage } from '../../components/Photo'
-import { SaveCheckIcon, TrashIcon } from '../../components/Icons'
+import { SaveCheckIcon } from '../../components/Icons'
 import TopBar from '../../components/TopBar'
 import Modal from '../../components/Modal'
 import Confirm from '../../components/Confirm'
-import BottomNav from '../../components/BottomNav'
+import Notice from '../../components/Notice'
 import u from '../../components/ui.module.css'
+import BottomNav from '../../components/BottomNav'
 import s from './me.module.css'
 
 const Check = ({ onClick }: { onClick: () => void }) => <button onClick={onClick} aria-label="儲存"><SaveCheckIcon /></button>
@@ -29,10 +30,11 @@ export function OwnerForm() {
   const { owner, setOwner } = useProfile()
   const [d, setD] = useState(owner)
   const [add, setAdd] = useState(false)
+  const [saved, setSaved] = useState(false)
   const file = useRef<HTMLInputElement>(null)
   return (
     <div className="scroll" style={{ background: '#fff' }}>
-      <TopBar title="我的飼養資料" right={<Check onClick={() => { setOwner({ ...d, nick: d.nick.trim() || owner.nick }); nav(-1) }} />} />
+      <TopBar title="我的飼養資料" right={<Check onClick={() => { setOwner({ ...d, nick: d.nick.trim() || owner.nick }); setSaved(true) }} />} />
       <div className={s.form}>
         <div className={s.avatarBig}>{d.photo && <img src={d.photo} alt="" />}<button className={s.cam} onClick={() => file.current?.click()} aria-label="更換照片">📷</button>
           <input ref={file} type="file" accept="image/*" hidden onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) setD({ ...d, photo: await compressImage(f, 400) }) }} /></div>
@@ -49,6 +51,7 @@ export function OwnerForm() {
         <button className={s.dash} onClick={() => setAdd(true)}>＋ 新增對象</button>
       </div>
       {add && <Prompt title="新增共同照護人" fields={[{ key: 'n', ph: '稱呼，例如：豆咪姑姑' }]} onClose={() => setAdd(false)} onOk={(v) => { if (v.n.trim()) setD({ ...d, carers: [...d.carers, v.n.trim()] }); setAdd(false) }} />}
+      {saved && <Notice text="資料已儲存!" onDone={() => nav(-1)} />}
       <BottomNav />
     </div>
   )
@@ -68,13 +71,14 @@ export function PetForm() {
   const [med, setMed] = useState<{ m: Med | null } | null>(null)
   const [ask, setAsk] = useState(false)
   const [askDel, setAskDel] = useState(false)
+  const [saved, setSaved] = useState(false)
   const file = useRef<HTMLInputElement>(null)
   const set = (p: Partial<Pet>) => setD((o) => ({ ...o, ...p }))
   const save = () => {
     const clean = { ...d, name: d.name.trim() || '毛孩', updated: '剛剛' }
     setPets((l) => (isNew ? [...l, clean] : l.map((p) => (p.id === clean.id ? clean : p))))
     if (isNew) setPetIdx(pets.length)
-    nav(-1)
+    setSaved(true)
   }
   return (
     <div className="scroll" style={{ background: '#fff' }}>
@@ -108,15 +112,18 @@ export function PetForm() {
           <button className={s.dash} style={{ height: 40, marginTop: 8 }} onClick={() => setMed({ m: null })}>＋ 新增用藥</button>
           <K>飲食與過敏備註</K><textarea className={s.area} value={d.diet} onChange={(e) => set({ diet: e.target.value })} />
         </div>
-        {!isNew && !d.memorial && <button className={s.memorial} onClick={() => setAsk(true)}>設為紀念</button>}
-        <div className={s.trashRow}><button className={u.iconBtn} onClick={() => setAskDel(true)} aria-label="刪除"><TrashIcon width={28} height={28} /></button></div>
+        <div className={s.actions}>
+          {!d.memorial && <button className={s.pinkBtn} disabled={isNew} onClick={() => setAsk(true)}>設為紀念</button>}
+          <button className={s.lineBtn} onClick={() => setAskDel(true)}>刪除資料</button>
+        </div>
         {d.memorial && <button className={s.memorial} onClick={() => set({ memorial: false })}>取消紀念模式</button>}
       </div>
       {med && <Prompt title={med.m ? '編輯用藥' : '新增用藥'} fields={[{ key: 'name', ph: '藥名，例如：皮下輸液', init: med.m?.name }, { key: 'freq', ph: '頻率，例如：每日 1 次・20:00', init: med.m?.freq }]}
         onClose={() => setMed(null)}
         onOk={(v) => { if (v.name.trim()) set({ meds: med.m ? d.meds.map((x) => (x.id === med.m!.id ? { ...x, name: v.name, freq: v.freq } : x)) : [...d.meds, { id: uid(), name: v.name, freq: v.freq }] }); setMed(null) }} />}
-      {askDel && <Confirm text={isNew ? '確定放棄新增這隻毛孩？' : `確定刪除「${d.name || '這隻毛孩'}」的資料？`} yesLabel={isNew ? '放棄' : '刪除'} onNo={() => setAskDel(false)}
+      {askDel && <Confirm outline text={isNew ? '確定放棄新增這隻毛孩？' : `確定刪除「${d.name || '這隻毛孩'}」的資料？`} yesLabel={isNew ? '放棄' : '刪除'} onNo={() => setAskDel(false)}
         onYes={() => { if (!isNew) { setPets((l) => l.filter((p) => p.id !== d.id)); setPetIdx(0) } setAskDel(false); nav(-1) }} />}
+      {saved && <Notice text="資料已儲存!" onDone={() => nav(-1)} />}
       {ask && <Confirm text={`將「${d.name}」設為紀念模式？`} yesLabel="設為紀念" noLabel="取消" onNo={() => setAsk(false)} onYes={() => { set({ memorial: true }); setAsk(false) }} />}
       <BottomNav />
     </div>

@@ -1,0 +1,5 @@
+.row { display: flex; justify-content: center; gap: 24px; }
+.pill { width: 90px; height: 31px; box-sizing: border-box; border: 1px solid #747474; border-radius: 20px; background: transparent; font-size: 13px; color: #000; line-height: 1; transition: background .15s, color .15s; }
+.pill:hover { background: #e2e2e2; border-color: transparent; }
+.right:hover { background: #d9d9d9; }
+.pill:active { background: #95d1a2; border-color: transparent; color: #fff; }
