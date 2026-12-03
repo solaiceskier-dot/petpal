@@ -329,7 +329,7 @@ export function ResourceDetail() {
           <p className={s.val}>{full ? '每月免費的動物長照復健教育課程：高齡犬身心變化、關節炎與失智照護、癱瘓犬日常照護、按摩技巧、活動設計等，民眾可帶家中老狗參加。' : r.fit}</p>
           <h6>費用</h6><p className={s.val}>{r.fee}</p>
           <h6>其他注意事項</h6><p className={s.val}>{full ? '課程日期與報名方式依新北市動保處公告為準。' : `聯絡電話：${r.phone}`}</p>
-          <button className={s.goBtn} onClick={() => nav('/navigate', { state: { name: r.title, address: r.address, theme: THEME_OF_RES[r.cat] ?? 'forest', label: '服務項目', summary: r.services.join('、') } })}>出發看看</button>
+          <button className={s.goBtn} onClick={() => nav('/navigate', { state: { name: r.title, address: r.address, theme: THEME_OF_RES[r.cat] ?? 'forest', label: '服務項目', summary: r.services.join('、'), returnTo: { path: `/learn/resources/${r.id}`, label: r.title } } })}>出發看看</button>
           <p className={s.hint}>導航至{r.cat === '長照與復健' ? '長照園區' : '該機構'}，解鎖更多任務。</p>
         </div>
         {full && <button className={s.outline} onClick={() => window.open('https://www.ntpc.gov.tw/', '_blank')}>查看報名資訊（新北市動保處）　↗</button>}

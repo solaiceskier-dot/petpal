@@ -4,6 +4,7 @@ import TopBar from '../../components/TopBar'
 import Toggle from '../../components/Toggle'
 import Modal from '../../components/Modal'
 import Toast from '../../components/Toast'
+import Loading from '../../components/Loading'
 import BottomNav from '../../components/BottomNav'
 import u from '../../components/ui.module.css'
 import s from './me.module.css'
@@ -113,17 +114,20 @@ export function DataCenter() {
   const [st, set] = useSettings()
   const [pick, setPick] = useState(false)
   const [bk, setBk] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const work = (msg: string) => { setBk(false); setBusy(true); setTimeout(() => { setBusy(false); p.setToast(msg) }, 1600) }
   const p = usePage()
   return (
     <Page title="資料中心" {...p}>
       <Row label="匯出回憶" value={st.exportFmt} onClick={() => setPick(true)} />
       <Row label="備份與還原" value="上次：昨天" onClick={() => setBk(true)} />
       {pick && <Choice title="匯出格式" options={['相簿・JPEG', '文件・PDF']} value={st.exportFmt} onPick={(v) => set({ exportFmt: v })} onClose={() => setPick(false)} />}
+      {busy && <Loading variant="overlay" label="處理中•••" />}
       {bk && (
         <Modal onClose={() => setBk(false)} width={280} plain>
           <p style={{ margin: '-8px 0 14px', fontSize: 14, fontWeight: 700, textAlign: 'center' }}>備份與還原</p>
-          <button className={u.btn} style={{ marginBottom: 8, height: 40, fontSize: 13 }} onClick={() => { setBk(false); p.setToast('已備份（示意）') }}>立即備份</button>
-          <button className={`${u.btn} ${u.ghost}`} style={{ height: 40, fontSize: 13 }} onClick={() => { setBk(false); p.setToast('已還原至昨天的備份（示意）') }}>還原上次備份</button>
+          <button className={u.btn} style={{ marginBottom: 8, height: 40, fontSize: 13 }} onClick={() => work('已備份（示意）')}>立即備份</button>
+          <button className={`${u.btn} ${u.ghost}`} style={{ height: 40, fontSize: 13 }} onClick={() => work('已還原至昨天的備份（示意）')}>還原上次備份</button>
         </Modal>
       )}
     </Page>

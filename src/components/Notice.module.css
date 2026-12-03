@@ -1,0 +1,3 @@
+.wrap { position: fixed; inset: 0; z-index: 65; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.card { width: 304px; height: 85px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 28px; background: var(--accent-soft, #edf7eb); box-shadow: 0 6px 24px rgba(0, 0, 0, .25); font-size: 14px; animation: noticeIn 1.3s ease both; }
+@keyframes noticeIn { 0% { opacity: 0; transform: scale(.92) } 12% { opacity: 1; transform: none } 80% { opacity: 1 } 100% { opacity: 0 } }

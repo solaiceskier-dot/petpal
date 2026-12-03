@@ -1,5 +1,5 @@
 import { useContext, useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import type { Item, ListConfig, Mood, Pair } from '../subs'
 import type { ThemeId } from '../data/game'
 import { useStored, uid } from '../data/storage'
@@ -15,6 +15,8 @@ import Dropdown from '../components/Dropdown'
 import Confirm from '../components/Confirm'
 import RecordModal from '../components/RecordModal'
 import RecordView from '../components/RecordView'
+import Notice from '../components/Notice'
+import Loading from '../components/Loading'
 import { ChevronDownIcon, HelpIcon, PencilIcon, SearchIcon, TrashIcon } from '../components/Icons'
 import u from '../components/ui.module.css'
 import s from './ListSub.module.css'
@@ -39,6 +41,7 @@ const THEME_OF: Record<string, ThemeId> = { '1': 'forest', '2': 'valley', '3': '
 export default function ListSub({ cfg }: { cfg: ListConfig }) {
   const hdr = useContext(HeaderCtx)
   const navigate = useNavigate()
+  const loc = useLocation()
   const pendingGo = useRef<Item | null>(null)
   const theme = THEME_OF[cfg.id[0]]
   const [items, setItems] = useStored<Item[]>(`list:${cfg.id}`, [])
@@ -54,6 +57,8 @@ export default function ListSub({ cfg }: { cfg: ListConfig }) {
   const [genTip, setGenTip] = useState(false)
   const [editTip, setEditTip] = useState(false)
   const [q, setQ] = useState('')
+  const [ready, setReady] = useState('')        // 已「載入完成」的查詢字串（模擬約 0.7 秒的查詢）
+  const [savedNotice, setSavedNotice] = useState(false)
   const [added, setAdded] = useState<Record<string, string>>({})
   const [menu, setMenu] = useState(false)
   const [askLeave, setAskLeave] = useState(false)
@@ -81,7 +86,7 @@ export default function ListSub({ cfg }: { cfg: ListConfig }) {
     const fallback = cfg.nameOptions ? cfg.defaultName : kindName(draft.data.kind ?? cfg.defaultName, 0)
     const clean = { ...draft.data, name: draft.data.name.trim() || fallback }
     setItems((l) => (draft.isNew ? [...l, clean] : l.map((i) => (i.id === clean.id ? clean : i))))
-    setDraft(null)
+    setDraft(null); setSavedNotice(true)
   }
   const back = () => { if (dirty) setAskLeave(true); else setDraft(null) }
 
@@ -94,6 +99,18 @@ export default function ListSub({ cfg }: { cfg: ListConfig }) {
   useEffect(() => { if (editing && cfg.editTip && !editTipSeen) setEditTip(true) }, [editing]) // eslint-disable-line
   useEffect(() => { if (!editing && introSeen && items.length > 0 && cfg.generalTip && !genTipSeen) setGenTip(true) }, [editing, introSeen, items.length]) // eslint-disable-line
   const listTop = useRef<HTMLDivElement>(null)
+
+  useEffect(() => { if (!q.trim()) { setReady(''); return } const t = setTimeout(() => setReady(q.trim()), 700); return () => clearTimeout(t) }, [q])
+  // 導航任務完成後回到這裡：直接開啟當初出發的那張卡片的修改頁
+  const returnEditId = (loc.state as { editId?: string } | null)?.editId
+  const consumedReturn = useRef(false)
+  useEffect(() => {
+    if (!returnEditId || consumedReturn.current) return
+    consumedReturn.current = true
+    const it = items.find((i) => i.id === returnEditId)
+    if (it) { setQ(''); setDraft({ data: it, isNew: false, base: JSON.stringify(it) }) }
+    navigate(loc.pathname, { replace: true, state: null })
+  }, []) // eslint-disable-line
 
   const startFromIntro = () => { markIntro(); if (!cfg.search) startNew() }
 
@@ -161,10 +178,11 @@ export default function ListSub({ cfg }: { cfg: ListConfig }) {
   }
 
   // ───────── 一般頁（含查詢） ─────────
-  const results = cfg.search && q.trim() ? cfg.search.fake(q.trim()) : null
+  const searching = !!cfg.search && !!q.trim() && ready !== q.trim()
+  const results = cfg.search && ready && !searching ? cfg.search.fake(ready) : null
   const goTo = (it: Item) => {
     const f = cfg.fields.find((x) => x.type === 'area' && it[x.key])
-    navigate('/navigate', { state: { name: it.name, address: it.address, theme, label: f?.label, summary: f ? it[f.key] : undefined } })
+    navigate('/navigate', { state: { name: it.name, address: it.address, theme, label: f?.label, summary: f ? it[f.key] : undefined, returnTo: { path: loc.pathname, state: { editId: it.id }, label: it.name || title } } })
   }
   const goButton = (it: Item, hint = cfg.go?.hint) => cfg.go && (
     <>
@@ -237,10 +255,12 @@ export default function ListSub({ cfg }: { cfg: ListConfig }) {
         </label>
       )}
 
-      {results ? (
+      {searching ? (
+        <div style={{ padding: '36px 0' }}><Loading label="搜尋中•••" /></div>
+      ) : results ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           {results.map((r, i) => {
-            const key = `${q.trim()}|${i}`
+            const key = `${ready}|${i}`
             const addedId = added[key]
             return (
               <div className={u.card} key={key} style={{ padding: '16px 16px 18px' }}>
@@ -268,6 +288,7 @@ export default function ListSub({ cfg }: { cfg: ListConfig }) {
         <SortableList items={items} onChange={setItems} render={renderCard} />
       )}
 
+      {savedNotice && <Notice text="資料已儲存!" onDone={() => setSavedNotice(false)} />}
       {help && <Modal onClose={() => setHelp(false)}><p style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{cfg.help}</p>{cfg.introFootnote && <p className={s.footnote} style={{ marginTop: 22 }}>{cfg.introFootnote}</p>}</Modal>}
       {goTip && cfg.go?.tip && <Tip text={cfg.go.tip} onClose={() => { setGoTip(false); markGoTip(); const it = pendingGo.current; pendingGo.current = null; if (it) goTo(it) }} />}
       {genTip && cfg.generalTip && <Tip text={cfg.generalTip} onClose={() => { setGenTip(false); markGenTip() }} />}

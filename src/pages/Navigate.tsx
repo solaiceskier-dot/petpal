@@ -3,10 +3,12 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { EXP_CATALOG, PROP_CATALOG, themeName, useBag, useProfile, useSettings, useVisits, type ThemeId } from '../data/game'
 import { useSeen } from '../state/progress'
 import usePhoneHeight from '../components/usePhoneHeight'
+import Loading from '../components/Loading'
 import { BackIcon } from '../components/Icons'
 import BottomNav from '../components/BottomNav'
 import mapImg from '../assets/nav/map.jpg'
 import clinicImg from '../assets/nav/clinic.jpg'
+import modesImg from '../assets/nav/icons.svg'
 import f1 from '../assets/home/forest-1.svg'
 import f2 from '../assets/home/forest-2.svg'
 import f3 from '../assets/home/forest-3.svg'
@@ -17,11 +19,37 @@ import harbor from '../assets/home/harbor.svg'
 import hollow from '../assets/home/hollow.svg'
 import s from './Navigate.module.css'
 
-export interface NavTarget { name: string; address?: string; theme?: ThemeId; label?: string; summary?: string; photo?: string }
-const PIN_X = 227                 // 圖釘尖端 x（縮放時以此為中心，圖釘永遠對在目的地上）
-const ARRIVE_KM = 0.05            // ≤50 公尺判定抵達
-const fmtDist = (km: number) => (km >= 1 ? `${km.toFixed(1)} 公里` : `${Math.max(50, Math.round(km * 1000))} 公尺`)
-type Stage = 'pet' | 'perm' | 'go' | 'unlock' | 'flipped' | 'prop' | 'propDetail'
+export interface NavTarget {
+  name: string; address?: string; theme?: ThemeId; label?: string; summary?: string; photo?: string
+  /** 完成任務後要回到哪裡（機構修改頁、資源詳情頁…）；沒有就回上一頁 */
+  returnTo?: { path: string; state?: unknown; label?: string }
+}
+
+// ───────── 地圖世界與相機 ─────────
+// 世界座標＝Figma 地圖 frame 座標（390×613）。地圖圖片以 403×695 鋪滿，上緣在 y=-41。
+const MAP_W = 403, MAP_H = 695, MAP_TOP = -41
+const PIN = { x: 221, y: 241 }                      // 圖釘尖端（地圖上的目的地）
+const PATH: [number, number][] = [[268, 479], [268, 262], [221, 252], [221, 248]]   // dot 行進路線（沿道路）
+const SEG = PATH.slice(1).map((p, i) => Math.hypot(p[0] - PATH[i][0], p[1] - PATH[i][1]))
+const LEN = SEG.reduce((a, b) => a + b, 0)
+const DURATION = 18000                              // 起點→抵達約 18 秒
+const ARRIVE_M = 10                                 // 距離 <10 公尺判定抵達
+const FAR = 52                                      // 「過程」畫面：剩 52px 時約 50 公尺
+
+const pointAt = (p: number): [number, number] => {
+  let d = Math.min(1, Math.max(0, p)) * LEN
+  for (let i = 0; i < SEG.length; i++) {
+    if (d <= SEG[i] || i === SEG.length - 1) { const t = SEG[i] ? Math.min(1, d / SEG[i]) : 1; return [PATH[i][0] + (PATH[i + 1][0] - PATH[i][0]) * t, PATH[i][1] + (PATH[i + 1][1] - PATH[i][1]) * t] }
+    d -= SEG[i]
+  }
+  return PATH[PATH.length - 1]
+}
+/** 進度 p（0~1）→ 距離（公尺）：起點 2300m，剩 52px 時 50m，之後線性遞減到 0 */
+const distMeters = (p: number) => { const r = LEN * (1 - p); return r > FAR ? 50 + 2250 * ((r - FAR) / (LEN - FAR)) : 50 * (r / FAR) }
+const fmtDist = (m: number) => (m >= 1000 ? `${(m / 1000).toFixed(1)}|公里` : `${m >= 100 ? Math.round(m / 10) * 10 : Math.max(1, Math.round(m / 5) * 5)}|公尺`)
+
+const DONE_WORDS: Record<ThemeId, [string, string]> = { forest: ['醫療機構', '醫療'], valley: ['長照機構', '長照'], garden: ['喜歡的地點', '回憶'], harbor: ['禮儀服務機構', '道別'], hollow: ['放鬆地點', '身心'] }
+type Stage = 'perm' | 'go' | 'arrived' | 'notify' | 'flip' | 'exp' | 'prop' | 'propDetail' | 'done' | 'loading'
 
 const BACK_ART: Record<ThemeId, ReactNode> = {
   forest: <div className={s.art} style={{ width: 137, height: 131 }}>
@@ -31,111 +59,123 @@ const BACK_ART: Record<ThemeId, ReactNode> = {
   harbor: <img src={harbor} width={130} alt="" />, hollow: <img src={hollow} width={110} alt="" />,
 }
 
-/** 導航任務：選陪同寵物 → 開啟定位/藍芽 → 導航中 → 抵達 → 翻卡 → 收進背包 → 道具卡 */
+/** 導航任務：起點 → 過程 → 抵達 →（震動）→ 通知卡片 → 翻出經驗卡／道具卡 → 完成任務 → loading → 回原頁 */
 export default function Navigate() {
   const nav = useNavigate()
   const loc = useLocation()
   const target: NavTarget = useMemo(() => (loc.state as NavTarget) ?? { name: '寵樂動物醫院', address: '臺北市大安區文昌街89號1樓', theme: 'forest', photo: clinicImg }, [loc.state])
   const theme: ThemeId = target.theme ?? 'forest'
   const { pets } = useProfile()
-  const live = pets.filter((p) => !p.memorial)
-  const [petId, setPetId] = useState(live[0]?.id ?? '')
-  const pet = live.find((p) => p.id === petId) ?? live[0]
+  const petName = pets.find((p) => !p.memorial)?.name ?? '毛孩'
   const [permSeen, markPerm] = useSeen('nav:perm')
-  const [stage, setStage] = useState<Stage>(live.length > 1 ? 'pet' : permSeen ? 'go' : 'perm')
-  const [dist, setDist] = useState(2.3)
+  const [stage, setStage] = useState<Stage>(permSeen ? 'go' : 'perm')
   const [settings] = useSettings()
-  const near = dist <= ARRIVE_KM
-  const [zoom, setZoom] = useState(1)
-  const ph = usePhoneHeight()
-  // 設計稿地圖高 606（手機 844）；可視高度不足（iPhone Safari 約 664）時地圖縮短，讓下方資訊面板留在底部導覽上方
-  const mapH = Math.round(Math.min(606, Math.max(280, ph - 260)))
-  const k = mapH / 606
-  const pinTipY = Math.round(189 * k) + 106
-  const [flip, setFlip] = useState(false)
-  const [read, setRead] = useState(false)
   const { addCard, addProp } = useBag()
   const { addVisit } = useVisits()
+  const ph = usePhoneHeight()
+  const vw = 390
+  // 地圖可視高度：設計稿 606（手機 844）；高度不足時縮短，讓下方資訊面板留在底部導覽上方
+  const mapH = Math.round(Math.min(620, Math.max(280, ph - 226)))   // Figma：地圖 613＋資訊區 226（含底部導覽重疊）
+  const k = mapH / 613
+  const [elapsed, setElapsed] = useState(0)
+  const [arriveP, setArriveP] = useState<number | null>(null)   // 抵達後 dot 固定在終點
+  const [kind, setKind] = useState<'exp' | 'prop'>('exp')
+  const [read, setRead] = useState(false)
+  const [zoom, setZoom] = useState(1)
+  const [focus, setFocus] = useState(false)                     // 抵達後鏡頭拉近到圖釘
+  const [shake, setShake] = useState(false)
   const recorded = useRef(false)
 
-  // 距離隨時間縮短（模擬走近）；到 50 公尺時出現可點擊的「已抵達」按鈕並震動提示
+  const p = arriveP ?? Math.min(1, elapsed / DURATION)
+  const [dx, dy] = pointAt(p)
+  const meters = arriveP != null ? 0 : distMeters(p)
+
+  // 行進模擬：每 100ms 前進；距離 <10 公尺即判定抵達
   useEffect(() => {
     if (stage !== 'go') return
-    const t = setInterval(() => setDist((d) => (d > ARRIVE_KM ? Math.max(ARRIVE_KM, +(d - 0.18).toFixed(2)) : d)), 900)
+    const t = setInterval(() => setElapsed((e) => e + 100), 100)
     return () => clearInterval(t)
   }, [stage])
-  useEffect(() => { if (stage === 'go' && near && settings.vibrate) navigator.vibrate?.([120, 60, 120]) }, [stage, near]) // eslint-disable-line
+  useEffect(() => { if (stage === 'go' && distMeters(Math.min(1, elapsed / DURATION)) < ARRIVE_M) arrive() }, [elapsed, stage]) // eslint-disable-line
 
   const arrive = () => {
-    setDist(ARRIVE_KM)
     if (!recorded.current) {
       recorded.current = true
       addVisit({ theme, name: target.name, address: target.address, label: target.label, summary: target.summary })
     }
-    setStage('unlock')
+    setKind(Math.random() < 0.5 ? 'exp' : 'prop')
+    setArriveP(1); setFocus(true); setStage('arrived')
+    if (settings.vibrate) navigator.vibrate?.([200, 100, 200])   // iPhone Safari 不支援網頁震動，改靠卡片抖動回饋
   }
+  // 抵達後稍等一下，通知卡片彈出
+  useEffect(() => {
+    if (stage !== 'arrived') return
+    const t = setTimeout(() => { setStage('notify'); setShake(true); setTimeout(() => setShake(false), 700) }, 1400)
+    return () => clearTimeout(t)
+  }, [stage])
+  // loading 結束 → 回到原頁
+  useEffect(() => {
+    if (stage !== 'loading') return
+    const t = setTimeout(() => {
+      const r = target.returnTo
+      if (r) nav(r.path, { replace: true, state: r.state }); else nav(-1)
+    }, 2400)
+    return () => clearTimeout(t)
+  }, [stage]) // eslint-disable-line
+
   const exp = EXP_CATALOG[theme], prop = PROP_CATALOG[theme]
-  const mapMode = stage === 'go' || stage === 'pet' || stage === 'perm'
-  const dim = stage === 'unlock' || stage === 'flipped' || stage === 'prop' || stage === 'propDetail'
-  const dots = near ? 3 : dist > 1.5 ? 1 : 2
+  const flipThen = (next: Stage) => { setStage('flip'); setTimeout(() => setStage(next), 380) }
+  const openCard = () => { if (kind === 'prop') addProp(prop); flipThen(kind) }
+  const dimmed = !['perm', 'go', 'arrived'].includes(stage)
+  const fullScreenDim = stage === 'done' || stage === 'loading'
+
+  // 相機：鏡頭中心 (cx,cy)＋縮放 z；圖釘與 dot 都畫在地圖圖層上，所以縮放時會跟著地圖移動
+  const z = focus ? Math.max(1.5, zoom) : zoom
+  let cx = focus ? PIN.x - (216 - vw / 2) / z : 195
+  let cy = focus ? PIN.y - (0.53 * mapH - mapH / 2) / z : (mapH >= 590 ? mapH / 2 : 323)
+  cx = Math.min(MAP_W - vw / (2 * z), Math.max(vw / (2 * z), cx))
+  cy = Math.min(MAP_TOP + MAP_H - mapH / (2 * z), Math.max(MAP_TOP + mapH / (2 * z), cy))
+  const tx = vw / 2 - cx * z, ty = mapH / 2 - (cy - MAP_TOP) * z
+  const [distNum, distUnit] = fmtDist(meters).split('|')
 
   return (
     <div className={s.root} style={{ ['--mh' as string]: `${mapH}px`, ['--k' as string]: k }}>
       <div className={s.mapClip}>
-        <div className={s.map} style={{ backgroundImage: `url(${mapImg})`, transform: `scale(${zoom})`, transformOrigin: `${PIN_X}px ${pinTipY}px` }}>
-          {mapMode && (
-            <>
-              <div className={s.pin} style={{ transform: `scale(${1 / zoom})` }}><img src={target.photo ?? clinicImg} alt="" /></div>
-              <div className={s.me} style={{ transform: `scale(${1 / zoom})` }}><i /></div>
-            </>
-          )}
+        <div className={s.world} style={{ width: MAP_W, height: MAP_H, backgroundImage: `url(${mapImg})`, transform: `translate(${tx}px, ${ty}px) scale(${z})` }}>
+          <div className={`${s.pin} ${dimmed ? s.hide : ''}`} style={{ left: PIN.x - 56, top: PIN.y - MAP_TOP - 97 }}><span><img src={target.photo ?? clinicImg} alt="" /></span></div>
+          <div className={`${s.me} ${arriveP != null ? s.meArrive : ''} ${dimmed ? s.hide : ''}`} style={{ left: dx - 34.5, top: dy - MAP_TOP - 24 }}><i /></div>
         </div>
       </div>
-      {dim && <div className={s.dim} />}
-      <button className={s.back} onClick={() => nav(-1)} aria-label="返回"><BackIcon width={26} height={26} /></button>
-      {mapMode && (
+      {dimmed && !fullScreenDim && <div className={s.dim} />}
+      {fullScreenDim && <div className={s.fullBg} style={{ backgroundImage: `url(${mapImg})` }}><div className={s.fullShade} /></div>}
+      {!fullScreenDim && (
         <div className={s.zoom}>
-          <button onClick={() => setZoom((z) => Math.min(1.8, +(z + 0.2).toFixed(1)))} aria-label="放大">＋</button>
-          <button onClick={() => setZoom((z) => Math.max(1, +(z - 0.2).toFixed(1)))} aria-label="縮小">－</button>
+          <button onClick={() => { setFocus(false); setZoom((v) => Math.min(1.6, +((focus ? Math.max(1.5, v) : v) + 0.2).toFixed(1))) }} aria-label="放大">＋</button>
+          <button onClick={() => { setFocus(false); setZoom((v) => Math.max(1, +((focus ? Math.max(1.5, v) : v) - 0.2).toFixed(1))) }} aria-label="縮小">－</button>
         </div>
       )}
+      {stage === 'go' && <button className={s.sim} onClick={() => setElapsed(DURATION * 0.985)}>快轉到抵達（展示用）</button>}
+      {!fullScreenDim && <button className={s.back} onClick={() => nav(-1)} aria-label="返回"><BackIcon width={26} height={26} /></button>}
 
       {/* 下方資訊面板 */}
-      <div className={s.panel}>
-        <h2>{target.name}</h2>
-        <p>{target.address ?? ''}</p>
-        {stage === 'go' ? (
-          <>
-            {near ? (
-              <button className={s.arriveBtn} onClick={arrive}><i className={s.ripple} />已抵達！點擊領取</button>
-            ) : (
-              <div className={s.pill}><span>距離我: {fmtDist(dist)}</span><span className={s.dots}>{[1, 2, 3].map((n) => <i key={n} className={n <= dots ? s.dotOn : ''} />)}</span></div>
-            )}
-            {!near && <button className={s.sim} onClick={arrive}>模擬抵達（展示用）</button>}
-          </>
-        ) : stage === 'unlock' || stage === 'flipped' || stage === 'prop' || stage === 'propDetail' ? (
-          <div className={`${s.pill} ${s.arrived}`}>已抵達</div>
-        ) : null}
-      </div>
-
-      {/* 選擇陪同寵物 */}
-      {stage === 'pet' && (
-        <div className={s.sheet}>
-          <i className={s.grab} />
-          <h3>選擇陪同寵物</h3>
-          <p className={s.sub}>今天要和哪位毛孩一起出發？</p>
-          <div className={s.pets}>
-            {live.map((p) => (
-              <button key={p.id} className={`${s.petBtn} ${p.id === pet?.id ? s.petOn : ''}`} onClick={() => setPetId(p.id)}>
-                <span className={s.avatar}>{p.photo ? <img src={p.photo} alt="" /> : p.name.slice(0, 1)}</span>{p.name}
-              </button>
-            ))}
-          </div>
-          <button className={s.dark} onClick={() => setStage(permSeen ? 'go' : 'perm')}>出發</button>
+      {!fullScreenDim && (
+        <div className={s.panel}>
+          <h2>{target.name}</h2>
+          <p>{target.address ?? ''}</p>
+          {stage === 'go' || stage === 'perm' ? (
+            <>
+              <div className={s.pill}>
+                <span className={s.dist}><em>距離我:</em><b>{distNum}</b><em>{distUnit}</em></span>
+                <img className={s.modes} src={modesImg} alt="步行、單車、公車" />
+              </div>
+            </>
+          ) : (
+            <div className={`${s.pill} ${s.arrived}`}>已抵達</div>
+          )}
         </div>
       )}
 
-      {/* 藍芽／定位提示 */}
+      {/* 藍芽／定位提示（第一次） */}
       {stage === 'perm' && (
         <div className={s.sheet}>
           <i className={s.grab} />
@@ -150,59 +190,59 @@ export default function Navigate() {
         </div>
       )}
 
-      {/* 抵達：翻開經驗卡 */}
-      {(stage === 'unlock' || stage === 'flipped') && (
+      {/* 通知卡片：卡背（點一下翻開） */}
+      {(stage === 'notify' || stage === 'flip') && (
         <div className={s.stageBox}>
-          {stage === 'unlock' ? (
-            <>
-              <h2 className={s.unlockTitle}>你解鎖了一張經驗卡!</h2>
-              <button className={`${s.flipCard} ${flip ? s.flipped : ''}`} onClick={() => { setFlip(true); setTimeout(() => setStage('flipped'), 450) }} aria-label="翻開卡片">
-                <span className={s.backFace}>{BACK_ART[theme]}</span>
-              </button>
-              <div className={s.hintPill}>輕觸卡牌，和{pet?.name ?? '毛孩'}一起翻開</div>
-            </>
-          ) : (
-            <div className={s.front}>
-              <img className={s.frontImg} src={exp.img} alt="" />
-              <div className={s.author}><span className={s.ava} /><div><b>{exp.owner}</b><small>{exp.petInfo}</small></div></div>
-              {!read ? (
-                <>
-                  <p className={s.tags}>{exp.tags}</p>
-                  <p className={s.body}>{exp.excerpt}</p>
-                  <div className={s.actions}>
-                    <button onClick={() => setRead(true)}>閱讀完整內容</button>
-                    <button onClick={() => { addCard(exp); setStage('prop') }}>收進背包</button>
-                  </div>
-                </>
-              ) : (
-                <div className={s.full}>
-                  <p className={s.tags}><b>{exp.tags}</b></p>
-                  <p className={s.body}>{exp.excerpt}</p>
-                  {exp.questions?.map((q, i) => <div key={i}><h4>{q.q}</h4><p className={s.body}>{q.a}</p></div>)}
-                  {exp.tip && <><h4>飼主小提醒</h4><p className={s.body}>{exp.tip}</p></>}
-                  <p className={s.disc}>免責聲明：內容為飼主個人經驗分享，僅供參考，無法取代獸醫師的診斷。</p>
-                  <div className={s.actions}><button onClick={() => { addCard(exp); setStage('prop') }}>收進背包</button></div>
+          <h2 className={s.unlockTitle}>{kind === 'exp' ? '你解鎖了一張經驗卡!' : '你獲得了一個新道具!'}</h2>
+          <button className={`${s.flipCard} ${stage === 'flip' ? s.flipping : ''} ${shake ? s.shake : ''}`} onClick={() => stage === 'notify' && openCard()} aria-label="翻開卡片">
+            <span className={s.backFace}>{BACK_ART[theme]}</span>
+          </button>
+          <div className={s.hintPill}>輕觸卡牌，和{petName}一起翻開</div>
+        </div>
+      )}
+
+      {/* 經驗卡 */}
+      {stage === 'exp' && (
+        <div className={s.stageBox} style={{ paddingTop: 0 }}>
+          <div className={`${s.front} ${s.flipIn}`}>
+            <img className={s.frontImg} src={exp.img} alt="" />
+            <div className={s.author}><span className={s.ava} /><div><b>{exp.owner}</b><small>{exp.petInfo}</small></div></div>
+            {!read ? (
+              <>
+                <p className={s.tags}>{exp.tags}</p>
+                <p className={s.body}>{exp.excerpt}</p>
+                <div className={s.actions}>
+                  <button onClick={() => setRead(true)}>閱讀完整內容</button>
+                  <button onClick={() => { addCard(exp); setStage('done') }}>收進背包</button>
                 </div>
-              )}
-            </div>
-          )}
+              </>
+            ) : (
+              <div className={s.full}>
+                <p className={s.tags}><b>{exp.tags}</b></p>
+                <p className={s.body}>{exp.excerpt}</p>
+                {exp.questions?.map((q, i) => <div key={i}><h4>{q.q}</h4><p className={s.body}>{q.a}</p></div>)}
+                {exp.tip && <><h4>飼主小提醒</h4><p className={s.body}>{exp.tip}</p></>}
+                <p className={s.disc}>免責聲明：內容為飼主個人經驗分享，僅供參考，無法取代獸醫師的診斷。</p>
+                <div className={s.actions}><button onClick={() => { addCard(exp); setStage('done') }}>收進背包</button></div>
+              </div>
+            )}
+          </div>
         </div>
       )}
 
       {/* 道具卡 */}
       {stage === 'prop' && (
-        <div className={s.stageBox} style={{ paddingTop: 70 }}>
-          <small className={s.propSmall}>已抵達</small>
-          <h2 className={s.unlockTitle} style={{ marginTop: 4 }}>你獲得了一個道具!</h2>
-          <img className={s.propImg} src={prop.img} alt={prop.name} />
+        <div className={s.stageBox} style={{ paddingTop: `calc(100px * var(--k, 1))` }}>
+          <h2 className={s.unlockTitle}>你獲得了一個新道具!</h2>
+          <img className={`${s.propImg} ${s.flipIn}`} src={prop.img} alt={prop.name} />
           <button className={s.know} onClick={() => setStage('propDetail')}>認識道具</button>
         </div>
       )}
       {stage === 'propDetail' && (
-        <div className={s.overlay} onClick={() => { addProp(prop); nav(-1) }}>
+        <div className={s.overlay} onClick={() => setStage('done')}>
           <div className={s.propCard} onClick={(e) => e.stopPropagation()}>
             <div className={s.cardTop}><span className={s.cat}>{prop.category}</span>
-              <button onClick={() => { addProp(prop); nav(-1) }} aria-label="關閉">✕</button></div>
+              <button onClick={() => setStage('done')} aria-label="關閉">✕</button></div>
             <img src={prop.img} alt="" />
             <p className={s.tags}>{prop.tags}</p>
             <h4>適用情境：</h4><p className={s.body}>{prop.fit}</p>
@@ -212,6 +252,18 @@ export default function Navigate() {
           </div>
         </div>
       )}
+
+      {/* 完成任務提示視窗（點一下 → loading → 回原頁） */}
+      {stage === 'done' && (
+        <div className={s.doneWrap} onClick={() => setStage('loading')} role="dialog" aria-label="完成任務">
+          <div className={s.doneCard}>
+            <h3>完成任務!</h3>
+            <p>你完成一趟{DONE_WORDS[theme][0]}的探索!相信對寵物的{DONE_WORDS[theme][1]}規劃有更多想法了!試著把計劃表填的越詳細越好!</p>
+            <small>點一下{target.returnTo?.label ? `回到「${target.returnTo.label}」` : '返回'}</small>
+          </div>
+        </div>
+      )}
+      {stage === 'loading' && <div className={s.loadingWrap}><Loading tone="light" /></div>}
       <BottomNav />
     </div>
   )
