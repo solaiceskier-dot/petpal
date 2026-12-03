@@ -182,7 +182,7 @@ export default function ListSub({ cfg }: { cfg: ListConfig }) {
   const results = cfg.search && ready && !searching ? cfg.search.fake(ready) : null
   const goTo = (it: Item) => {
     const f = cfg.fields.find((x) => x.type === 'area' && it[x.key])
-    navigate('/navigate', { state: { name: it.name, address: it.address, theme, label: f?.label, summary: f ? it[f.key] : undefined, returnTo: { path: loc.pathname, state: { editId: it.id }, label: it.name || title } } })
+    navigate('/navigate', { state: { name: it.name, address: it.address, theme, label: f?.label, summary: f ? it[f.key] : undefined, keyword: it.keyword, returnTo: { path: loc.pathname, state: { editId: it.id }, label: it.name || title } } })
   }
   const goButton = (it: Item, hint = cfg.go?.hint) => cfg.go && (
     <>
@@ -272,7 +272,7 @@ export default function ListSub({ cfg }: { cfg: ListConfig }) {
                 ) : (
                   <>
                     <button className={u.btn} style={{ marginTop: 16 }} onClick={() => {
-                      const it = makeItem({ ...r })
+                      const it = makeItem({ ...r, keyword: ready })
                       setItems((l) => [...l, it]); setAdded((a) => ({ ...a, [key]: it.id }))
                     }}>加入清單</button>
                     <p className={u.hint}>加入清單，填寫更多資訊</p>

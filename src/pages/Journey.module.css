@@ -1,8 +1,7 @@
 .page { padding: 28px 28px 120px; }
 .head { display: flex; justify-content: space-between; align-items: baseline; }
 .head h2 { margin: 0; font-size: 22px; font-weight: 700; }
-.head button { font-size: 12px; color: #3d9aa6; }
-.card { margin-top: 16px; padding: 30px 20px 14px; border-radius: 22px; background: linear-gradient(160deg, #c5eab5 0%, #f6e8a0 100%); box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+.card { position: relative; margin-top: 16px; padding: 38px 20px 14px; border-radius: 22px; background: linear-gradient(160deg, #c5eab5 0%, #f6e8a0 100%); box-shadow: 0 2px 8px rgba(0,0,0,.08); }
 .row { margin-bottom: 22px; }
 .row h3 { margin: 0 0 6px; font-size: 16px; font-weight: 800; display: flex; align-items: baseline; gap: 4px; }
 .row h3 small { margin-left: auto; font-size: 10px; font-weight: 400; color: #555; }
@@ -23,13 +22,25 @@
 .pop p { margin: 0 0 8px; font-size: 12px; line-height: 22px; }
 .pop .tiny { font-size: 8px; line-height: 12px; color: #555; }
 .go { display: inline-block; margin-top: 8px; background: #c1e1ba; border-radius: 20px; padding: 8px 18px; font-size: 12px; font-weight: 700; }
-.plan { padding: 20px 20px 120px; }
+.plan { padding: 14px 20px 120px; }
 .theme { margin: 18px 6px 8px; font-size: 14px; }
-.place { border: 1px solid #8e8e8e; border-radius: 26px; padding: 18px 16px 16px; margin-bottom: 18px; }
-.place b { display: block; font-size: 14px; }
+.place { border: 1px solid #8e8e8e; border-radius: 26px; padding: 16px 16px 14px; margin-bottom: 10px; background: transparent; }
+.place b { display: block; font-size: 13px; }
 .place u { display: block; font-size: 8px; color: #747474; margin: 2px 0 10px; }
 .place small { display: block; font-size: 10px; color: #747474; margin-top: 6px; }
 .place p { margin: 4px 0 0; font-size: 12px; line-height: 21px; }
 .empty { text-align: center; color: #747474; margin-top: 80px; }
 .export { display: block; width: 100%; height: 42px; border-radius: 21px; background: var(--primary); font-size: 16px; font-weight: 500; margin-top: 8px; }
 .link { display: block; margin: 16px auto 0; font-size: 12px; color: #747474; text-decoration: underline; }
+.planLink { position: absolute; right: 20px; top: 14px; font-size: 11px; color: #3d9aa6; }
+.months { display: flex; align-items: center; justify-content: center; gap: 24px; padding: 14px 0 6px; }
+.months button { width: 32px; height: 40px; display: flex; align-items: center; justify-content: center; color: #222; }
+.months button:disabled { opacity: .3; cursor: default; }
+.mPill { min-width: 115px; height: 37px; border-radius: 19px; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.15); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; padding: 0 14px; }
+.day { margin-bottom: 24px; }
+.dayHead { display: flex; gap: 6px; align-items: baseline; margin: 0 2px 8px; font-size: 12px; line-height: 21px; }
+.dayHead em { margin-left: auto; font-style: normal; font-size: 10px; color: #747474; border: 1px solid #c8c8c8; border-radius: 9px; padding: 0 8px; line-height: 16px; }
+.sheetBack { position: fixed; inset: 0; z-index: 50; background: rgba(60,60,60,.5); display: flex; align-items: center; justify-content: center; padding: 16px 40px 40px; touch-action: none; overscroll-behavior: contain; }
+.sheetCard { position: relative; width: 100%; background: #fff; border-radius: 28px; box-sizing: border-box; }
+.sheetX { position: absolute; left: 50%; bottom: -23px; transform: translateX(-50%); width: 46px; height: 46px; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.25); font-size: 20px; line-height: 1; }
+.sheetScroll { padding: 32px 38px 34px; max-height: calc(100dvh - 190px); overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; }

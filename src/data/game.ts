@@ -25,7 +25,7 @@ export const THEME_BLURB: Record<ThemeId, string> = {
   valley: '小朋友即使還年輕也不能輕忽長期照護！',
   garden: '把和毛孩的美好時光，一點一滴收進回憶裡。',
   harbor: '提前準備好道別的方式，讓離別多一分從容。',
-  hollow: '照顧毛孩之餘，也別忘了好好照顧自己。',
+  hollow: '適度的整理心情一下吧!',
 }
 
 /** 民國年日期，例如 115.12.1 */
@@ -139,15 +139,34 @@ export function useBag() {
 }
 
 // ───── 拜訪紀錄（只記抵達的地點與時間，不存軌跡） ─────
-export interface Visit { id: string; theme: ThemeId; name: string; address?: string; summary?: string; label?: string; at: string }
+/** 去過的地點：keyword＝當時使用者在「查詢」輸入的地區關鍵字（例如「新北市永和區」）；at＝完成導航任務的日期 YYYY-MM-DD */
+export interface Visit { id: string; theme: ThemeId; name: string; address?: string; summary?: string; label?: string; keyword?: string; at: string }
+const F = '醫治項目'
+const BIG = '犬貓內外科專業醫療及手術、癱瘓復健長照、影像科 、心臟科、牙科、專業全身健康檢查'
+const v = (id: string, at: string, theme: ThemeId, name: string, keyword: string, label: string, summary: string): Visit => ({ id, at, theme, name, keyword, label, summary })
+// 模擬使用者在不同月份查詢、完成導航任務的紀錄（醫護森林 10 處 → 進度 100%；長照山谷 3 處；心靈樹洞 1 處）
 const seedVisits = (): Visit[] => [
-  { id: 'v1', theme: 'forest', name: '寵樂動物醫院', label: '醫治項目', summary: '犬貓內外科專業醫療及手術、癱瘓復健長照、影像科 、心臟科、牙科、專業全身健康檢查', at: '2026-10-12' },
-  { id: 'v2', theme: 'forest', name: '豆皮動物醫院', label: '醫治項目', summary: '犬貓內外科專業醫療及手術、癱瘓復健長照、影像科 、心臟科、牙科、專業全身健康檢查', at: '2026-10-20' },
-  { id: 'v3', theme: 'forest', name: '中盟動物醫院', label: '醫治項目', summary: '提供動物復健中心與中西獸醫整合醫療。', at: '2026-11-02' },
+  v('v01', '2026-08-16', 'forest', '暖陽動物醫院', '臺中市西屯區', F, '犬貓一般內科、疫苗與健康檢查、牙科洗牙、高齡犬貓定期健檢'),
+  v('v02', '2026-08-23', 'valley', '暖暖寵物復健中心', '基隆市', '服務項目', '水療與跑步機復健、按摩、癱瘓犬居家照護指導'),
+  v('v03', '2026-09-05', 'valley', '老友寵物安養園', '臺北市內湖區', '服務項目', '日間照顧、長期安養、定期復健、到府照護'),
+  v('v04', '2026-09-14', 'forest', '森活動物醫院', '桃園市', F, '內外科與急重症、影像檢查、腫瘤科、安寧緩和醫療諮詢'),
+  v('v05', '2026-09-28', 'forest', '康健動物醫院', '新北市板橋區', F, '犬貓內外科、骨科與關節疾病、雷射復健、營養諮詢'),
+  v('v06', '2026-10-09', 'forest', '好朋友動物醫院', '臺北市大安區', F, '犬貓內科、皮膚科、眼科、牙科、24 小時夜間急診'),
+  v('v07', '2026-10-21', 'forest', '安心動物醫院', '臺北市士林區', F, '老犬老貓門診、慢性腎病與心臟病追蹤、居家安寧照護指導'),
+  v('v08', '2026-10-21', 'forest', '貓空動物醫院', '臺北市士林區', F, '貓咪專科（貓友善診間）、慢性病管理、行為諮詢'),
+  v('v09', '2026-11-02', 'hollow', '森林系心理諮商所', '臺北市大安區', '諮商形式', '個別諮商、寵物失落與悲傷陪伴、線上諮商'),
+  v('v10', '2026-11-06', 'forest', '寵樂動物醫院', '新北市', F, BIG),
+  v('v11', '2026-11-12', 'valley', '毛孩長照小屋', '新北市中和區', '服務項目', '安親、公園散步、長照、專屬獨立空間'),
+  v('v12', '2026-11-18', 'forest', '唯光動物醫院', '新北市永和區', F, '內外科與檢驗、牙科與口腔、中醫與復健、重症與友善空間'),
+  v('v13', '2026-11-24', 'forest', '豆皮動物醫院', '新北市', F, BIG),
+  v('v14', '2026-11-24', 'forest', '中盟動物醫院', '新北市', F, '提供動物復健中心與中西獸醫整合醫療。'),
 ]
+const localDate = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+/** 從地址取出「縣市＋行政區」當作關鍵字備援，例如「臺北市大安區」 */
+export const areaOf = (addr?: string) => { const m = addr?.match(/^([^市縣]{1,3}[市縣])([^區鄉鎮市]{1,3}[區鄉鎮市])?/); return m ? `${m[1]}${m[2] ?? ''}` : '' }
 export function useVisits() {
   const [visits, setVisits] = useStored<Visit[]>('visits', seedVisits())
-  const addVisit = (v: Omit<Visit, 'id' | 'at'>) => setVisits((l) => [...l, { ...v, id: uid(), at: new Date().toISOString().slice(0, 10) }])
+  const addVisit = (x: Omit<Visit, 'id' | 'at'>) => setVisits((l) => [...l, { ...x, id: uid(), at: localDate() }])
   return { visits, addVisit }
 }
 

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { EXP_CATALOG, PROP_CATALOG, themeName, useBag, useProfile, useSettings, useVisits, type ThemeId } from '../data/game'
+import { EXP_CATALOG, PROP_CATALOG, areaOf, themeName, useBag, useProfile, useSettings, useVisits, type ThemeId } from '../data/game'
 import { useSeen } from '../state/progress'
 import usePhoneHeight from '../components/usePhoneHeight'
 import Loading from '../components/Loading'
@@ -21,6 +21,8 @@ import s from './Navigate.module.css'
 
 export interface NavTarget {
   name: string; address?: string; theme?: ThemeId; label?: string; summary?: string; photo?: string
+  /** 使用者當時查詢的地區關鍵字（旅程紀錄顯示在日期旁） */
+  keyword?: string
   /** 完成任務後要回到哪裡（機構修改頁、資源詳情頁…）；沒有就回上一頁 */
   returnTo?: { path: string; state?: unknown; label?: string }
 }
@@ -101,7 +103,7 @@ export default function Navigate() {
   const arrive = () => {
     if (!recorded.current) {
       recorded.current = true
-      addVisit({ theme, name: target.name, address: target.address, label: target.label, summary: target.summary })
+      addVisit({ theme, name: target.name, address: target.address, label: target.label, summary: target.summary, keyword: target.keyword || areaOf(target.address) })
     }
     setKind(Math.random() < 0.5 ? 'exp' : 'prop')
     setArriveP(1); setFocus(true); setStage('arrived')
