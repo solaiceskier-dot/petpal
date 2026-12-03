@@ -32,11 +32,11 @@ export default function Bag() {
   useLayoutEffect(() => {
     if (!menu || !trigRef.current) { setPos(null); return }
     const r = trigRef.current.getBoundingClientRect(); const ph0 = host().getBoundingClientRect()
-    const need = THEMES.length * 34 + 16, navTop = ph - 84 - 8
-    const below = navTop - (r.bottom - ph0.top) - 6, above = r.top - ph0.top - 8
+    const need = THEMES.length * 29 + (THEMES.length - 1) * 4 + 16, navTop = ph - 84 - 8
+    const below = navTop - (r.bottom - ph0.top) - 7, above = r.top - ph0.top - 8
     const up = below < need && above > below
     const maxH = Math.max(120, Math.min(need, up ? above : below))
-    setPos({ top: up ? r.top - ph0.top - maxH - 6 : r.bottom - ph0.top + 6, right: Math.min(Math.max(8, ph0.right - r.right), ph0.width - 116), maxH })
+    setPos({ top: up ? r.top - ph0.top - maxH - 6 : r.bottom - ph0.top + 7, right: Math.min(Math.max(8, ph0.right - r.right), ph0.width - 116), maxH })
   }, [menu, ph, tab])
   const [openCard, setOpenCard] = useState<ExpCard | null>(null)
   const [openProp, setOpenProp] = useState<PropCard | null>(null)
