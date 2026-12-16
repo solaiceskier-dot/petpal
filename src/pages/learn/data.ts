@@ -1,9 +1,9 @@
 export type CatId = 'body' | 'care' | 'decide' | 'bye'
 export const CATS: { id: CatId; name: string; color: string; soft: string; title: string; desc: string; sub: string[]; banner: string }[] = [
-  { id: 'body', name: '身體變化', color: '#c1e1ba', soft: '#e6f2e2', title: '毛孩怎麼了？', desc: '老化徵兆・行動與關節・感官退化・認知與情緒・常見慢性病', sub: ['老化徵兆', '行動與關節', '感官退化', '認知與情緒', '常見慢性病'], banner: '認識老化與疾病帶來的改變，知道哪些是警訊。' },
-  { id: 'care', name: '日常照護', color: '#e1dfba', soft: '#efeed9', title: '平時該如何照顧？', desc: '吃飯與喝水・排泄與清潔・居家環境・輔具與用品・活動與陪伴', sub: ['吃飯與喝水', '排泄與清潔', '居家環境', '輔具與用品', '活動與陪伴'], banner: '把每天的小事做好，毛孩會舒服很多。' },
-  { id: 'decide', name: '醫療與決策', color: '#c5d7de', soft: '#e1ebef', title: '與獸醫師有約', desc: '看診與溝通・用藥與保健品・生活品質評估・安寧照護・安樂死的考量', sub: ['看診與溝通', '用藥與保健品', '生活品質評估', '安寧照護', '安樂死的考量'], banner: '學會和獸醫師好好溝通，做出自己安心的決定。' },
-  { id: 'bye', name: '告別與心情', color: '#e1cab1', soft: '#f1e6da', title: '如何好好說再見？', desc: '最後的時光・告別與後事・照顧者的壓力・失落與思念', sub: ['最後的時光', '告別與後事', '照顧者的壓力', '失落與思念'], banner: '離別很難，但你不用一個人面對。' },
+  { id: 'body', name: '身體變化', color: '#f4b880', soft: '#fcefe2', title: '毛孩怎麼了？', desc: '老化徵兆・行動與關節・感官退化・認知與情緒・常見慢性病', sub: ['老化徵兆', '行動與關節', '感官退化', '認知與情緒', '常見慢性病'], banner: '認識老化與疾病帶來的改變，知道哪些是警訊。' },
+  { id: 'care', name: '日常照護', color: '#f4b880', soft: '#fcefe2', title: '平時該如何照顧？', desc: '吃飯與喝水・排泄與清潔・居家環境・輔具與用品・活動與陪伴', sub: ['吃飯與喝水', '排泄與清潔', '居家環境', '輔具與用品', '活動與陪伴'], banner: '把每天的小事做好，毛孩會舒服很多。' },
+  { id: 'decide', name: '醫療與決策', color: '#f4b880', soft: '#fcefe2', title: '與獸醫師有約', desc: '看診與溝通・用藥與保健品・生活品質評估・安寧照護・安樂死的考量', sub: ['看診與溝通', '用藥與保健品', '生活品質評估', '安寧照護', '安樂死的考量'], banner: '學會和獸醫師好好溝通，做出自己安心的決定。' },
+  { id: 'bye', name: '告別與心情', color: '#f4b880', soft: '#fcefe2', title: '如何好好說再見？', desc: '最後的時光・告別與後事・照顧者的壓力・失落與思念', sub: ['最後的時光', '告別與後事', '照顧者的壓力', '失落與思念'], banner: '離別很難，但你不用一個人面對。' },
 ]
 export const catOf = (id: CatId) => CATS.find((c) => c.id === id)!
 

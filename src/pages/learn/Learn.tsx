@@ -10,8 +10,8 @@ import Modal from '../../components/Modal'
 import s from './learn.module.css'
 
 const Shell = ({ title, children, onBack, help }: { title: string; children: ReactNode; onBack?: () => void; help?: () => void }) => (
-  <div className="scroll" style={{ background: '#f4f4f4' }}>
-    <TopBar title="學習" bg="#f4f4f4" border={false} onBack={onBack} />
+  <div className="scroll" style={{ background: 'var(--bg)', ['--primary' as string]: '#f4b880', ['--accent' as string]: '#f4b880', ['--accent-soft' as string]: '#fcefe2' }}>
+    <TopBar title="學習" onBack={onBack} />
     {title && <div className={s.pageTitle}><h2>{title}</h2>{help && <button onClick={help} aria-label="說明"><HelpIcon width={20} height={20} /></button>}</div>}
     {children}
     <BottomNav />
@@ -292,7 +292,7 @@ export function ResourcesList() {
         <Chips value={cat} onPick={setCat} items={[{ id: 'all', label: '全部' }, ...RES_CATS.map((c) => ({ id: c, label: c }))]} />
         {list.map((r) => (
           <article key={r.id} className={s.res} onClick={() => nav(`/learn/resources/${r.id}`)}>
-            <div className={s.krow}><Tag text={r.cat} color="#c1e1ba" /><Mark on={has(r.id)} onClick={() => toggle(r.id)} /></div>
+            <div className={s.krow}><Tag text={r.cat} color="#f4b880" /><Mark on={has(r.id)} onClick={() => toggle(r.id)} /></div>
             <h3>{r.title}</h3><p className={s.rdesc}>{r.desc}</p>
             <div className={s.svc}><b>服務項目</b><ul>{r.services.map((x) => <li key={x}>{x}</li>)}</ul></div>
             <p className={s.kv}><b>費用</b>{r.fee}</p>
@@ -318,7 +318,7 @@ export function ResourceDetail() {
     <Shell title="外部資源" onBack={() => nav(-1)} help={() => setHelp(true)}>
       <div className={s.art}>
         <div className={s.card}>
-          <div className={s.krow}><Tag text={r.cat} color="#c1e1ba" /><Mark on={has(r.id)} onClick={() => toggle(r.id)} /></div>
+          <div className={s.krow}><Tag text={r.cat} color="#f4b880" /><Mark on={has(r.id)} onClick={() => toggle(r.id)} /></div>
           <h1 style={{ fontSize: 16 }}>{r.title}</h1>
           <div className={s.hero} style={{ background: '#cfd9e6', height: 150, margin: '12px 0' }}>{r.emoji}</div>
           {full && <><h6>主辦單位</h6><p className={s.val}>新北市動物保護防疫處</p></>}
