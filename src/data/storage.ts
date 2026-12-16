@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { CLEAR_ON_LOAD } from '../config'
 
-const PREFIX = 'petpal:v1:'
+const PREFIX = 'petpal:v2:'
 
 if (CLEAR_ON_LOAD) {
   try {

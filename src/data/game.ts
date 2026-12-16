@@ -184,10 +184,10 @@ export interface Pet {
   id: string; name: string; species: string; breed: string; ageY: string; ageM: string; gender: string; weight: string
   photo: string; stage: string; disease: string; meds: Med[]; diet: string; activity: string; updated: string; memorial?: boolean
 }
-const seedOwner = (): Owner => ({ photo: ownerImg, nick: '豆咪媽媽', region: '新北市', years: '13', months: '2', carers: ['豆咪爸爸', '豆咪爺爺'] })
+const seedOwner = (): Owner => ({ photo: ownerImg, nick: '豆咪媽媽', region: '新北市', years: '13', months: '2', carers: ['阿公'] })
 const seedPets = (): Pet[] => [
-  { id: 'p1', name: '豆豆', species: '狗', breed: '米克斯', ageY: '14', ageM: '5', gender: '男生', weight: '8.2', photo: dogImg, stage: '安寧照護中', disease: '慢性腎衰竭 第4期', meds: [{ id: 'm1', name: '皮下輸液', freq: '每日 1 次・20:00' }, { id: 'm2', name: '止吐藥', freq: '需要時' }], diet: '低磷處方飼料，少量多餐；對雞肉過敏', activity: '約10分鐘', updated: '5天前' },
-  { id: 'p2', name: '小小', species: '貓', breed: '米克斯', ageY: '3', ageM: '2', gender: '女生', weight: '3.6', photo: '', stage: '穩定', disease: '', meds: [], diet: '', activity: '約30分鐘', updated: '2週前' },
+  { id: 'p1', name: '豆豆', species: '狗', breed: '米克斯', ageY: '14', ageM: '5', gender: '男生', weight: '8.2', photo: dogImg, stage: '安寧照護中', disease: '慢性腎衰竭 第4期', meds: [{ id: 'm1', name: '皮下輸液', freq: '每日 1 次・20:00' }, { id: 'm2', name: '止吐藥', freq: '需要時使用' }], diet: '低磷處方飼料，少量多餐；對雞肉過敏', activity: '約 10 分鐘', updated: '5天前' },
+  { id: 'p2', name: '小小', species: '貓', breed: '米克斯', ageY: '3', ageM: '2', gender: '女生', weight: '3.6', photo: '', stage: '穩定', disease: '', meds: [], diet: '', activity: '約 30 分鐘', updated: '2週前' },
 ]
 export function useProfile() {
   const [owner, setOwner] = useStored<Owner>('me:owner', seedOwner())
@@ -196,8 +196,8 @@ export function useProfile() {
   return { owner, setOwner, pets, setPets, petIdx, setPetIdx }
 }
 
-export interface Settings { vibrate: boolean; walk: boolean; med: boolean; memory: boolean; quiet: boolean; range: string; bigFont: boolean; dark: boolean; lang: string; exportFmt: string; loc: boolean; ble: boolean; cam: boolean; notif: boolean }
-export const DEFAULT_SETTINGS: Settings = { vibrate: true, walk: true, med: true, memory: true, quiet: false, range: '15 m（標準）', bigFont: false, dark: false, lang: '繁體中文', exportFmt: '相簿・JPEG', loc: true, ble: true, cam: true, notif: true }
+export interface Settings { vibrate: boolean; walk: boolean; med: boolean; memoryFreq: string; quietHours: string; range: string; bigFont: boolean; dark: boolean; lang: string; exportFmt: string; lastBackup: string; shareCare: boolean; shareAnon: boolean; permLoc: string; permCam: string; permNotif: string }
+export const DEFAULT_SETTINGS: Settings = { vibrate: true, walk: true, med: true, memoryFreq: '每日最多 1 次', quietHours: '22:00–08:00 不打擾', range: '15 m（標準）', bigFont: false, dark: false, lang: '繁體中文', exportFmt: '相簿・JPEG', lastBackup: '昨天', shareCare: true, shareAnon: false, permLoc: '已允許', permCam: '已允許', permNotif: '已允許' }
 export function useSettings() {
   const [s, set] = useStored<Settings>('settings', DEFAULT_SETTINGS)
   return [s, (p: Partial<Settings>) => set((o) => ({ ...o, ...p }))] as const
