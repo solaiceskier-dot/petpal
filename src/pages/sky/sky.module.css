@@ -6,14 +6,15 @@
 .respite { --ac: #f5bb8f; --tint: #fcefe2; --btn: #f6c19c; }
 .plus { position: absolute; right: 20px; top: 19px; display: inline-flex; z-index: 12; }
 .page > :global(header) { z-index: 5; }
-.stars { position: absolute; left: 0; right: 0; top: 56px; height: 170px; pointer-events: none; }
-.stars svg { position: absolute; filter: drop-shadow(0 0 8px rgba(255, 255, 160, .9)); animation: tw 3.2s ease-in-out infinite; }
-.stars svg.fresh { animation: fly 1.4s cubic-bezier(.2, .8, .2, 1) both, tw 3.2s 1.4s ease-in-out infinite; }
-@keyframes tw { 50% { opacity: .65; transform: scale(.92) } }
-@keyframes fly { from { transform: translateY(520px) scale(.6); opacity: 0 } 25% { opacity: 1 } to { transform: none; opacity: 1 } }
+.stars { position: absolute; left: 0; right: 0; top: 56px; height: 150px; pointer-events: none; }
+.stars > span { position: absolute; display: block; line-height: 0; animation: tw 3.2s ease-in-out infinite; }
+.stars > span.fresh { animation: arrive 1.1s cubic-bezier(.2, .9, .25, 1) both, tw 3.2s 1.1s ease-in-out infinite; }
+.stars > span.fresh svg { animation: flash 1.1s ease-out both; }
+@keyframes tw { 50% { opacity: .7; transform: scale(.93) } }
+@keyframes arrive { from { transform: translateY(70px) scale(.3); opacity: 0 } 40% { opacity: 1 } to { transform: none; opacity: 1 } }
+@keyframes flash { 55% { filter: drop-shadow(0 0 16px #fff) drop-shadow(0 0 26px #fff6b0) brightness(1.15) } }
 
 .list { display: flex; flex-direction: column; gap: 16px; padding: 22px 32px 0; }
-.stars + .list { padding-top: 150px; }
 .card { background: #fff; border-radius: 24px; padding: 16px; box-shadow: 0 4px 16px rgba(90, 80, 60, .08); text-align: left; }
 .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
 .head h2 { margin: 0; font-size: 16px; font-weight: 700; line-height: 24px; color: #222; word-break: normal; line-break: strict; }
@@ -55,8 +56,12 @@
 .cta { display: block; width: 100%; height: 46px; border-radius: 23px; background: var(--btn); font-size: 15px; font-weight: 700; color: #222; flex: none; transition: transform .12s, filter .15s; }
 .cta:hover { filter: brightness(.96); } .cta:active { transform: scale(.98); }
 .sel { position: relative; margin-top: 22px; display: inline-flex; align-items: center; gap: 12px; }
-.pill { min-width: 117px; height: 40px; padding: 0 18px; border-radius: 20px; border: 1.5px solid var(--btn); background: #fff; font-size: 14px; font-weight: 700; color: #222; box-shadow: 0 2px 8px rgba(0, 0, 0, .06); text-align: center; outline: none; font-family: inherit; }
+.chev { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: #222; }
+.chev:active { background: rgba(0, 0, 0, .06); }
+.pill { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; min-width: 117px; height: 40px; padding: 0 18px; border-radius: 20px; border: 1.5px solid var(--btn); background: #fff; font-size: 14px; font-weight: 700; color: #222; box-shadow: 0 2px 8px rgba(0, 0, 0, .06); text-align: center; outline: none; font-family: inherit; }
 input.pill:focus { border-color: #888; }
+.sel .pill { width: 150px; }
+.sel input.pill { padding: 0 14px; }
 .menu { position: absolute; left: 0; top: 48px; min-width: 140px; z-index: 5; background: #fff; border-radius: 18px; padding: 8px; box-shadow: 0 6px 22px rgba(0, 0, 0, .16); text-align: left; animation: gfade .2s ease both; }
 .menu button { display: block; width: 100%; text-align: left; padding: 6px 8px; border-radius: 10px; font-size: 12px; line-height: 20px; color: #222; white-space: nowrap; }
 .menu button.on, .menu button:hover { background: var(--btn); }
@@ -72,7 +77,9 @@ textarea.in { min-height: 64px; }
 .up b { position: absolute; right: 8px; top: 6px; width: 24px; height: 24px; border-radius: 50%; background: rgba(0, 0, 0, .45); color: #fff; font-size: 16px; line-height: 22px; text-align: center; }
 .polaroid { position: relative; width: 150px; height: 112px; margin: 26px auto 0; transform: rotate(-8deg); }
 .polaroid .fr { position: absolute; inset: 0; border: 5px solid #fff; border-radius: 16px; box-shadow: 0 6px 18px rgba(0, 0, 0, .2); background: var(--btn) center/cover; }
-.polaroid .st { position: absolute; right: -22px; top: 18px; }
+.polaroid .ps { position: absolute; right: -30px; top: 46px; line-height: 0; }
+.flyUp { animation: flyup .75s cubic-bezier(.5, 0, .9, .4) both; }
+@keyframes flyup { to { transform: translate(40px, -62vh) scale(.5); opacity: 0 } }
 .polaroid .ln { position: absolute; left: 0; right: 0; bottom: 0; height: 44%; border-radius: 0 0 11px 11px; }
 .gp.left { text-align: center; margin-top: 22px; }
 .tapHint { margin-top: 24px; font-size: 11px; color: #8a8278; }
@@ -82,17 +89,19 @@ textarea.in { min-height: 64px; }
 .title { display: block; max-width: 100%; height: 34px; padding: 0 14px; border-radius: 17px; border: 1.5px solid var(--btn); background: #fff; font-size: 15px; font-weight: 700; outline: none; box-shadow: 0 2px 8px rgba(0, 0, 0, .06); font-family: inherit; margin-bottom: 8px; }
 .trash { display: block; margin: 22px auto 0; padding: 8px; color: #222; }
 .datepill { position: relative; display: inline-block; height: 40px; padding: 0 22px; line-height: 38px; border-radius: 20px; border: 1.5px solid var(--btn); font-size: 14px; font-weight: 700; background: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, .06); margin-bottom: 6px; }
-.datepill input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
+.datepill { cursor: pointer; }
+.datepill input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+.datepill input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; cursor: pointer; }
 
 /* 視窗 */
 .back { position: fixed; inset: 0; z-index: 60; background: rgba(60, 60, 60, .5); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; animation: gfade .2s ease both; overscroll-behavior: contain; }
-.win { width: 100%; max-width: 310px; max-height: 90%; overflow-y: auto; background: #fff; border-radius: 26px; padding: 16px 16px 14px; text-align: left; box-shadow: 0 6px 24px rgba(0, 0, 0, .18); }
+.win { width: 100%; max-width: 310px; max-height: calc(100vh - 56px); flex: none; overflow-y: auto; background: #fff; border-radius: 26px; padding: 16px 16px 14px; text-align: left; box-shadow: 0 6px 24px rgba(0, 0, 0, .18); }
 .win .head { margin-bottom: 8px; }
 .win .head small { font-size: 12px; color: #444; }
 .win .p { margin-top: 0; }
 .wfoot { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
 .wfoot button { display: inline-flex; padding: 6px; color: #222; }
-.popT { margin: 0 0 22px; font-size: 18px; font-weight: 700; color: #6b6259; text-shadow: 0 1px 0 rgba(255, 255, 255, .4); }
+.popT { margin: 0 0 22px; font-size: 18px; font-weight: 700; color: #fff; text-shadow: 0 1px 8px rgba(0, 0, 0, .3); }
 .pop { animation: popin .35s cubic-bezier(.2, 1.2, .3, 1) both; }
 .pop.fade { animation: popout .4s ease both; }
 @keyframes popin { from { opacity: 0; transform: scale(.85) } to { opacity: 1; transform: none } }

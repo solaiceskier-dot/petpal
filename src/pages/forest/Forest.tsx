@@ -9,7 +9,10 @@ import { host } from '../../components/portal'
 import TopBar from '../../components/TopBar'
 import BottomNav from '../../components/BottomNav'
 import Toast from '../../components/Toast'
-import { CalendarIcon, HelpIcon } from '../../components/Icons'
+import { HelpIcon } from '../../components/Icons'
+import DangerConfirm from '../../components/DangerConfirm'
+import useLeaveGuard from '../../components/useLeaveGuard'
+import PetSwitch from './PetSwitch'
 import { Chart, HelpBody, QUESTIONS, TIPS, WEEKS_BACK, calcChartH, fmt, parse, today, total, weekOf, type Rec } from '../Assessment'
 import { useForestPet } from './data'
 import s from './forest.module.css'
@@ -62,6 +65,10 @@ export function ForestStatus() {
 
 /** 規劃森林功能頁 */
 export function ForestMenu() {
+  const { pet } = useForestPet()
+  return <ForestMenuInner key={pet?.id} />
+}
+function ForestMenuInner() {
   const nav = useNavigate()
   const loc = useLocation()
   const [setup] = useSeen('forest:setup')
@@ -71,6 +78,7 @@ export function ForestMenu() {
   const weeks = useMemo(() => { const cur = weekOf(t0); return Array.from({ length: WEEKS_BACK }, (_, i) => { const d = parse(cur[0]); d.setDate(d.getDate() - (WEEKS_BACK - 1 - i) * 7); return weekOf(fmt(d)) }) }, [t0])
   const [weekIdx, setWeekIdx] = useState(() => { const last = [...recs].sort((a, b) => a.date.localeCompare(b.date)).pop(); const i = last ? weeks.findIndex((w) => w.includes(last.date)) : -1; return i >= 0 ? i : WEEKS_BACK - 1 })
   const [sel, setSel] = useState<string | null>(null)
+  const [delId, setDelId] = useState<string | null>(null)
   const [help, setHelp] = useState(false)
   const [tip, setTip] = useState(false)
   const [toast, setToast] = useState('')
@@ -83,12 +91,12 @@ export function ForestMenu() {
   if (!setup) return <Navigate to="/forest/pet" replace />
   return (
     <div className={s.page}>
-      <TopBar title="規劃森林" onBack={() => nav('/forest')} />
+      <TopBar title="規劃森林" onBack={() => nav('/')} right={<PetSwitch />} />
       <div className={s.fn}>
         <h1 className={s.h1}>寵物生活品質評估量表（5H2M）<button className={s.help} onClick={() => setHelp(true)} aria-label="說明"><HelpIcon width={16} height={16} /></button></h1>
-        <div style={{ zoom: k, marginTop: 12 }}>
+        <div style={{ zoom: k, width: 310, margin: '12px auto 0' }}>
           <Chart weeks={weeks} weekIdx={weekIdx} h={ch} recs={recs} selId={sel} onSelect={setSel} onWeekChange={(i) => { setWeekIdx(i); setSel(null) }}
-            onDelete={(id) => { setRecs((l) => l.filter((r) => r.id !== id)); setSel(null) }} />
+            onDelete={(id) => setDelId(id)} />
         </div>
         <button className={`${s.bigBtn} ${s.fill1}`} onClick={() => nav('/forest/assess')}>{first ? '開始填寫' : '填寫量表'}</button>
         <div className={s.fnList}>
@@ -97,6 +105,7 @@ export function ForestMenu() {
           <button className={`${s.bigBtn} ${s.m3}`} onClick={() => setToast('禮儀機構尚未開放')}>禮儀</button>
         </div>
       </div>
+      {delId && <DangerConfirm title="要刪除這筆評估記錄嗎？" body="刪除後，這一天的分數將從折線圖移除，無法復原。" yesLabel="刪除" onNo={() => setDelId(null)} onYes={() => { setRecs((l) => l.filter((r) => r.id !== delId)); setSel(null); setDelId(null) }} />}
       {help && <Overlay onClose={() => setHelp(false)}><div className={s.win}><HelpBody /></div></Overlay>}
       {tip && <Overlay onClose={() => setTip(false)}><div className={s.win}>{TIPS.usage}</div></Overlay>}
       {toast && <Toast text={toast} onDone={() => setToast('')} />}
@@ -107,6 +116,10 @@ export function ForestMenu() {
 
 /** 評估表（首次先看引導） */
 export function ForestAssess() {
+  const { pet } = useForestPet()
+  return <ForestAssessInner key={pet?.id} />
+}
+function ForestAssessInner() {
   const nav = useNavigate()
   const { pet } = useForestPet()
   const [introSeen, markIntro] = useSeen('forest:assessIntro')
@@ -124,6 +137,8 @@ export function ForestAssess() {
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) showTip('total') }), { threshold: 0.9 })
     io.observe(el); return () => io.disconnect()
   }, [introSeen]) // eslint-disable-line
+  const dirty = date !== t0 || scores.some((v) => v !== 7)
+  const { requestLeave, dialog } = useLeaveGuard(dirty, () => nav(-1))
   const pick = (d: string) => { const r = recs.find((x) => x.date === d); setDate(d); if (r) setScores(r.scores) }
   if (!introSeen) {
     return (
@@ -148,11 +163,11 @@ export function ForestAssess() {
   }
   return (
     <div className={s.page}>
-      <TopBar title="評估表" />
-      <div style={{ padding: '0 24px' }}>
+      <TopBar title="評估表" onBack={requestLeave} right={<PetSwitch />} />
+      <div style={{ padding: '0 24px', textAlign: 'center' }}>
         <h1 className={s.h1}>寵物生活品質評估量表（5H2M）{!firstUse && <button className={s.help} onClick={() => setHelp(true)} aria-label="說明"><HelpIcon width={16} height={16} /></button>}</h1>
       </div>
-      <label className={s.date}>{date.replace(/-/g, '/')}<input type="date" value={date} max={t0} onChange={(e) => e.target.value && pick(e.target.value > t0 ? t0 : e.target.value)} aria-label="日期" /></label>
+      <label className={s.date}>{date.replace(/-/g, '/')}<input type="date" value={date} max={t0} onClick={(e) => { try { e.currentTarget.showPicker?.() } catch { /* 原生行為 */ } }} onChange={(e) => e.target.value && pick(e.target.value > t0 ? t0 : e.target.value)} aria-label="日期" /></label>
       {QUESTIONS.map(([t, d], i) => (
         <div key={t} className={s.qcard} onPointerDown={() => showTip('score')} onPointerEnter={() => showTip('score')}>
           <b>{i + 1}. {t}</b><p>{d}</p>
@@ -165,6 +180,7 @@ export function ForestAssess() {
       ))}
       <div className={s.sum} ref={sumRef}><b>{sum}/70</b><small>{sum >= 35 ? '總分35分以上，生活品質不錯，繼續維持吧！' : '分數低於35，需多加注意'}</small></div>
       <div style={{ padding: '0 24px' }}><button className={s.btnO} onClick={add}>加入記錄</button></div>
+      {dialog}
       {help && <Overlay onClose={() => setHelp(false)}><div className={s.win}><HelpBody /></div></Overlay>}
       {tip && <Overlay onClose={() => setTip(null)}><div className={s.win}>{TIPS[tip]}</div></Overlay>}
       <BottomNav />

@@ -10,6 +10,7 @@ import Modal from '../../components/Modal'
 import Confirm from '../../components/Confirm'
 import DangerConfirm from '../../components/DangerConfirm'
 import Notice from '../../components/Notice'
+import useLeaveGuard from '../../components/useLeaveGuard'
 import u from '../../components/ui.module.css'
 import BottomNav from '../../components/BottomNav'
 import s from './me.module.css'
@@ -41,12 +42,14 @@ export function OwnerForm() {
   const [add, setAdd] = useState(false)
   const [rm, setRm] = useState<number | null>(null)
   const [saved, setSaved] = useState(false)
+  const [base] = useState(() => JSON.stringify(owner))
+  const { requestLeave, dialog } = useLeaveGuard(!saved && JSON.stringify(d) !== base, () => nav(-1))
   const file = useRef<HTMLInputElement>(null)
   const n = pets[0]?.name ?? '毛孩'
   const regions = REGIONS.includes(d.region) ? REGIONS : [d.region, ...REGIONS]
   return (
     <div className={s.page}>
-      <TopBar title="編輯個人資料" right={<Check onClick={() => { setOwner({ ...d, nick: d.nick.trim() || owner.nick }); setSaved(true) }} />} />
+      <TopBar title="編輯個人資料" onBack={requestLeave} right={<Check onClick={() => { setOwner({ ...d, nick: d.nick.trim() || owner.nick }); setSaved(true) }} />} />
       <div className={s.inner}>
         <div className={s.avatarBig}>
           <div className={s.avatar}>{d.photo && <img src={d.photo} alt="" />}</div>
@@ -79,6 +82,7 @@ export function OwnerForm() {
       </div>
       {add && <Prompt title="邀請照護夥伴" fields={[{ key: 'n', ph: '稱呼，例如：阿姨' }]} onClose={() => setAdd(false)} onOk={(v) => { if (v.n.trim()) setD({ ...d, carers: [...d.carers, v.n.trim()] }); setAdd(false) }} />}
       {rm !== null && <DangerConfirm title={`要移除照護夥伴「${d.carers[rm]}」嗎？`} body={`移除後，${d.carers[rm]}將無法再查看${n}的照護紀錄，也不會收到用藥提醒。之後隨時可以再邀請。`} yesLabel="移除" onNo={() => setRm(null)} onYes={() => { setD({ ...d, carers: d.carers.filter((_, j) => j !== rm) }); setRm(null) }} />}
+      {dialog}
       {saved && <Notice text="資料已儲存!" onDone={() => nav(-1)} />}
       <BottomNav />
     </div>
@@ -101,6 +105,8 @@ export function PetForm() {
   const [ask, setAsk] = useState(false)
   const [askDel, setAskDel] = useState(false)
   const [saved, setSaved] = useState(false)
+  const [base] = useState(() => JSON.stringify(d))
+  const { requestLeave, dialog } = useLeaveGuard(!saved && JSON.stringify(d) !== base, () => nav(-1))
   const file = useRef<HTMLInputElement>(null)
   const set = (p: Partial<Pet>) => setD((o) => ({ ...o, ...p }))
   const save = () => {
@@ -114,7 +120,7 @@ export function PetForm() {
   const speciesOpts = ['狗', '貓', '其他']
   return (
     <div className={s.page}>
-      <TopBar title={isNew ? '新增毛孩資料' : '編輯毛孩資料'} right={<Check onClick={save} />} />
+      <TopBar title={isNew ? '新增毛孩資料' : '編輯毛孩資料'} onBack={requestLeave} right={<Check onClick={save} />} />
       <div className={s.inner}>
         <div className={s.hd}><h2>基本資料</h2><button onClick={pick}>更換照片</button></div>
         <input ref={file} type="file" accept="image/*" hidden onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) set({ photo: await compressImage(f, 640) }) }} />
@@ -162,6 +168,7 @@ export function PetForm() {
         onOk={(v) => { if (v.name.trim()) set({ meds: med.m ? d.meds.map((x) => (x.id === med.m!.id ? { ...x, name: v.name, freq: v.freq } : x)) : [...d.meds, { id: uid(), name: v.name, freq: v.freq }] }); setMed(null) }} />}
       {askDel && <DangerConfirm title={isNew ? '要放棄新增嗎？' : `要刪除${nm}的資料嗎？`} body={isNew ? '放棄後，剛剛填寫的內容不會被保留。' : `刪除後，${nm}的照護紀錄與回憶將無法復原。如果想好好留著，可以選擇「設為紀念」。`} yesLabel={isNew ? '放棄' : '刪除'} onNo={() => setAskDel(false)}
         onYes={() => { if (!isNew) { setPets((l) => l.filter((p) => p.id !== d.id)); setPetIdx(0) } setAskDel(false); nav(-1) }} />}
+      {dialog}
       {saved && <Notice text="資料已儲存!" onDone={() => nav(-1)} />}
       {ask && <Confirm text={`將「${d.name}」設為紀念模式？`} yesLabel="設為紀念" noLabel="取消" onNo={() => setAsk(false)} onYes={() => { set({ memorial: true }); setAsk(false) }} />}
       <BottomNav />

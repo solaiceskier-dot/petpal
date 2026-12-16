@@ -9,6 +9,10 @@ import TopBar from '../../components/TopBar'
 import BottomNav from '../../components/BottomNav'
 import Toast from '../../components/Toast'
 import DangerConfirm from '../../components/DangerConfirm'
+import StarIcon from '../../components/StarIcon'
+import SortableList from '../../components/SortableList'
+import useLeaveGuard from '../../components/useLeaveGuard'
+import usePhoneSize from '../../components/usePhoneSize'
 import { ChevronDownIcon, PencilIcon, PlusCircleIcon, SaveCheckIcon, TrashIcon, UploadIcon } from '../../components/Icons'
 import dogImg from '../../assets/me/dog.jpg'
 import park1 from '../../assets/v2/park1.jpg'
@@ -29,26 +33,46 @@ const CFG = {
 const fmtShort = (d: string) => { const m = d.match(/^\d{4}-(\d{2})-(\d{2})$/); return m ? `${m[1]}/${m[2]}` : d }
 const fmtFull = (d: string) => d.replace(/-/g, '/')
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
-const STAR = '50,8 61,38 93,38 67,57 77,89 50,70 23,89 33,57 7,38 39,38'
-const Star = ({ c, size, style, className }: { c: string; size: number; style?: React.CSSProperties; className?: string }) => (
-  <svg className={className} width={size} height={size} viewBox="0 0 100 100" style={style} aria-hidden><polygon points={STAR} fill={c} stroke={c} strokeWidth="14" strokeLinejoin="round" /></svg>
-)
+const hasContent = (i: Item) => !!(i.text.trim() || i.img)
+const STAR_COLS = ['#fff5cb', '#fffcff', '#fefff5', '#f1f8ad', '#f3ffde', '#fffed4']
 const StarsBlock = () => (
   <>
-    <Star c="#fff" size={34} style={{ left: 4, top: 70, opacity: .8 }} /><Star c="#fdffd0" size={56} style={{ left: 38, top: 62 }} />
-    <Star c="#e4f6d2" size={52} style={{ left: 110, top: 92 }} /><Star c="#f8f6ff" size={36} style={{ left: 150, top: 56 }} />
-    <Star c="#fff0cc" size={64} style={{ left: 178, top: 70 }} /><Star c="#f0fabb" size={44} style={{ right: -6, top: 30 }} />
+    <StarIcon color="#fefff5" size={34} rotate={-18} style={{ position: 'absolute', left: 6, top: 96 }} />
+    <StarIcon color="#fffed4" size={56} rotate={81} style={{ position: 'absolute', left: 38, top: 84 }} />
+    <StarIcon color="#f3ffde" size={46} rotate={61} style={{ position: 'absolute', left: 116, top: 108 }} />
+    <StarIcon color="#fffcff" size={40} rotate={41} style={{ position: 'absolute', left: 168, top: 80 }} />
+    <StarIcon color="#fff5cb" size={62} rotate={52} style={{ position: 'absolute', right: 6, top: 96 }} />
+    <StarIcon color="#f1f8ad" size={44} rotate={-6} style={{ position: 'absolute', right: 34, top: 40 }} />
   </>
 )
-const ArtBlock = ({ kind, photo }: { kind: Kind; photo?: string }) => (
+const ArtBlock = ({ kind, photo, fly }: { kind: Kind; photo?: string; fly?: boolean }) => (
   <div className={s.polaroid}>
     <div className={s.fr} style={photo ? { backgroundImage: `url(${photo})` } : undefined}>
-      {!photo && kind === 'places' && <div className={s.ln} style={{ background: 'linear-gradient(160deg,transparent 40%,#8dbd82 41%)' }} />}
-      {!photo && kind === 'respite' && <div className={s.ln} style={{ background: 'linear-gradient(180deg,#f9b9a4 0 30%,#fbd89a 30% 60%,#fdecb0 60%)' }} />}
+      {!photo && kind === 'places' && <div className={s.ln} style={{ background: 'linear-gradient(160deg,transparent 40%,#8dbb88 41%)' }} />}
+      {!photo && kind === 'respite' && <div className={s.ln} style={{ background: 'linear-gradient(180deg,#ffbea3 0 30%,#fbd89f 30% 60%,#fff2c0 60%)' }} />}
     </div>
-    {kind === 'memory' && <Star c="#f1ff9a" size={46} style={{ position: 'absolute', right: -24, top: 22 }} />}
+    {kind === 'memory' && <span className={`${s.ps} ${fly ? s.flyUp : ''}`}><StarIcon color="#f1f8ad" size={46} rotate={-6} glow="#f1f8ad" /></span>}
   </div>
 )
+
+/** 星空區：依星星數量排出不重疊的位置，數量越多星星越小 */
+const SKY_H = 150
+const rnd = (i: number, k: number) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x) }
+const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a)
+function layoutStars(n: number, W: number) {
+  const pad = 14, innerW = Math.max(120, W - pad * 2)
+  let size = 46, cols = 1, rows = 1
+  for (; size >= 18; size -= 2) { cols = Math.max(1, Math.floor(innerW / (size * 1.5))); rows = Math.max(1, Math.floor(SKY_H / (size * 1.32))); if (cols * rows >= n) break }
+  size = Math.max(size, 18)
+  const cap = cols * rows, cw = innerW / cols, ch = SKY_H / rows
+  let k = 7; while (gcd(k, cap) !== 1) k += 2
+  const start = Math.floor(cap / 2)
+  return Array.from({ length: n }, (_, i) => {
+    const c = (start + i * k) % cap, col = c % cols, row = Math.floor(c / cols)
+    const jx = (rnd(i, 1) - 0.5) * Math.max(0, cw - size * 1.1), jy = (rnd(i, 2) - 0.5) * Math.max(0, ch - size * 1.05)
+    return { x: pad + (col + 0.5) * cw - size / 2 + jx, y: (row + 0.5) * ch - (size * 0.96) / 2 + jy, size, c: STAR_COLS[i % STAR_COLS.length], r: Math.round((rnd(i, 3) - 0.5) * 50) }
+  })
+}
 
 function Overlay({ children, onClose, kind }: { children: ReactNode; onClose?: () => void; kind: Kind }) {
   return createPortal(<div className={`${s.back} ${s[kind]}`} onClick={onClose}><div onClick={(e) => e.stopPropagation()} style={{ width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>{children}</div></div>, host())
@@ -73,16 +97,22 @@ const Theme = ({ kind, children, cls = '' }: { kind: Kind; children: ReactNode; 
 void Theme
 
 // ───────── 引導（首次進入才出現）─────────
-function Select({ options, value, onChange }: { options: readonly string[]; value: string; onChange: (v: string) => void }) {
+function Select({ options, value, onChange, custom, onCustom, ph }: { options: readonly string[]; value: string; onChange: (v: string) => void; custom: string; onCustom: (v: string) => void; ph: string }) {
   const [open, setOpen] = useState(false)
+  const isCustom = value === '自訂'
   return (
     <div className={s.sel}>
-      <button className={s.pill} onClick={() => setOpen((o) => !o)} aria-expanded={open}>{value}</button>
-      <ChevronDownIcon width={16} height={16} />
+      {isCustom
+        ? <input className={s.pill} autoFocus value={custom} maxLength={20} placeholder={ph} onChange={(e) => onCustom(e.target.value)} aria-label="自訂內容" />
+        : <div className={s.pill}>{value}</div>}
+      <button type="button" className={s.chev} onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label="展開選單"><ChevronDownIcon width={18} height={18} style={{ transform: open ? 'rotate(180deg)' : undefined, transition: 'transform .15s' }} /></button>
       {open && (
-        <div className={s.menu} role="listbox">
-          {options.map((o) => <button key={o} className={o === value ? s.on : ''} onClick={() => { onChange(o); setOpen(false) }}>{o}</button>)}
-        </div>
+        <>
+          <div style={{ position: 'fixed', inset: 0, zIndex: 4 }} onClick={() => setOpen(false)} />
+          <div className={s.menu} role="listbox">
+            {options.map((o) => <button key={o} className={o === value ? s.on : ''} onClick={() => { onChange(o); setOpen(false) }}>{o}</button>)}
+          </div>
+        </>
       )}
     </div>
   )
@@ -94,14 +124,16 @@ function Guide({ kind, onFinish, onDone }: { kind: Kind; onFinish: (item: Item) 
   const [out, setOut] = useState(false)
   const [choice, setChoice] = useState<string>(c.options[0])
   const [d, setD] = useState<Item>(blank())
+  const [customText, setCustomText] = useState('')
+  const [fly, setFly] = useState(false)
   const total = kind === 'respite' ? 5 : 4
   const go = (n: number) => { setOut(true); setTimeout(() => { setStep(n); setOut(false) }, 240) }
   const custom = choice === '自訂'
   const sub: 'thing' | 'place' | undefined = kind === 'respite' ? (choice === '去一個地方' ? 'place' : 'thing') : undefined
   const pick = (v: string) => { setChoice(v) }
-  const finish = () => { onFinish({ ...d, sub, title: d.title.trim() || (custom ? c.newTitle : choice) }); go(total) }
+  const finish = () => { onFinish({ ...d, sub, title: d.title.trim() || customText.trim() || (custom ? c.newTitle : choice) }); go(total) }
   const set = (p: Partial<Item>) => setD((o) => ({ ...o, ...p }))
-  const startTitle = () => { if (!custom) set({ title: choice }); else set({ title: '' }) }
+  const startTitle = () => { if (!custom) set({ title: choice }); else set({ title: customText.trim() }) }
 
   let body: ReactNode
   if (step === 1) {
@@ -126,15 +158,15 @@ function Guide({ kind, onFinish, onDone }: { kind: Kind; onFinish: (item: Item) 
     body = (
       <><div className={s.mid} style={{ justifyContent: 'flex-start', paddingTop: 128 }}>
         <h2 className={`${s.gt} ${s.sm}`}>{kind === 'memory' ? '我想回憶……' : kind === 'places' ? '我想去……' : '這是一趟什麼樣的旅程？'}</h2>
-        <Select options={c.options} value={choice} onChange={pick} /></div>
+        <Select options={c.options} value={choice} onChange={pick} custom={customText} onCustom={setCustomText} ph={kind === 'memory' ? '輸入想回憶的事' : kind === 'places' ? '輸入想去的地方' : '輸入旅程類型'} /></div>
         <button className={s.cta} onClick={() => { startTitle(); go(3) }}>確認</button></>
     )
   } else if (step === 3 && kind === 'respite') {
     body = (
       <><div className={s.mid} style={{ justifyContent: 'flex-start', paddingTop: 128 }}>
         <h2 className={`${s.gt} ${s.sm}`}>幫旅程取個名字</h2>
-        <div style={{ marginTop: 22 }}><TitlePill cls={s.pill} value={d.title} ph={choice} onChange={(v) => set({ title: v })} /></div></div>
-        <button className={s.cta} onClick={() => { if (!d.title.trim()) set({ title: custom ? '' : choice }); go(4) }}>確認</button></>
+        <div style={{ marginTop: 22 }}><TitlePill cls={s.pill} value={d.title} ph={custom ? '替旅程取個名字' : choice} onChange={(v) => set({ title: v })} /></div></div>
+        <button className={s.cta} onClick={() => { if (!d.title.trim()) set({ title: custom ? customText.trim() : choice }); go(4) }}>確認</button></>
     )
   } else if ((step === 3 && kind !== 'respite') || (step === 4 && kind === 'respite')) {
     const isRes = kind === 'respite'
@@ -151,9 +183,9 @@ function Guide({ kind, onFinish, onDone }: { kind: Kind; onFinish: (item: Item) 
     )
   } else {
     body = (
-      <div className={s.mid} onClick={onDone} style={{ cursor: 'pointer' }}>
+      <div className={s.mid} onClick={() => { if (fly) return; if (kind === 'memory') { setFly(true); setTimeout(onDone, 750) } else onDone() }} style={{ cursor: 'pointer' }}>
         <h2 className={`${s.gt} ${s.sm}`} style={{ marginTop: -28 }}>{c.popup}</h2>
-        <ArtBlock kind={kind} photo={kind === 'memory' ? d.img || dogImg : undefined} />
+        <ArtBlock kind={kind} photo={kind === 'memory' ? d.img || dogImg : undefined} fly={fly} />
         {kind === 'memory' && <><p className={s.gp} style={{ marginTop: 26 }}>你可以隨時在這裡查看你收藏的回憶，並定期新增新的回憶，留下與毛孩的點點滴滴。</p><p className={s.gp}>收藏的記憶越來越多，銀河也會悄悄變化喔！一起來觀察吧！</p></>}
         {kind === 'places' && <><p className={s.gp} style={{ marginTop: 22 }}>你可以隨時在這裡查看你收藏的地點。</p><p className={s.gp}>帶著毛孩出門玩時，按下「出發看看」，便可以在抵達目的地時，解鎖更多里程碑。</p><p className={s.gp}>旅程結束後，按下「新增記憶」，紀錄美好點滴</p></>}
         {kind === 'respite' && <><p className={s.gp} style={{ marginTop: 22 }}>在需要休息卻不知道該做什麼時，你可以在這裡查看你替自己準備好的旅程。</p><p className={s.gp}>旅程結束後，按下「記錄心情」，給自己的情緒多一份照顧吧！</p></>}
@@ -184,29 +216,36 @@ function MemView({ kind, m, onClose, onEdit }: { kind: Kind; m: Mem; onClose: ()
     </Overlay>
   )
 }
-function MemEdit({ kind, m, label, onSave, onDelete, onClose }: { kind: Kind; m: Mem; label: string; onSave: (m: Mem) => void; onDelete?: () => void; onClose: () => void }) {
+function MemEdit({ kind, m, label, isNew, onSave, onDelete, onClose }: { kind: Kind; m: Mem; label: string; isNew: boolean; onSave: (m: Mem) => void; onDelete: () => void; onClose: () => void }) {
   const [d, setD] = useState(m)
+  const [askDel, setAskDel] = useState(false)
+  const dirty = d.date !== m.date || d.text !== m.text || d.img !== m.img
+  const { requestLeave, dialog } = useLeaveGuard(dirty, onClose)
   return (
-    <Overlay kind={kind} onClose={onClose}>
+    <Overlay kind={kind} onClose={requestLeave}>
       <div className={s.win}>
-        <label className={s.datepill}>{fmtFull(d.date)}<input type="date" value={d.date} onChange={(e) => e.target.value && setD({ ...d, date: e.target.value })} aria-label="日期" /></label>
+        <label className={s.datepill}>{fmtFull(d.date)}<input type="date" value={d.date} onClick={(e) => { try { e.currentTarget.showPicker?.() } catch { /* 不支援時用原生行為 */ } }} onChange={(e) => e.target.value && setD({ ...d, date: e.target.value })} aria-label="日期" /></label>
         <label className={s.fl}>{label}</label><textarea className={s.in} rows={3} value={d.text} onChange={(e) => setD({ ...d, text: e.target.value })} />
         <label className={s.fl}>照片上傳</label><Upload value={d.img} onChange={(v) => setD({ ...d, img: v })} />
         <div className={s.wfoot}>
-          {onDelete ? <button onClick={onDelete} aria-label="刪除"><TrashIcon width={20} height={20} /></button> : <span />}
+          {!isNew ? <button onClick={() => setAskDel(true)} aria-label="刪除"><TrashIcon width={22} height={22} /></button> : <span />}
           <button onClick={() => onSave(d)} aria-label="儲存"><SaveCheckIcon /></button>
         </div>
       </div>
+      {dialog}
+      {askDel && <DangerConfirm title={`要刪除這則${label}嗎？`} body="刪除後將無法復原。" yesLabel="刪除" onNo={() => setAskDel(false)} onYes={() => { setAskDel(false); onDelete() }} />}
     </Overlay>
   )
 }
-function Pop({ text, kind, photo, onDone }: { text: string; kind: Kind; photo?: string; onDone: () => void }) {
+function Pop({ text, kind, photo, fly, onDone }: { text: string; kind: Kind; photo?: string; fly?: boolean; onDone: () => void }) {
   const [fade, setFade] = useState(false)
-  useEffect(() => { const a = setTimeout(() => setFade(true), 1500), b = setTimeout(onDone, 1900); return () => { clearTimeout(a); clearTimeout(b) } }, [onDone])
-  return <Overlay kind={kind}><div className={`${s.pop} ${fade ? s.fade : ''} ${s[kind]}`} style={{ textAlign: 'center' }}><h3 className={s.popT}>{text}</h3><ArtBlock kind={kind} photo={photo} /></div></Overlay>
+  const [up, setUp] = useState(false)
+  useEffect(() => {
+    const a = setTimeout(() => setFade(true), fly ? 1700 : 1500), b = setTimeout(onDone, fly ? 2100 : 1900), c = setTimeout(() => setUp(true), 1000)
+    return () => { clearTimeout(a); clearTimeout(b); clearTimeout(c) }
+  }, [onDone, fly])
+  return <Overlay kind={kind}><div className={`${s.pop} ${fade ? s.fade : ''} ${s[kind]}`} style={{ textAlign: 'center' }}><h3 className={s.popT}>{text}</h3><ArtBlock kind={kind} photo={photo} fly={fly && up} /></div></Overlay>
 }
-
-const POS: [number, number, number, string][] = [[28, 20, 44, '#f4ffb0'], [118, 70, 38, '#fbf5ff'], [250, 36, 30, '#fff3c4'], [310, 10, 36, '#e9ffc6'], [72, 120, 28, '#fff3c4'], [200, 100, 32, '#f4ffb0'], [330, 90, 26, '#fbf5ff'], [160, 8, 26, '#fff3c4']]
 
 export function SkyList() {
   const { kind: k } = useParams()
@@ -228,11 +267,13 @@ function SkyListInner({ kind }: { kind: Kind }) {
   const [arrive, setArrive] = useState<string | null>(null)
   const [toast, setToast] = useState('')
   const st = loc.state as { newId?: string; fromGuide?: boolean } | null
+  const [freshId, setFreshId] = useState<string | null>(null)
+  const { w } = usePhoneSize()
 
   if (guiding) {
     return <Guide kind={kind} onDone={() => setGuiding(false)} onFinish={(it) => {
       const rest = c.seeds.filter((t) => t !== it.title).map((t, i) => blank(t, kind === 'respite' ? (i === 0 ? 'place' : 'thing') : undefined))
-      setItems([it, ...rest]); markSeen()
+      setItems([it, ...rest]); setFreshId(it.id); markSeen()
     }} />
   }
 
@@ -241,8 +282,10 @@ function SkyListInner({ kind }: { kind: Kind }) {
     patch(itId, (i) => ({ ...i, mems: isNew ? [...i.mems, m] : i.mems.map((x) => (x.id === m.id ? m : x)) }))
     setEdit(null); setView(null); setPop(isNew ? (kind === 'respite' ? '你成功新增了一則心情！' : '你成功新增了一則記憶！') : '已修改完成！')
   }
-  const filled = items.filter((i) => i.text || i.img).length
-  const stars = POS.slice(0, Math.min(POS.length, 3 + filled))
+  const starItems = items.filter(hasContent)
+  const stars = layoutStars(starItems.length, w)
+  const freshKey = st?.newId ?? freshId
+  const freshIdx = freshKey ? starItems.findIndex((i) => i.id === freshKey) : -1
   const label = kind === 'respite' ? '心情' : '記憶'
   const go = (it: Item) => { window.open(mapUrl(it), '_blank', 'noopener'); setArrive(it.id) }
   const arrivingItem = items.find((i) => i.id === arrive)
@@ -255,11 +298,11 @@ function SkyListInner({ kind }: { kind: Kind }) {
         <div style={{ position: 'fixed', inset: 0, zIndex: 25 }} onClick={() => setMenu(false)} />
         <div className={s.drop}>{['做一件事', '去一個地方', '自訂'].map((o) => <button key={o} onClick={() => { setMenu(false); nav(`/sky/respite/edit/new?k=${o === '去一個地方' ? 'place' : 'thing'}&t=${o === '自訂' ? '' : encodeURIComponent(o)}`) }}>{o}</button>)}</div>
       </>}
-      {kind === 'memory' && <div className={s.stars}>{stars.map(([x, y, z, col], i) => <Star key={i} c={col} size={z} style={{ left: x, top: y }} />)}
-        {st?.newId && <Star className={s.fresh} c="#f4ffb0" size={40} style={{ left: 300, top: 140 }} />}</div>}
-      <div className={s.list} style={kind === 'memory' ? { paddingTop: 150 } : undefined}>
+      {kind === 'memory' && <div className={s.stars} style={{ height: SKY_H }}>{stars.map((q, i) => (
+        <span key={starItems[i].id} className={i === freshIdx ? s.fresh : undefined} style={{ left: q.x, top: q.y }}><StarIcon color={q.c} size={q.size} rotate={q.r} glow={q.c} /></span>))}</div>}
+      <div className={s.list} style={kind === 'memory' ? { paddingTop: SKY_H + 8 } : undefined}>
         {items.length === 0 && <p style={{ textAlign: 'center', color: '#777', fontSize: 13 }}>還沒有收藏，點右上角的＋新增吧。</p>}
-        {items.map((it) => {
+        <SortableList items={items} onChange={setItems} gap={16} render={(it) => {
           const addr = kind === 'places' || it.sub === 'place'
           return (
             <section key={it.id} className={s.card}>
@@ -281,12 +324,12 @@ function SkyListInner({ kind }: { kind: Kind }) {
                 <button className={s.go} onClick={() => setEdit({ it: it.id, m: { id: uid(), date: today(), text: '', img: '' }, isNew: true })}>記錄心情</button><p className={s.hint}>花點時間，覺察每次旅程帶給你的感受</p></>}
             </section>
           )
-        })}
+        }} />
       </div>
 
       {view && <MemView kind={kind} m={view.m} onClose={() => setView(null)} onEdit={() => { setEdit({ it: view.it, m: view.m, isNew: false }); setView(null) }} />}
-      {edit && <MemEdit kind={kind} m={edit.m} label={label} onClose={() => setEdit(null)} onSave={(m) => saveMem(edit.it, m, edit.isNew)}
-        onDelete={edit.isNew ? undefined : () => { patch(edit.it, (i) => ({ ...i, mems: i.mems.filter((x) => x.id !== edit.m.id) })); setEdit(null) }} />}
+      {edit && <MemEdit kind={kind} m={edit.m} label={label} isNew={edit.isNew} onClose={() => setEdit(null)} onSave={(m) => saveMem(edit.it, m, edit.isNew)}
+        onDelete={() => { patch(edit.it, (i) => ({ ...i, mems: i.mems.filter((x) => x.id !== edit.m.id) })); setEdit(null) }} />}
       {pop && <Pop text={pop} kind={kind} photo={undefined} onDone={() => setPop(null)} />}
       {arrivingItem && (
         <div className={s.arrive} role="dialog" aria-label="抵達提示">
@@ -328,18 +371,21 @@ export function SkyEdit() {
     const sub = kind === 'respite' ? (q.get('k') === 'place' ? 'place' : 'thing') : undefined
     return blank(kind === 'respite' ? (q.get('t') ?? '') : '', sub)
   })
+  const [base] = useState(() => JSON.stringify(d))
+  const [saved, setSaved] = useState(false)
   const [ask, setAsk] = useState(false)
   const [pop, setPop] = useState(false)
   const set = (p: Partial<Item>) => setD((o) => ({ ...o, ...p }))
+  const { requestLeave, dialog } = useLeaveGuard(!saved && JSON.stringify(d) !== base, () => nav(-1))
   const save = () => {
     const clean = { ...d, title: d.title.trim() || (kind === 'respite' ? (d.sub === 'place' ? '去一個地方' : '做一件事') : c.newTitle) }
     setItems((l) => (isNew ? [...l, clean] : l.map((i) => (i.id === clean.id ? clean : i))))
-    setD(clean); setPop(true)
+    setD(clean); setSaved(true); setPop(true)
   }
   const addr = kind === 'places' || d.sub === 'place'
   return (
     <div className={`${s.page} ${s[kind]}`}>
-      <TopBar title={c.name} bg="transparent" right={<button onClick={save} aria-label="儲存"><SaveCheckIcon /></button>} />
+      <TopBar title={c.name} bg="transparent" onBack={requestLeave} right={<button onClick={save} aria-label="儲存"><SaveCheckIcon /></button>} />
       <div className={s.ecard}>
         <TitlePill value={d.title} ph={c.newTitle} onChange={(v) => set({ title: v })} />
         {addr && <><label className={s.fl}>地址</label><input className={s.in} value={d.address} onChange={(e) => set({ address: e.target.value })} /></>}
@@ -349,7 +395,8 @@ export function SkyEdit() {
       </div>
       {!isNew && <button className={s.trash} onClick={() => setAsk(true)} aria-label="刪除"><TrashIcon width={22} height={22} /></button>}
       {ask && <DangerConfirm title={`要刪除「${d.title}」嗎？`} body={`刪除後，這個${c.unit}的內容將無法復原。`} yesLabel="刪除" onNo={() => setAsk(false)} onYes={() => { setItems((l) => l.filter((i) => i.id !== d.id)); nav(-1) }} />}
-      {pop && <Pop text={isNew ? c.popup : '已修改完成！'} kind={kind} photo={kind === 'memory' ? d.img || (isNew ? undefined : undefined) : undefined} onDone={() => nav(`/sky/${kind}`, { replace: true, state: { newId: d.id } })} />}
+      {dialog}
+      {pop && <Pop text={isNew ? c.popup : '已修改完成！'} kind={kind} photo={kind === 'memory' ? d.img || undefined : undefined} fly={kind === 'memory' && hasContent(d)} onDone={() => nav(`/sky/${kind}`, { replace: true, state: { newId: d.id } })} />}
       <BottomNav />
     </div>
   )

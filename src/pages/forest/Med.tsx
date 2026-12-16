@@ -7,7 +7,10 @@ import TopBar from '../../components/TopBar'
 import BottomNav from '../../components/BottomNav'
 import Toast from '../../components/Toast'
 import Loading from '../../components/Loading'
-import { PlusCircleIcon, SearchIcon, SmallPlusCircleIcon, CheckIcon } from '../../components/Icons'
+import { BackIcon, PlusCircleIcon, SearchIcon, SmallPlusCircleIcon, CheckIcon } from '../../components/Icons'
+import SortableList from '../../components/SortableList'
+import useLeaveGuard from '../../components/useLeaveGuard'
+import PetSwitch from './PetSwitch'
 import { AREAS, CATS, HOSPITALS, PROPS, TAGS, makeQuestions, useForestPet, usePlans, type Hospital, type Plan } from './data'
 import s from './forest.module.css'
 
@@ -21,22 +24,45 @@ const Shell = ({ title, children, warm = true, onBack, right, noNav }: { title?:
   <div className={`${s.page} ${warm ? s.warm : ''}`}><TopBar title={title ?? ''} bg="transparent" onBack={onBack} right={right} />{children}{!noNav && <BottomNav />}</div>
 )
 
+/** 輸入文字後先跳出的示意機構卡片（模擬搜尋結果） */
+function Suggest({ q, onPick, style }: { q: string; onPick: (h: Hospital) => void; style?: React.CSSProperties }) {
+  const key = q.trim()
+  if (!key) return null
+  const hit = HOSPITALS.filter((h) => h.name.includes(key) || h.addr.includes(key) || h.tags.some((t) => t.includes(key)))
+  const list = hit.length ? hit : HOSPITALS.slice(0, 3)
+  return (
+    <div className={s.sugg} style={style} data-noswipe>
+      <small>{hit.length ? `找到 ${hit.length} 間相關院所` : '找不到完全相符的院所，以下是附近的推薦'}</small>
+      {list.map((h) => (
+        <button key={h.id} onClick={() => onPick(h)}>
+          <u>🏥</u><span><b>{h.name}</b><em>★ {h.rating}・{h.hours.split('（')[0]}</em><em>{h.addr}</em></span><i>›</i>
+        </button>
+      ))}
+    </div>
+  )
+}
+
 // ───── 醫療規劃主頁 ─────
 export function MedHome() {
+  const { pet } = useForestPet()
+  return <MedHomeInner key={pet?.id} />
+}
+function MedHomeInner() {
   const nav = useNavigate()
   const { pet } = useForestPet()
-  const { plans } = usePlans(pet?.id ?? 'x')
+  const { plans, setPlans } = usePlans(pet?.id ?? 'x')
   const [cat, setCat] = useState('')
   const [q, setQ] = useState('')
-  const list = plans.filter((p) => (!cat || p.category === cat) && (!q || p.name.includes(q)))
+  const list = plans.filter((p) => !cat || p.category === cat)
   const cats = ['一般看診', '夜間急診', '住院加護', '到府安寧']
   return (
-    <Shell title="醫療規劃" onBack={() => nav('/forest/menu')}>
+    <Shell title="醫療規劃" onBack={() => nav('/forest/menu')} right={<PetSwitch />}>
       <div className={s.mHead}><i style={pet?.photo ? { backgroundImage: `url(${pet.photo})` } : undefined} /><div><h1>{pet?.name}的醫療規劃</h1><small>已收藏 {plans.length} 間醫療院所</small></div></div>
-      <label className={s.search}><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="查找醫療機構" onKeyDown={(e) => e.key === 'Enter' && !q && nav('/forest/med/find')} /><SearchIcon width={18} height={18} /></label>
+      <label className={s.search}><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="查找醫療機構" onKeyDown={(e) => e.key === 'Enter' && nav(q.trim() ? `/forest/med/map?area=${encodeURIComponent('目前位置附近')}&kw=${encodeURIComponent(q.trim())}` : '/forest/med/find')} /><SearchIcon width={18} height={18} /></label>
+      {q.trim() ? <Suggest q={q} onPick={(h) => nav(`/forest/med/h/${h.id}`)} /> : <>
       <div className={s.chips} data-noswipe>{cats.map((c) => <button key={c} className={`${s.chip} ${cat === c ? s.on : ''}`} onClick={() => setCat(cat === c ? '' : c)}>{c}</button>)}</div>
-      {list.map((p) => (
-        <section key={p.id} className={s.planCard}>
+      <div style={{ padding: '0 16px', marginBottom: 14 }}><SortableList items={list} gap={14} disabled={!!cat} onChange={(next) => setPlans((all) => (cat ? all : next))} render={(p) => (
+        <section className={s.planCard} style={{ margin: 0 }}>
           <h3>{p.name}</h3><small>{p.dist}・{p.hours}{p.doctor && `・${p.doctor}`}</small>
           {p.note && <div className={s.note}>備註：{p.note}</div>}
           <div className={s.acts}>
@@ -45,9 +71,10 @@ export function MedHome() {
             {p.visits > 0 && <button onClick={() => nav(`/forest/med/view/${p.id}`)}><DocI />看紀錄</button>}
           </div>
         </section>
-      ))}
+      )} /></div>
       {list.length === 0 && <p style={{ textAlign: 'center', fontSize: 12, color: '#777' }}>沒有符合的醫療規劃</p>}
       <button className={s.addPlan} onClick={() => nav('/forest/med/find')}><SmallPlusCircleIcon />新增醫療規劃</button>
+      </>}
     </Shell>
   )
 }
@@ -64,6 +91,7 @@ export function MedFind() {
     <Shell warm={false} noNav={false}>
       <label className={s.search} style={{ position: 'absolute', left: 0, right: 0, top: 11, margin: '0 16px 0 56px', zIndex: 8 }}><input value={kw} onChange={(e) => setKw(e.target.value)} placeholder="查找醫療機構" onKeyDown={(e) => e.key === 'Enter' && search()} /><SearchIcon width={18} height={18} /></label>
       <div style={{ height: 6 }} />
+      {kw.trim() && <Suggest q={kw} onPick={(h) => nav(`/forest/med/h/${h.id}`)} style={{ position: 'absolute', left: 0, right: 0, top: 56, bottom: 0, zIndex: 7, margin: 0, padding: '14px 16px 110px', overflowY: 'auto', background: 'var(--bg)' }} />}
       <div className={s.box}>
         <button className={s.area} onClick={() => setPickArea(true)}><b>地區</b><span>{area} ›</span></button>
         <h4>條件</h4>
@@ -106,7 +134,7 @@ export function MedMap() {
   return (
     <div className={s.mapWrap}>
       <MapSvg />
-      <div className={s.mapTop}><button className={s.bk} onClick={() => nav(-1)} aria-label="返回">‹</button><div className={s.pill}>{area}<SearchIcon width={16} height={16} /></div></div>
+      <div className={s.mapTop}><button className={s.bk} onClick={() => nav(-1)} aria-label="返回"><BackIcon width={24} height={24} /></button><div className={s.pill}>{area}<SearchIcon width={16} height={16} /></div></div>
       <div className={s.mapChips}><span>✕ {area.slice(0, 3)}</span>{tags.map((t) => <span key={t}>✕ {t}</span>)}</div>
       {shown.map((h) => <div key={h.id} style={{ position: 'absolute', left: `${h.pin[0]}%`, top: `${h.pin[1]}%` }} onClick={() => ref.current?.scrollTo({ left: shown.indexOf(h) * (ref.current.clientWidth - 32), behavior: 'smooth' })}>
         <Pin big={h.id === cur.id} c={h.id === cur.id ? '#f4b880' : '#8a4a1f'} />{h.id === cur.id && <span className={s.pinLabel}>{h.name}</span>}</div>)}
@@ -161,12 +189,14 @@ export function MedPrep() {
   const [adding, setAdding] = useState(false)
   const [nq, setNq] = useState('')
   const [toast, setToast] = useState('')
+  const { requestLeave, dialog } = useLeaveGuard(step === 1 && text.trim() !== (plan?.prep ?? '').trim(), () => nav(-1))
   if (!plan) return null
   const ask = () => { setBusy(true); setTimeout(() => { patch(plan.id, { prep: text, questions: makeQuestions(text, plan.name) }); setBusy(false); setStep(2) }, 1500) }
   const depart = () => { window.open(mapUrl(plan.name, plan.addr), '_blank', 'noopener'); nav(`/forest/med/go/${plan.id}`, { replace: true }) }
   if (step === 1) {
     return (
-      <Shell warm onBack={() => nav(-1)} noNav={false}>
+      <Shell warm onBack={requestLeave} noNav={false}>
+        {dialog}
         <div className={s.stage}><div className={s.sp}>✦</div><h1 className={s.pt}>出發前，先整理疑問吧！</h1>
           <p className={s.pp}>可以從醫院的環境、人員態度列出觀察清單，也可以寫下你想了解的事情，AI 會幫你整理成拜訪時的提問。</p></div>
         <div className={s.stage2}>
@@ -245,14 +275,19 @@ export function MedRecord() {
   const { plans, patch } = usePlans(pet?.id ?? 'x')
   const plan = plans.find((p) => p.id === pid)
   const [d, setD] = useState<Plan | null>(plan ?? null)
-  if (!plan || !d) return null
+  const done = useRef(false)
   const set = (p: Partial<Plan>) => setD((o) => (o ? { ...o, ...p } : o))
+  const dirty = !!plan && !!d && (['category', 'doctor', 'fee', 'treat', 'drugs', 'thoughts'] as const).some((k) => d[k] !== plan[k])
+  const { requestLeave, dialog } = useLeaveGuard(dirty && !done.current, () => nav(-1))
+  if (!plan || !d) return null
   const save = () => {
+    done.current = true
     patch(plan.id, { category: d.category, doctor: d.doctor, fee: d.fee, treat: d.treat, drugs: d.drugs, thoughts: d.thoughts, note: d.thoughts.trim() || plan.note, visits: plan.visits + 1 })
     nav(`/forest/med/card/${plan.id}`, { replace: true })
   }
   return (
-    <Shell title="紀錄" onBack={() => nav(-1)} warm>
+    <Shell title="紀錄" onBack={requestLeave} warm>
+      {dialog}
       <button className={s.okBanner} onClick={() => nav(`/forest/med/view/${plan.id}`)}><span className={s.ck}><CheckIcon width={16} height={16} /></span><span><b>已收錄提問！</b><small>之後看紀錄時，可以重新閱覽這次的提問與回答。</small></span></button>
       <h2 className={s.sub}>{plan.name}在你心中的類別是⋯</h2>
       <div className={s.chips} data-noswipe style={{ flexWrap: 'wrap', overflow: 'visible' }}>{CATS.map((c) => <button key={c} className={`${s.chip} ${d.category === c ? s.on : ''}`} onClick={() => set({ category: c })}>{c}</button>)}</div>

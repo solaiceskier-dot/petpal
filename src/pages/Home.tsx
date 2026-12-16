@@ -3,7 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import BottomNav from '../components/BottomNav'
 import Toast from '../components/Toast'
 import usePhoneSize from '../components/usePhoneSize'
-import scene from '../assets/v2/scene.png'
+import { hasSeen } from '../state/progress'
+import scene from '../assets/v2/scene.webp'
 import s from './Home.module.css'
 
 const SW = 375, SH = 853
@@ -23,13 +24,13 @@ export default function Home() {
   const busy = useRef(false)
   const k = Math.max(w / SW, h / SH)
   const sw = SW * k, sh = SH * k
-  const left = (w - sw) / 2, top = -(sh - h) * 0.45
+  const left = (w - sw) / 2, top = -(sh - h) * 0.15 + h * 0.05
 
   const go = (z: Zone) => {
     if (busy.current) return
     busy.current = true; setLeaving(z)
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    window.setTimeout(() => nav(ZONES[z].to, { state: { fromHome: true } }), reduce ? 0 : 950)
+    window.setTimeout(() => nav(z === 'sky' ? (hasSeen('sky:entered') ? '/sky/menu' : '/sky') : (hasSeen('forest:entered') ? '/forest/menu' : '/forest'), { state: { fromHome: true } }), reduce ? 0 : 950)
   }
   // 過場：以被點的區域為中心放大並漸白（簡單清楚為原則）
   const o = leaving ? ZONES[leaving] : null
