@@ -7,7 +7,7 @@ import { CalendarIcon, HelpIcon, TrashIcon } from '../components/Icons'
 import u from '../components/ui.module.css'
 import s from './Assessment.module.css'
 
-const QUESTIONS = [
+export const QUESTIONS = [
   ['疼痛與呼吸', '寵物有沒有疼痛？寵物有沒有呼吸不順的情形，如喘氣、呼吸費力？需要額外提供氧氣嗎？'],
   ['進食', '寵物可以主動進食嗎？每日進食量是否足夠嗎？需要飼主親手餵食嗎？需要使用餵食管嗎？'],
   ['水分補充', '寵物可以主動喝水嗎？每日飲水量足夠嗎？有沒有脫水的情形？需要透過皮下輸液等方式補充水分嗎？'],
@@ -17,7 +17,7 @@ const QUESTIONS = [
   ['好日子是否多於壞日子', '最近一段時間，開心舒適的日子有沒有多於狀況不好的日子？難受、不舒服的日子是否越來越頻繁？'],
 ]
 const INTRO = '我們朝夕和親愛的毛孩相處，走進獸醫診間時卻往往不知道怎麼精準說明毛孩的生活狀況。\n\n5H2M（HHHHHMM）寵物生活品質評估量表在2004年由獸醫學家Alice Villalobos開發，讓飼主可以簡易評估毛孩的生活品質，跟獸醫溝通醫療決定、安寧照護時也更有客觀依據。'
-const HelpBody = (): ReactNode => (
+export const HelpBody = (): ReactNode => (
   <div style={{ fontSize: 12, lineHeight: '26px' }}>
     <p style={{ margin: '0 0 26px' }}>我們朝夕和親愛的毛孩相處，走進獸醫診間時卻往往不知道怎麼精準說明毛孩的生活狀況。</p>
     <p style={{ margin: '0 0 26px' }}>5H2M（HHHHHMM）寵物生活品質評估量表在2004年由獸醫學家Alice Villalobos開發，讓飼主可以簡易評估毛孩的生活品質，跟獸醫溝通醫療決定、安寧照護時也更有客觀依據。</p>
@@ -27,25 +27,25 @@ const HelpBody = (): ReactNode => (
     </ul>
   </div>
 )
-const TIPS = {
+export const TIPS = {
   score: '評估表有七大項目，請仔細回想近期毛孩的狀況，給予1-10的評分。\n\n10分為狀況良好，0分為狀況不佳。',
   total: '總分35分以上代表生活品質不錯，分數低於35或是持續下滑代表需要多加注意。',
   usage: '你可以在這裡查看每次填寫的分數，或者修改記錄。看診時也可以帶著這份趨勢表，讓獸醫更加清楚毛孩的狀況。',
 }
-interface Rec { id: string; date: string; scores: number[] }
-const pad = (n: number) => String(n).padStart(2, '0')
-const fmt = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
-const parse = (s: string) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d) }
-const today = () => fmt(new Date())
-const md = (d: string) => d.slice(5).replace('-', '/')
-const total = (a: number[]) => a.reduce((x, y) => x + y, 0)
+export interface Rec { id: string; date: string; scores: number[] }
+export const pad = (n: number) => String(n).padStart(2, '0')
+export const fmt = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+export const parse = (s: string) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d) }
+export const today = () => fmt(new Date())
+export const md = (d: string) => d.slice(5).replace('-', '/')
+export const total = (a: number[]) => a.reduce((x, y) => x + y, 0)
 /** 當週：週日～週六（與 Figma 11/01～11/07 一致） */
-const weekOf = (date: string) => { const d = parse(date); const s0 = new Date(d); s0.setDate(d.getDate() - d.getDay()); return Array.from({ length: 7 }, (_, i) => { const x = new Date(s0); x.setDate(s0.getDate() + i); return fmt(x) }) }
+export const weekOf = (date: string) => { const d = parse(date); const s0 = new Date(d); s0.setDate(d.getDate() - d.getDay()); return Array.from({ length: 7 }, (_, i) => { const x = new Date(s0); x.setDate(s0.getDate() + i); return fmt(x) }) }
 
-const WEEKS_BACK = 26
+export const WEEKS_BACK = 26
 // 依 Figma（圖表 310×260）：Y 軸線在 x=14，X 軸線在圖表底部上方 19px，Y 軸線從 y=7 起
 const CW = 310, AX = 14, RW = 292, TOP = 7, FOOT = 19
-const calcChartH = (ph: number) => Math.max(150, Math.min(260, ph - 525))
+export const calcChartH = (ph: number) => Math.max(150, Math.min(260, ph - 525))
 
 /** 單一週的折線（只含 X 軸線、點、X 軸標籤；Y 軸固定在外面，不跟著滑） */
 function WeekChart({ week, h, recs, selId, onSelect, onDelete }: { week: string[]; h: number; recs: Rec[]; selId: string | null; onSelect: (id: string | null) => void; onDelete: (id: string) => void }) {
@@ -81,7 +81,7 @@ function WeekChart({ week, h, recs, selId, onSelect, onDelete }: { week: string[
 }
 
 /** 圖表：Y 軸（70／0 與軸線）固定在左側；右邊的軌道可左右滑動換週（觸控、觸控板、滑鼠拖曳皆可） */
-function Chart({ weeks, weekIdx, h, recs, selId, onSelect, onDelete, onWeekChange }: { weeks: string[][]; weekIdx: number; h: number; recs: Rec[]; selId: string | null; onSelect: (id: string | null) => void; onDelete: (id: string) => void; onWeekChange: (idx: number) => void }) {
+export function Chart({ weeks, weekIdx, h, recs, selId, onSelect, onDelete, onWeekChange }: { weeks: string[][]; weekIdx: number; h: number; recs: Rec[]; selId: string | null; onSelect: (id: string | null) => void; onDelete: (id: string) => void; onWeekChange: (idx: number) => void }) {
   const railRef = useRef<HTMLDivElement>(null)
   const settle = useRef<number | undefined>(undefined)
   const drag = useRef<{ x: number; left: number; moved: boolean } | null>(null)
