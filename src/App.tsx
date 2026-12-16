@@ -1,6 +1,7 @@
 import { Route, Routes } from 'react-router-dom'
 import Home from './pages/Home'
 import { ForestIntro, SkyIntro, SkyMenu, Stub } from './pages/Areas'
+import { SkyEdit, SkyList } from './pages/sky/Sky'
 import Me from './pages/me/Me'
 import { OwnerForm, PetForm } from './pages/me/Forms'
 import { Account, Display, Help, MemorySave, Notify, Privacy } from './pages/me/Settings'
@@ -13,9 +14,8 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/sky" element={<SkyIntro />} />
         <Route path="/sky/menu" element={<SkyMenu />} />
-        <Route path="/sky/memory" element={<Stub title="回憶" note="第二批製作" />} />
-        <Route path="/sky/places" element={<Stub title="地點" note="第二批製作" />} />
-        <Route path="/sky/respite" element={<Stub title="喘息" note="第二批製作" />} />
+        <Route path="/sky/:kind" element={<SkyList />} />
+        <Route path="/sky/:kind/edit/:id" element={<SkyEdit />} />
         <Route path="/forest" element={<ForestIntro />} />
         <Route path="/forest/menu" element={<Stub title="規劃森林" note="第三批製作" />} />
         <Route path="/me" element={<Me />} />
