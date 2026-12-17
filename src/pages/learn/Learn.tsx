@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { CATS, HELP, KNOWLEDGE, RESOURCES, RES_CATS, RES_DESC, STORIES, catOf, type CatId, type Resource, type Story } from './data'
 import { useSaved, type ThemeId } from '../../data/game'
@@ -43,7 +43,10 @@ export function LearnHome() {
   const seen = { knowledge: seenK, stories: seenS, resources: seenR }
   const mark = { knowledge: markK, stories: markS, resources: markR }
   /** 第一次碰到該區塊 → 先跳說明（手機沒有 hover，改成第一次點到時）；之後直接前往 */
-  const touch = (b: Block, go: () => void) => { if (!seen[b]) { mark[b](); setPop(b) } else go() }
+  const pending = useRef<(() => void) | null>(null)
+  const touch = (b: Block, go: () => void) => { if (!seen[b]) { mark[b](); pending.current = go; setPop(b) } else go() }
+  /** 關閉說明視窗後，接著做使用者原本要做的動作 */
+  const closePop = () => { setPop(null); const go = pending.current; pending.current = null; go?.() }
   const count = Object.keys(saved).length
 
   const header = (b: Block, to: string) => (
@@ -81,7 +84,7 @@ export function LearnHome() {
           ))}
         </div>
       </div>
-      {pop && <Modal onClose={() => setPop(null)} width={344}><p style={{ margin: 0, whiteSpace: 'pre-wrap', lineHeight: '26px' }}>{HELP[pop]}</p></Modal>}
+      {pop && <Modal onClose={closePop} width={344}><p style={{ margin: 0, whiteSpace: 'pre-wrap', lineHeight: '26px' }}>{HELP[pop]}</p></Modal>}
     </Shell>
   )
 }
@@ -272,6 +275,7 @@ export function StoryArticle() {
         <blockquote className={s.quote} style={{ borderColor: c.color }}>「狗狗跟孩子一樣，就是牠也很需要被專業的照護」<small>— {st.author}</small></blockquote>
         <h2>搭高鐵去看牠</h2>
         <p>這天，我從新竹搭高鐵到台南，只為了和啪搭拍拍照、待在一起。牠今年 16 歲了。</p>
+        {st.cat === 'care' && <button className={s.goBtn} onClick={() => nav('/forest/care')}>前往長照規劃</button>}
         <p className={s.srcline} style={{ marginTop: 18 }}>※ 此為原型版型示意，內容為 placeholder。</p>
       </div>
     </Shell>
