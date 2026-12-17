@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useStored, uid } from '../../data/storage'
+import { useActivePetId } from '../../data/game'
 import { useSeen } from '../../state/progress'
 import { compressImage } from '../../components/Photo'
 import { host } from '../../components/portal'
@@ -257,9 +258,10 @@ function SkyListInner({ kind }: { kind: Kind }) {
   const nav = useNavigate()
   const loc = useLocation()
   const c = CFG[kind]
+  const petId = useActivePetId()
   const [seen, markSeen] = useSeen(`sky:${kind}:guide`)
   const [guiding, setGuiding] = useState(!seen)
-  const [items, setItems] = useStored<Item[]>(`sky:${kind}`, [])
+  const [items, setItems] = useStored<Item[]>(`sky:${petId}:${kind}`, [])
   const [menu, setMenu] = useState(false)
   const [view, setView] = useState<{ it: string; m: Mem } | null>(null)
   const [edit, setEdit] = useState<{ it: string; m: Mem; isNew: boolean } | null>(null)
@@ -364,7 +366,8 @@ export function SkyEdit() {
   const c = CFG[kind]
   const nav = useNavigate()
   const q = new URLSearchParams(useLocation().search)
-  const [items, setItems] = useStored<Item[]>(`sky:${kind}`, [])
+  const petId = useActivePetId()
+  const [items, setItems] = useStored<Item[]>(`sky:${petId}:${kind}`, [])
   const isNew = id === 'new'
   const [d, setD] = useState<Item>(() => {
     if (!isNew) return items.find((i) => i.id === id) ?? blank()

@@ -35,7 +35,7 @@
 .viewRec { margin-top: 8px; display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 700; color: var(--deep); }
 .dashBtn { display: flex; align-items: center; justify-content: center; gap: 8px; width: calc(100% - 40px); margin: 0 20px; height: 50px; border-radius: 16px; border: 1.5px dashed #8aa6b4; background: rgba(234, 241, 244, .9); color: var(--deep); font-size: 15px; font-weight: 700; }
 /* 彈窗 */
-.pop { width: 100%; max-width: 350px; max-height: 100%; overflow-y: auto; background: #fbf7f1; border-radius: 32px; padding: 26px 20px 20px; display: flex; flex-direction: column; gap: 10px; text-align: center; box-shadow: 0 6px 24px rgba(0, 0, 0, .18); animation: pop .2s ease; }
+.pop { width: 100%; max-width: 350px; max-height: 100%; overflow-y: auto; background: #fcefe2; border-radius: 32px; padding: 26px 20px 20px; display: flex; flex-direction: column; gap: 10px; text-align: center; box-shadow: 0 6px 24px rgba(0, 0, 0, .18); animation: pop .2s ease; }
 @keyframes pop { from { opacity: 0; transform: scale(.95) } to { opacity: 1; transform: none } }
 .introTx { margin: 0 8px 6px; font-size: 15px; line-height: 24px; color: #5f564d; word-break: normal; line-break: strict; text-wrap: pretty; }
 .popClose { align-self: center; height: 40px; padding: 0 28px; border-radius: 20px; background: var(--ac); font-size: 14px; font-weight: 700; }

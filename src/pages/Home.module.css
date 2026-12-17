@@ -13,3 +13,4 @@
 .props { position: absolute; right: 27px; bottom: calc(84px + 28px + env(safe-area-inset-bottom, 0px)); width: 56px; height: 56px; border-radius: 50%; background: #f3ede3; font-size: 13px; font-weight: 700; box-shadow: 0 3px 10px rgba(0, 0, 0, .25); z-index: 6; transition: transform .15s; }
 .props:active { transform: scale(.94); }
 @media (prefers-reduced-motion: reduce) { .zoom, .white, .glow { transition: none; animation: none; } }
+.petTop { position: absolute; top: calc(16px + env(safe-area-inset-top, 0px)); right: 16px; z-index: 6; } .petTop > button { margin: 0; }

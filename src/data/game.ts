@@ -1,4 +1,4 @@
-import { uid, useStored } from './storage'
+import { load, uid, useStored } from './storage'
 import toyImg from '../assets/bag/toy.png'
 import trophyImg from '../assets/bag/trophy.png'
 import bedImg from '../assets/bag/bed.png'
@@ -189,6 +189,18 @@ const seedPets = (): Pet[] => [
   { id: 'p1', name: '豆豆', species: '狗', breed: '米克斯', ageY: '14', ageM: '5', gender: '男生', weight: '8.2', photo: dogImg, stage: '安寧照護中', disease: '慢性腎衰竭 第4期', meds: [{ id: 'm1', name: '皮下輸液', freq: '每日 1 次・20:00' }, { id: 'm2', name: '止吐藥', freq: '需要時使用' }], diet: '低磷處方飼料，少量多餐；對雞肉過敏', activity: '約 10 分鐘', updated: '5天前' },
   { id: 'p2', name: '小小', species: '貓', breed: '米克斯', ageY: '3', ageM: '2', gender: '女生', weight: '3.6', photo: '', stage: '穩定', disease: '', meds: [], diet: '', activity: '約 30 分鐘', updated: '2週前' },
 ]
+/** 目前選擇的寵物（全站共用；各區資料依寵物 id 分開存） */
+export const ACTIVE_PET_KEY = 'pet:active'
+export function activePetId(): string {
+  const pets = load<Pet[]>('me:pets', seedPets())
+  const id = load<string>(ACTIVE_PET_KEY, '')
+  return (pets.find((p) => p.id === id) ?? pets[0])?.id ?? 'p1'
+}
+export function useActivePetId(): string {
+  const [pets] = useStored<Pet[]>('me:pets', seedPets())
+  const [id] = useStored<string>(ACTIVE_PET_KEY, '')
+  return (pets.find((p) => p.id === id) ?? pets[0])?.id ?? 'p1'
+}
 export function useProfile() {
   const [owner, setOwner] = useStored<Owner>('me:owner', seedOwner())
   const [pets, setPets] = useStored<Pet[]>('me:pets', seedPets())

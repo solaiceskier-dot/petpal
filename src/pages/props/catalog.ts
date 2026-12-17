@@ -1,4 +1,5 @@
 import { load, save } from '../../data/storage'
+import { activePetId } from '../../data/game'
 import m1 from '../../assets/v2/props/m1.svg'
 import m2 from '../../assets/v2/props/m2.svg'
 import m3 from '../../assets/v2/props/m3.svg'
@@ -62,8 +63,8 @@ export const CATALOG: Record<PropCat, PropCard[]> = {
 }
 
 export interface Got { cat: PropCat; no: string; from: string; date: number; pid?: string }
-const KEY = 'props:got'
-export const loadGot = () => load<Got[]>(KEY, [])
+const KEY = () => `props:got:${activePetId()}`
+export const loadGot = () => load<Got[]>(KEY(), [])
 
 /** 完成一次拜訪並翻開道具卡：依序發下一張未獲得的卡；同一筆規劃重複進入不會重複發卡 */
 export function awardProp(cat: PropCat, from: string, pid: string): PropCard | null {
@@ -73,7 +74,7 @@ export function awardProp(cat: PropCat, from: string, pid: string): PropCard | n
   if (same) return list.find((p) => p.no === same.no) ?? null
   const next = list.find((p) => !got.some((g) => g.cat === cat && g.no === p.no))
   if (!next) return null
-  save(KEY, [...got, { cat, no: next.no, from, date: Date.now(), pid }])
+  save(KEY(), [...got, { cat, no: next.no, from, date: Date.now(), pid }])
   return next
 }
 export const peekProp = (cat: PropCat, pid: string): PropCard | null => {

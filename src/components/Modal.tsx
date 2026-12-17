@@ -8,7 +8,7 @@ import s from './Modal.module.css'
 export default function Modal({ onClose, children, width = 304, plain = false }: { onClose: () => void; children: ReactNode; width?: number; plain?: boolean }) {
   return createPortal(
     <div className={s.backdrop} onClick={onClose}>
-      <div className={s.box} style={{ width, background: plain ? '#fff' : 'var(--accent-soft, #fff)' }} onClick={(e) => e.stopPropagation()}>{children}</div>
+      <div className={s.box} style={{ width, background: '#fcefe2' }} onClick={(e) => e.stopPropagation()}>{children}</div>
     </div>,
     host(),
   )

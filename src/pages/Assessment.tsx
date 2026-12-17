@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import usePhoneHeight from '../components/usePhoneHeight'
 import { useStored, uid } from '../data/storage'
+import { useActivePetId } from '../data/game'
 import { hasSeen, markSeen, useSeen } from '../state/progress'
 import Modal from '../components/Modal'
 import { CalendarIcon, HelpIcon, TrashIcon } from '../components/Icons'
@@ -138,7 +139,7 @@ export function Chart({ weeks, weekIdx, h, recs, selId, onSelect, onDelete, onWe
 export default function Assessment() {
   const [introSeen, markIntro] = useSeen('intro:1-1')
   const firstUse = useRef(!hasSeen('visited:1-1')).current
-  const [recs, setRecs] = useStored<Rec[]>('assess:records', [])
+  const [recs, setRecs] = useStored<Rec[]>(`assess:records:${useActivePetId()}`, [])
   const [scores, setScores] = useState<number[]>(Array(7).fill(5))
   const t0 = today()
   const weeks = useMemo(() => { const cur = weekOf(t0); return Array.from({ length: WEEKS_BACK }, (_, i) => { const d = parse(cur[0]); d.setDate(d.getDate() - (WEEKS_BACK - 1 - i) * 7); return weekOf(fmt(d)) }) }, [t0])

@@ -1,6 +1,6 @@
 import { uid, useStored } from '../../data/storage'
 import { useLocation } from 'react-router-dom'
-import { useProfile } from '../../data/game'
+import { ACTIVE_PET_KEY, useProfile } from '../../data/game'
 
 export interface Hospital { id: string; name: string; addr: string; hours: string; phone: string; rating: number; area: string; tags: string[]; services: string[]; pin: [number, number]; dist: string }
 export const AREAS = ['新北市永和區', '新北市中和區', '台北市大安區', '台北市中正區', '桃園市桃園區', '台中市西屯區', '高雄市前鎮區']
@@ -25,7 +25,7 @@ const seedPlans = (): Plan[] => [
 ]
 export function usePlans(petId: string) {
   const flow = useFlow()
-  const [plans, setPlans] = useStored<Plan[]>(`forest:${flow.kind}:${petId}`, flow.seeds())
+  const [plans, setPlans] = useStored<Plan[]>(`forest:${flow.kind}:${petId}`, petId === 'p1' ? flow.seeds() : [])
   const patch = (id: string, f: Partial<Plan> | ((p: Plan) => Partial<Plan>)) => setPlans((l) => l.map((p) => (p.id === id ? { ...p, ...(typeof f === 'function' ? f(p) : f) } : p)))
   const ensure = (h: Hospital): string => {
     const ex = plans.find((p) => p.hid === h.id)
@@ -40,7 +40,7 @@ export function usePlans(petId: string) {
 /** 目前規劃的寵物（預設上次選的） */
 export function useForestPet() {
   const { pets } = useProfile()
-  const [pid, setPid] = useStored<string>('forest:pet', '')
+  const [pid, setPid] = useStored<string>(ACTIVE_PET_KEY, '')
   const pet = pets.find((p) => p.id === pid) ?? pets[0]
   return { pets, pet, setPid }
 }
@@ -109,4 +109,19 @@ export const FLOWS: Record<'med' | 'care', Flow> = {
 export function useFlow(): Flow {
   const { pathname } = useLocation()
   return pathname.startsWith('/forest/care') ? FLOWS.care : FLOWS.med
+}
+
+/** 依使用者輸入的關鍵字產生「假的示意機構」（不串接真實搜尋）。id 內含關鍵字，詳情頁可由 id 還原 */
+const FAKE_SUFFIX = ['動物醫院', '寵物醫療中心', '獸醫診所', '動物醫療院', '寵物健康中心', '毛孩醫院']
+export function fakeOrgs(base: Hospital[], kw: string, n = 6): Hospital[] {
+  const k = kw.trim()
+  if (!k) return []
+  return Array.from({ length: n }, (_, i) => {
+    const b = base[i % base.length]
+    return { ...b, id: `kw~${encodeURIComponent(k)}~${i}`, name: k.endsWith('院') || k.endsWith('所') || k.endsWith('中心') ? (i === 0 ? k : `${k}${i + 1}`) : `${k}${FAKE_SUFFIX[i % FAKE_SUFFIX.length]}` }
+  })
+}
+export function resolveOrg(base: Hospital[], hid?: string): Hospital {
+  if (hid?.startsWith('kw~')) { const [, k, i] = hid.split('~'); const kw = decodeURIComponent(k || ''); return fakeOrgs(base, kw, 6)[Number(i) || 0] ?? base[0] }
+  return base.find((x) => x.id === hid) ?? base[0]
 }

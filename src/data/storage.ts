@@ -27,9 +27,16 @@ export function save<T>(key: string, value: T) {
 }
 
 export function useStored<T>(key: string, fallback: T) {
-  const [value, setValue] = useState<T>(() => load(key, fallback))
-  useEffect(() => save(key, value), [key, value])
-  const update = useCallback((fn: (v: T) => T) => setValue((v) => fn(v)), [])
+  const [state, setState] = useState<{ key: string; value: T }>(() => ({ key, value: load(key, fallback) }))
+  // key 改變（例如切換寵物）時，重新讀取該 key 的資料
+  let cur = state
+  if (state.key !== key) { cur = { key, value: load(key, fallback) }; setState(cur) }
+  const value = cur.value
+  const setValue = useCallback((v: T | ((o: T) => T)) => {
+    setState((o) => (o.key === key ? { key, value: typeof v === 'function' ? (v as (o: T) => T)(o.value) : v } : o))
+  }, [key])
+  useEffect(() => { if (state.key === key) save(key, state.value) }, [key, state])
+  const update = useCallback((fn: (v: T) => T) => setValue(fn), [setValue])
   return [value, setValue, update] as const
 }
 
