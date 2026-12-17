@@ -59,7 +59,6 @@ function MedHomeInner() {
   const { pet } = useForestPet()
   const { plans, setPlans } = usePlans(pet?.id ?? 'x')
   const [cat, setCat] = useState('')
-  const [q, setQ] = useState('')
   const list = plans.filter((p) => !cat || p.category === cat)
   const cats = f.cats
   const [recs] = useStored<Rec[]>(`forest:assess:${pet?.id}`, [])
@@ -76,8 +75,7 @@ function MedHomeInner() {
   return (
     <Shell title={c.title} onBack={() => nav('/forest/menu')} right={<PetSwitch />}>
       <div className={s.mHead}><i style={pet?.photo ? { backgroundImage: `url(${pet.photo})` } : undefined} /><div><h1>{pet?.name}的{c.title}</h1><small>已收藏 {plans.length} {c.unit}</small></div></div>
-      {f.kind === 'med' && <label className={s.search}><input value={q} onChange={(e) => setQ(e.target.value)} placeholder={c.search} onKeyDown={(e) => e.key === 'Enter' && nav(q.trim() ? `${f.base}/map?area=${encodeURIComponent('目前位置附近')}&kw=${encodeURIComponent(q.trim())}` : `${f.base}/find`)} /><SearchIcon width={18} height={18} /></label>}
-      {q.trim() ? <Suggest q={q} onPick={(h) => nav(`${f.base}/h/${h.id}`)} /> : <>
+      {<>
       <div className={s.chips} data-noswipe>{cats.map((c) => <button key={c} className={`${s.chip} ${cat === c ? s.on : ''}`} onClick={() => setCat(cat === c ? '' : c)}>{c}</button>)}</div>
       <div style={{ padding: '0 16px', marginBottom: 14 }}><SortableList items={list} gap={14} disabled={!!cat} onChange={(next) => setPlans((all) => (cat ? all : next))} render={(p) => (
         <section className={s.planCard} style={{ margin: 0 }}>
