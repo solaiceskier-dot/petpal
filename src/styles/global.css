@@ -15,8 +15,9 @@ input, textarea, select { font: inherit; color: inherit; }
   background: var(--bg); overflow: hidden; transform: translateZ(0);
 }
 @media (min-width: 440px) {
-  .phone { height: min(844px, 100dvh); margin: auto 0; border-radius: 28px; box-shadow: 0 10px 40px rgba(0,0,0,.18); }
-  #root { align-items: center; }
+  .phone { height: 844px; max-height: none; margin: calc((100dvh - 844px * var(--fit, 1)) / 2) 0 0; transform: scale(var(--fit, 1)); transform-origin: top center; border-radius: 28px; box-shadow: 0 10px 40px rgba(0,0,0,.18); }
+  #root { align-items: flex-start; }
+  html, body { overflow: hidden; }
 }
 .scroll { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; }
 .scroll::-webkit-scrollbar { display: none; }

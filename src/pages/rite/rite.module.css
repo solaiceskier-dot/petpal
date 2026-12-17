@@ -8,8 +8,8 @@
 .o { height: 50px; border-radius: 25px; background: var(--ac); }
 .w { height: 46px; border-radius: 23px; background: #fff; font-size: 14px; box-shadow: 0 1px 4px rgba(43, 38, 34, .06); }
 .o:active, .w:active { transform: scale(.98); } .o:disabled { opacity: .45; }
-.dock { position: absolute; left: 20px; right: 20px; bottom: 100px; display: flex; flex-direction: column; gap: 10px; z-index: 6; }
-.dock2 { position: absolute; left: 20px; right: 20px; bottom: 100px; display: flex; gap: 10px; z-index: 6; }
+.dock { position: fixed; left: 20px; right: 20px; bottom: 100px; display: flex; flex-direction: column; gap: 10px; z-index: 6; }
+.dock2 { position: fixed; left: 20px; right: 20px; bottom: 100px; display: flex; gap: 10px; z-index: 6; }
 .dock2 .w { flex: 1; height: 50px; border-radius: 25px; } .dock2 .o { flex: 1.2; }
 /* 01 */
 .mHead { display: flex; align-items: center; gap: 12px; margin: 6px 20px 14px; }
@@ -143,3 +143,7 @@
 .steps { display: flex; flex-direction: column; gap: 10px; margin: 0 20px; }
 .step { display: flex; gap: 12px; padding: 14px 16px; border-radius: 16px; background: #fff; box-shadow: 0 2px 8px #2b262214; } .step em { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--soft); color: var(--deep); font-style: normal; font-weight: 700; display: grid; place-items: center; } .step b { font-size: 16px; } .step p { margin: 2px 0 0; font-size: 14px; line-height: 22px; color: var(--mut); word-break: normal; line-break: strict; }
 .stepLink { margin-top: 10px; display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 14px; color: var(--deep); }
+/* 矮螢幕：有底部按鈕的頁面多留空間，內容可捲到按鈕上方 */
+.page:has(.dock) { padding-bottom: 240px; }
+.page:has(.dock2) { padding-bottom: 180px; }
+.page.bare:has(.dock), .page.bare:has(.dock2) { padding-bottom: 0; }
