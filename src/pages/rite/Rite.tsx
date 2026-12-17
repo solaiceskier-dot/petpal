@@ -291,7 +291,6 @@ export function RiteDetail() {
   const [info, setInfo] = useState<'fire' | 'contract' | null>(null)
   return (
     <Shell onBack={() => nav(-1)} noNav={false}>
-      <button className={s.addPlan} onClick={() => { if (saved) { setToast('已經在禮儀規劃裡了') } else { ensure(o); setToast('已加入禮儀規劃') } }}>{ico('plus', 18)}{saved ? '已加入規劃' : '加入禮儀規劃'}</button>
       <h1 className={s.dTitle}>{o.name}</h1>
       <section className={s.card}><dl><dt>地址</dt><dd>{o.addr}</dd><dt>聯絡時間</dt><dd>{o.hours}</dd><dt>電話</dt><dd>{o.phone}</dd></dl></section>
       <section className={s.card}>
@@ -301,8 +300,8 @@ export function RiteDetail() {
       </section>
       <button className={s.contract} onClick={() => setInfo('contract')}>{ico('doc')}<span><b>費用和合約，不用當天決定</b><small>看看可以先要求哪些資料</small></span>{ico('right', 18)}</button>
       <div className={s.dock2}>
-        <button className={s.w} onClick={() => nav(`${BASE}/call/${ensure(o)}`)}>{ico('phone', 18)}電話詢問</button>
-        <button className={s.o} onClick={() => nav(`${BASE}/write/${ensure(o)}`)}>{ico('doc', 18)}準備拜訪</button>
+        {saved ? <button className={s.o} onClick={() => setToast('已經在禮儀規劃裡了')}>{ico('check', 18)}已加入規劃</button> : <button className={s.o} onClick={() => { ensure(o); setToast('已加入禮儀規劃') }}>{ico('plus', 18)}加入規劃</button>}
+        <button className={s.w} onClick={() => nav(`${BASE}/write/${ensure(o)}`)}>{ico('doc', 18)}準備拜訪</button>
       </div>
       {info === 'fire' && <Pop onClose={() => setInfo(null)}><DiffText onClose={() => setInfo(null)} /></Pop>}
       {info === 'contract' && <Pop onClose={() => setInfo(null)}><div className={s.diff}><h3>可以先要求這些資料</h3><ul><li>服務項目與價格明細（含接送、火化、安放）</li><li>哪些是一定要的、哪些可以不選</li><li>之後可能追加的費用</li><li>合約內容，可以先拿回家慢慢看</li></ul><p className={s.dim}>不用當天決定，也可以請家人一起看。</p><button className={s.popClose} onClick={() => setInfo(null)}>知道了</button></div></Pop>}
