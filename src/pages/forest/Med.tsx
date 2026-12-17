@@ -24,7 +24,7 @@ const DocI = () => <Ico d="M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6" />
 const mapUrl = (name: string, addr: string) => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${name} ${addr}`)}`
 const Overlay = ({ children, onClose }: { children: ReactNode; onClose: () => void }) => createPortal(<div className={s.back} onClick={onClose}><div onClick={(e) => e.stopPropagation()} style={{ width: '100%', display: 'flex', justifyContent: 'center' }}>{children}</div></div>, host())
 const Shell = ({ title, children, warm = true, onBack, right, noNav }: { title?: string; children: ReactNode; warm?: boolean; onBack?: () => void; right?: ReactNode; noNav?: boolean }) => (
-  <div className={`${s.page} ${warm ? s.warm : ''}`}><TopBar title={title ?? ''} bg="transparent" onBack={onBack} right={right} />{children}{!noNav && <BottomNav />}</div>
+  <div className={`${s.page} ${warm ? s.warm : ''} ${useFlow().kind === 'care' ? s.care : ''}`}><TopBar title={title ?? ''} bg="transparent" onBack={onBack} right={right} />{children}{!noNav && <BottomNav />}</div>
 )
 
 /** 輸入文字後先跳出的示意機構卡片（模擬搜尋結果） */
@@ -401,7 +401,7 @@ export function MedCard() {
   const conf = useRef(Array.from({ length: 22 }, (_, i) => ({ dx: (Math.random() - 0.5) * 340, dy: -60 - Math.random() * 260, c: ['#f4b880', '#9fd3c2', '#fbe3a0', '#c9c4ee'][i % 4], l: 30 + Math.random() * 40 }))).current
   const open = () => { if (flip) return; setBurst(true); setTimeout(() => { setGot(awardProp(cat, plan?.name || (cat === 'med' ? '醫療院所' : '長照機構'), pid ?? '') ?? CATALOG[cat][CATALOG[cat].length - 1]); setFlip(true) }, 350) }
   return (
-    <div className={s.cardPg}>
+    <div className={`${s.cardPg} ${f.kind === 'care' ? s.care : ''}`}>
       {!flip ? <><h2>翻開這次拜訪<br />獲得的道具卡！</h2><p className={s.sub2}>點一下卡片就能翻開</p></> : <><h2>獲得新的道具卡！</h2><span className={s.ok2}>✓ 已放入道具箱</span></>}
       <div className={s.stageC}>
         {burst && conf.map((c, i) => <i key={i} className={`${s.cf} ${s.go}`} style={{ left: `${c.l}%`, top: '60%', background: c.c, ['--dx' as string]: `${c.dx}px`, ['--dy' as string]: `${c.dy}px` }} />)}

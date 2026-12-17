@@ -248,3 +248,9 @@
 /* 矮螢幕：有底部按鈕的頁面多留空間，內容可捲到按鈕上方 */
 .page:has(.dim) { padding-bottom: 250px; }
 .page:has(.bot) { padding-bottom: 180px; }
+/* 長照山谷：依 Figma 為淺灰底、橄欖黃主色、藍灰導覽列 */
+.page.care { --bg: #f4f4f4; --nav: #bad3e0; --accent: #e1dfba; --primary: #e1dfba; --accent-soft: #f0efda; background: #f4f4f4; }
+.page.care.warm::before { display: none; }
+.cardPg.care { --accent: #e1dfba; background: linear-gradient(180deg, #e1dfba 0%, #f0efda 40%, #f4f4f4 100%); }
+.page.care, .cardPg.care { --o: #e1dfba; --nav: #bad3e0; }
+.care .bot .o, .care .dim .o, .care .cardBtns .o, .care .btnO { color: #222; }
