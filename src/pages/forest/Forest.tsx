@@ -102,7 +102,7 @@ function ForestMenuInner() {
         <div className={s.fnList}>
           <button className={`${s.bigBtn} ${s.m1}`} onClick={() => nav('/forest/med')}>醫療</button>
           <button className={`${s.bigBtn} ${s.m2}`} onClick={() => nav('/forest/care')}>長照</button>
-          <button className={`${s.bigBtn} ${s.m3}`} onClick={() => setToast('禮儀機構尚未開放')}>禮儀</button>
+          <button className={`${s.bigBtn} ${s.m3}`} onClick={() => nav('/forest/rite')}>禮儀</button>
         </div>
       </div>
       {delId && <DangerConfirm title="要刪除這筆評估記錄嗎？" body="刪除後，這一天的分數將從折線圖移除，無法復原。" yesLabel="刪除" onNo={() => setDelId(null)} onYes={() => { setRecs((l) => l.filter((r) => r.id !== delId)); setSel(null); setDelId(null) }} />}

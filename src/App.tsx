@@ -1,4 +1,5 @@
 import Props from './pages/props/Props'
+import { RiteHome, RiteLearn, RiteThink, RiteFind, RiteMap, RiteDetail, RiteWrite, RitePrep, RiteGo, RiteArrive, RiteCall, RiteRecord, RiteView, RiteCard, RiteHelp } from './pages/rite/Rite'
 import { Route, Routes } from 'react-router-dom'
 import Home from './pages/Home'
 import { ForestIntro, SkyIntro, SkyMenu } from './pages/Areas'
@@ -45,6 +46,21 @@ export default function App() {
         <Route path="/forest/care/record/:pid" element={<MedRecord />} />
         <Route path="/forest/care/view/:pid" element={<MedView />} />
         <Route path="/forest/care/card/:pid" element={<MedCard />} />
+        <Route path="/forest/rite" element={<RiteHome />} />
+        <Route path="/forest/rite/learn" element={<RiteLearn />} />
+        <Route path="/forest/rite/think" element={<RiteThink />} />
+        <Route path="/forest/rite/find" element={<RiteFind />} />
+        <Route path="/forest/rite/map" element={<RiteMap />} />
+        <Route path="/forest/rite/h/:hid" element={<RiteDetail />} />
+        <Route path="/forest/rite/write/:pid" element={<RiteWrite />} />
+        <Route path="/forest/rite/prep/:pid" element={<RitePrep />} />
+        <Route path="/forest/rite/go/:pid" element={<RiteGo />} />
+        <Route path="/forest/rite/arrive/:pid" element={<RiteArrive />} />
+        <Route path="/forest/rite/call/:pid" element={<RiteCall />} />
+        <Route path="/forest/rite/record/:pid" element={<RiteRecord />} />
+        <Route path="/forest/rite/view/:pid" element={<RiteView />} />
+        <Route path="/forest/rite/card/:pid" element={<RiteCard />} />
+        <Route path="/forest/rite/help" element={<RiteHelp />} />
         <Route path="/props" element={<Props />} />
         <Route path="/me" element={<Me />} />
         <Route path="/me/owner" element={<OwnerForm />} />

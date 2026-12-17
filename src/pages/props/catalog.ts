@@ -23,7 +23,7 @@ import hc from '../../assets/v2/props/hc.svg'
 import hr from '../../assets/v2/props/hr.svg'
 
 export type PropCat = 'med' | 'care' | 'rite'
-export interface PropCard { no: string; name: string; tag: string; img: string; what: string; when: string; price: string }
+export interface PropCard { no: string; name: string; tag: string; img: string; what: string; when: string; price: string; how?: string }
 
 /** 各類別的名稱、色系（Figma：珍藏地點／長照山谷／道別港灣）、文案 */
 export const CAT_INFO: Record<PropCat, { label: string; deep: string; soft: string; main: string; place: string; lockHint: string; unit: string; head: string; goto?: string; gotoLabel?: string }> = {
@@ -52,12 +52,12 @@ export const CATALOG: Record<PropCat, PropCard[]> = {
     { no: '06', name: '支撐靠枕', tag: '臥姿支撐', img: c6, what: '調整臥姿與支撐身體，減少壓迫與褥瘡風險。', when: '長時間趴臥、需要抬高上半身進食或呼吸比較吃力時。', price: '約兩三百到八百元。' },
   ],
   rite: [
-    { no: '01', name: '紀念相框', tag: '紀念留存', img: r1, what: '把最喜歡的照片放進相框，擺在看得見的地方陪伴你。', when: '想留下毛孩模樣、佈置紀念角落或告別儀式時。', price: '約兩三百到一千多元，依材質與尺寸而異。' },
-    { no: '02', name: '掌印拓印', tag: '紀念留存', img: r2, what: '用黏土或印泥留下毛孩的腳掌印，作為獨一無二的紀念。', when: '告別前後，或想為陪伴的時光留下一份實體紀錄。', price: '自製材料約一兩百元；禮儀公司製作依方案報價。' },
-    { no: '03', name: '紀念罐', tag: '安放紀念', img: r3, what: '安放毛髮、骨灰或紀念小物的容器。', when: '火化後想把毛孩留在身邊，或收藏象徵性的紀念物時。', price: '約數百到數千元，依材質與工藝而異。' },
-    { no: '04', name: '花束', tag: '獻花致意', img: r4, what: '以鮮花或乾燥花表達感謝與思念。', when: '告別式、紀念日，或想在紀念角落放上心意時。', price: '約兩三百到一千多元。' },
-    { no: '05', name: '燭光', tag: '追思陪伴', img: r5, what: '點一盞安全的燭光，讓追思的時刻多一點溫暖與平靜。', when: '追思、睡前想念，或紀念日的小儀式。', price: '約幾十到三四百元；請使用穩固燭台並注意用火安全。' },
-    { no: '06', name: '紀念吊牌', tag: '隨身紀念', img: r6, what: '刻上名字或日期的小吊牌，可以隨身攜帶。', when: '想把毛孩帶在身邊、送給家人，或當作日常的小提醒。', price: '約兩三百到一千多元，依材質與刻字而異。' },
+    { no: '01', name: '紀念相框', tag: '紀念留存', img: r1, what: '把最喜歡的照片放進相框，擺在看得見的地方陪伴你。', when: '現在就可以。想留下毛孩模樣、佈置紀念角落或告別儀式時。', price: '約兩三百到一千多元，依材質與尺寸而異。', how: '挑一張毛孩最放鬆的照片，列印後放進相框；也可以先把照片存在手機相簿。' },
+    { no: '02', name: '掌印拓印', tag: '紀念留存', img: r2, what: '用黏土或印泥留下毛孩的腳掌印，作為獨一無二的紀念。', when: '告別前後，或想為陪伴的時光留下一份實體紀錄。', price: '自製材料約一兩百元；禮儀公司製作依方案報價。', how: '準備無毒黏土或寵物專用印泥，趁毛孩放鬆時輕輕按壓；也可以請禮儀公司協助。' },
+    { no: '03', name: '紀念罐', tag: '安放紀念', img: r3, what: '安放毛髮、骨灰或紀念小物的容器。', when: '火化後想把毛孩留在身邊，或收藏象徵性的紀念物時。', price: '約數百到數千元，依材質與工藝而異。', how: '先決定要放什麼（毛髮、小玩具、紀念小物），再挑選大小合適的密封罐；也可以請禮儀公司協助。' },
+    { no: '04', name: '花束', tag: '獻花致意', img: r4, what: '以鮮花或乾燥花表達感謝與思念。', when: '告別式、紀念日，或想在紀念角落放上心意時。', price: '約兩三百到一千多元。', how: '選擇毛孩常待的角落擺放，或請花店搭配柔和色系；也能和禮儀公司討論告別式的佈置。' },
+    { no: '05', name: '燭光', tag: '追思陪伴', img: r5, what: '點一盞安全的燭光，讓追思的時刻多一點溫暖與平靜。', when: '追思、睡前想念，或紀念日的小儀式。', price: '約幾十到三四百元；請使用穩固燭台並注意用火安全。', how: '準備穩固的燭台或電子蠟燭，放在安全、不易碰倒的地方，在想念牠的時候點亮。' },
+    { no: '06', name: '紀念吊牌', tag: '隨身紀念', img: r6, what: '刻上名字或日期的小吊牌，可以隨身攜帶。', when: '想把毛孩帶在身邊、送給家人，或當作日常的小提醒。', price: '約兩三百到一千多元，依材質與刻字而異。', how: '可以請店家刻上名字或日期；也能先在紙上寫下想刻的字，確認後再訂製。' },
   ],
 }
 
