@@ -29,7 +29,7 @@ export interface PropCard { no: string; name: string; tag: string; img: string; 
 export const CAT_INFO: Record<PropCat, { label: string; deep: string; soft: string; main: string; place: string; lockHint: string; unit: string; head: string; goto?: string; gotoLabel?: string }> = {
   med: { label: '醫療', deep: '#2c6e5a', soft: '#eaf6f1', main: '#9fd3c1', place: '醫院', lockHint: '拜訪醫院取得', unit: '間醫院', head: hm, goto: '/forest/med', gotoLabel: '前往醫療規劃' },
   care: { label: '長照', deep: '#6f6224', soft: '#f7f3e0', main: '#e6d9a2', place: '長照機構', lockHint: '參訪長照機構', unit: '間長照機構', head: hc, goto: '/forest/care', gotoLabel: '前往長照規劃' },
-  rite: { label: '禮儀', deep: '#3a6070', soft: '#eaf1f4', main: '#b8cfd9', place: '禮儀公司', lockHint: '參訪禮儀公司', unit: '間禮儀公司', head: hr },
+  rite: { label: '禮儀', deep: '#3a6070', soft: '#eaf1f4', main: '#b8cfd9', place: '禮儀公司', lockHint: '參訪禮儀公司', unit: '間禮儀公司', head: hr, goto: '/forest/rite', gotoLabel: '前往禮儀規劃' },
 }
 
 /** 道具卡目錄。內容為示意文字，可再依實際資料修改 */
