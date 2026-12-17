@@ -1,9 +1,9 @@
 import Props from './pages/props/Props'
 import { RiteHome, RiteLearn, RiteThink, RiteFind, RiteMap, RiteDetail, RiteWrite, RitePrep, RiteGo, RiteArrive, RiteCall, RiteRecord, RiteView, RiteCard, RiteHelp } from './pages/rite/Rite'
-import { Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router-dom'
 import Home from './pages/Home'
 import { ForestIntro, SkyIntro, SkyMenu } from './pages/Areas'
-import { ForestAssess, ForestMenu, ForestPet, ForestStatus } from './pages/forest/Forest'
+import { ForestAssess, ForestMenu } from './pages/forest/Forest'
 import { HospitalDetail, MedArrive, MedCall, MedCard, MedFind, MedGo, MedHome, MedMap, MedPrep, MedRecord, MedView } from './pages/forest/Med'
 import { SkyEdit, SkyList } from './pages/sky/Sky'
 import Me from './pages/me/Me'
@@ -22,8 +22,8 @@ export default function App() {
         <Route path="/sky/:kind/edit/:id" element={<SkyEdit />} />
         <Route path="/forest" element={<ForestIntro />} />
         <Route path="/forest/menu" element={<ForestMenu />} />
-        <Route path="/forest/pet" element={<ForestPet />} />
-        <Route path="/forest/status" element={<ForestStatus />} />
+        <Route path="/forest/pet" element={<Navigate to="/forest/menu" replace />} />
+        <Route path="/forest/status" element={<Navigate to="/forest/menu" replace />} />
         <Route path="/forest/assess" element={<ForestAssess />} />
         <Route path="/forest/med" element={<MedHome />} />
         <Route path="/forest/med/find" element={<MedFind />} />

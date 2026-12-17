@@ -3,7 +3,7 @@ import Intro from './Intro'
 import TopBar from '../components/TopBar'
 import BottomNav from '../components/BottomNav'
 import StarIcon, { StarG } from '../components/StarIcon'
-import { markSeen } from '../state/progress'
+import { hasSeen, markSeen } from '../state/progress'
 import s from './Areas.module.css'
 
 const SkyArt = () => (
@@ -39,7 +39,7 @@ export function ForestIntro() {
   return <Intro kind="forest" title="規劃森林" art={<ForestArt />}
     body="面對毛孩逐漸老去或健康變化，提前做好準備能讓照護的每一天更安心，讓自己更能從容陪伴毛孩走上最後一哩路。"
     lead="在規劃森林，你可以：" bullets={['填寫寵物生活品質評估表，記錄毛孩照護狀況', '新增醫療、長照、禮儀機構，為長照和臨終預作準備']}
-    enter="進入森林" onEnter={() => { markSeen('forest:entered'); nav('/forest/menu') }} />
+    enter="進入森林" onEnter={() => { markSeen('forest:entered'); nav(hasSeen('forest:assessIntro') ? '/forest/menu' : '/forest/assess') }} />
 }
 
 const CARDS = [

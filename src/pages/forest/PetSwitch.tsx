@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { createPortal } from 'react-dom'
 import { host } from '../../components/portal'
 import { useForestPet } from './data'
@@ -7,6 +8,7 @@ import s from './forest.module.css'
 /** 右上角目前寵物的圓形頭貼；點按開啟清單，切換後規劃森林的資料也跟著切換 */
 export default function PetSwitch({ onSwitch }: { onSwitch?: () => void }) {
   const { pets, pet, setPid } = useForestPet()
+  const nav = useNavigate()
   const [open, setOpen] = useState(false)
   if (!pet) return null
   const av = (p: typeof pet) => <i className={s.pav} style={p.photo ? { backgroundImage: `url(${p.photo})` } : undefined}>{!p.photo && p.name.slice(0, 1)}</i>
@@ -22,6 +24,7 @@ export default function PetSwitch({ onSwitch }: { onSwitch?: () => void }) {
                 {av(p)}<span>{p.name}</span>{p.id === pet.id && <em>目前</em>}
               </button>
             ))}
+            <button className={s.pmAdd} onClick={() => { setOpen(false); nav('/me/pet/new') }}><i className={s.pav}>＋</i><span>新增寵物</span></button>
           </div>
         </div>, host())}
     </>

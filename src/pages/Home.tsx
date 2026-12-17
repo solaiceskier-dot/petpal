@@ -28,7 +28,7 @@ export default function Home() {
   const go = (z: Zone) => {
     if (busy.current) return
     const seen = hasSeen(z === 'sky' ? 'sky:entered' : 'forest:entered')
-    const to = z === 'sky' ? (seen ? '/sky/menu' : '/sky') : (seen ? '/forest/menu' : '/forest')
+    const to = z === 'sky' ? (seen ? '/sky/menu' : '/sky') : (seen ? (hasSeen('forest:assessIntro') ? '/forest/menu' : '/forest/assess') : '/forest')
     // 第一次進入保留放大漸白過場；之後直接切過去
     if (seen) { nav(to, { state: { fromHome: true } }); return }
     busy.current = true; setLeaving(z)

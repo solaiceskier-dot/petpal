@@ -1,7 +1,7 @@
 import { useRef, useState, type ReactNode } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { useProfile, type Med, type Pet } from '../../data/game'
-import { uid } from '../../data/storage'
+import { ACTIVE_PET_KEY, useProfile, type Med, type Pet } from '../../data/game'
+import { uid, useStored } from '../../data/storage'
 import { compressImage } from '../../components/Photo'
 import { SaveCheckIcon } from '../../components/Icons'
 import { DownIcon, PencilSmallIcon, TrashSmallIcon } from '../../components/IconsV2'
@@ -99,6 +99,7 @@ export function PetForm() {
   const nav = useNavigate()
   const { petId } = useParams()
   const { pets, setPets, setPetIdx } = useProfile()
+  const [, setActive] = useStored<string>(ACTIVE_PET_KEY, '')
   const isNew = petId === 'new'
   const [d, setD] = useState<Pet>(() => (isNew ? blank() : pets.find((p) => p.id === petId) ?? blank()))
   const [med, setMed] = useState<{ m: Med | null } | null>(null)
@@ -112,6 +113,7 @@ export function PetForm() {
   const save = () => {
     const clean = { ...d, name: d.name.trim() || '毛孩', updated: '剛剛' }
     setPets((l) => (isNew ? [...l, clean] : l.map((p) => (p.id === clean.id ? clean : p))))
+    if (isNew) setActive(clean.id)
     if (isNew) setPetIdx(pets.length)
     setSaved(true)
   }

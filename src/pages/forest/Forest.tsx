@@ -19,50 +19,6 @@ import s from './forest.module.css'
 
 const Overlay = ({ children, onClose }: { children: ReactNode; onClose: () => void }) => createPortal(<div className={s.back} onClick={onClose}><div onClick={(e) => e.stopPropagation()} style={{ width: '100%', display: 'flex', justifyContent: 'center' }}>{children}</div></div>, host())
 
-const STATUS = ['提前規劃', '目前需要', '沒什麼，進來看看']
-
-/** 2-1 選擇要規劃的寵物 */
-export function ForestPet() {
-  const nav = useNavigate()
-  const { pets, pet, setPid } = useForestPet()
-  return (
-    <div className={s.sel}>
-      <TopBar title="" bg="transparent" />
-      <h2>你要幫誰規劃呢？</h2>
-      <p className={s.sub}>選擇或是新增毛孩，幫物做專屬的規劃吧</p>
-      <div className={s.pets} data-noswipe>
-        {pets.map((p) => (
-          <button key={p.id} className={`${s.petCard} ${pet?.id === p.id ? s.on : ''}`} onClick={() => { setPid(p.id); nav('/forest/status') }}>
-            <i style={p.photo ? { backgroundImage: `url(${p.photo})` } : undefined}>{!p.photo && p.name.slice(0, 1)}</i><b>{p.name}</b>
-          </button>
-        ))}
-        <button className={`${s.petCard} ${s.addCard}`} onClick={() => nav('/me/pet/new')}><i>＋</i><b>&nbsp;</b></button>
-      </div>
-      <BottomNav />
-    </div>
-  )
-}
-
-/** 2-1 狀況 */
-export function ForestStatus() {
-  const nav = useNavigate()
-  const { pet } = useForestPet()
-  const [st, setSt] = useStored<string>(`forest:status:${pet?.id}`, '')
-  const [, markSetup] = useSeen('forest:setup')
-  const [introSeen] = useSeen('forest:assessIntro')
-  const next = () => { markSetup(); nav(introSeen ? '/forest/menu' : '/forest/assess', { replace: true }) }
-  return (
-    <div className={s.sel}>
-      <TopBar title="" bg="transparent" />
-      <h2>目前的狀況</h2>
-      <p className={s.sub}>甚麼樣的契機讓你來呢!</p>
-      <div className={s.opts}>{STATUS.map((o) => <button key={o} className={`${s.opt} ${st === o ? s.on : ''}`} onClick={() => setSt(o)}>{o}</button>)}</div>
-      <button className={s.go} onClick={next}>開始規劃 <span aria-hidden>→</span></button>
-      <BottomNav />
-    </div>
-  )
-}
-
 /** 規劃森林功能頁 */
 export function ForestMenu() {
   const { pet } = useForestPet()
@@ -71,7 +27,6 @@ export function ForestMenu() {
 function ForestMenuInner() {
   const nav = useNavigate()
   const loc = useLocation()
-  const [setup] = useSeen('forest:setup')
   const { pet } = useForestPet()
   const [recs, setRecs] = useStored<Rec[]>(`forest:assess:${pet?.id}`, [])
   const t0 = today()
@@ -88,7 +43,6 @@ function ForestMenuInner() {
   const ch = calcChartH(ph + 40)
   const first = !hasSeen('forest:assess:done') && recs.length === 0
   useEffect(() => { if ((loc.state as { added?: boolean } | null)?.added && !hasSeen('forest:tip:usage')) { markSeen('forest:tip:usage'); setTip(true) } }, []) // eslint-disable-line
-  if (!setup) return <Navigate to="/forest/pet" replace />
   return (
     <div className={s.page}>
       <TopBar title="規劃森林" onBack={() => nav('/')} right={<PetSwitch />} />

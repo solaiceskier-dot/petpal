@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { uid } from '../../data/storage'
+import medBack from '../../assets/v2/cards/med-back.svg'
+import careBack from '../../assets/v2/cards/care-a.svg'
 import { useSeen } from '../../state/progress'
 import { host } from '../../components/portal'
 import TopBar from '../../components/TopBar'
@@ -469,6 +471,11 @@ export function MedView() {
 }
 
 // ───── 道具卡 ─────
+const DOTS = [
+  { x: 36, y: 186, c: '#9fd3c2' }, { x: 348, y: 186, c: '#f4b880' }, { x: 20, y: 366, c: '#c9c4ee' }, { x: 364, y: 396, c: '#f4b880' },
+  { x: 46, y: 571, c: '#9fd3c2' }, { x: 341, y: 576, c: '#fbe3a0' }, { x: 52, y: 56, c: '#f4b880' }, { x: 332, y: 56, c: '#9fd3c2' },
+  { x: 300, y: 130, c: '#c9c4ee', r: 30 }, { x: 24, y: 130, c: '#f4b880', r: -40 }, { x: 28, y: 470, c: '#c9c4ee', r: 25 },
+]
 export function MedCard() {
   const f = useFlow(), c = f.copy
   const nav = useNavigate()
@@ -485,15 +492,25 @@ export function MedCard() {
   const open = () => { if (flip) return; setBurst(true); setTimeout(() => { setGot(awardProp(cat, plan?.name || (cat === 'med' ? '醫療院所' : '長照機構'), pid ?? '') ?? CATALOG[cat][CATALOG[cat].length - 1]); setFlip(true) }, 350) }
   return (
     <div className={`${s.cardPg} ${f.kind === 'care' ? s.care : ''}`}>
-      {!flip ? <><h2>翻開這次拜訪<br />獲得的道具卡！</h2><p className={s.sub2}>點一下卡片就能翻開</p></> : <><h2>獲得新的道具卡！</h2><span className={s.ok2}>✓ 已放入道具箱</span></>}
+      <div className={s.glow} />
+      {DOTS.map((d, i) => <i key={i} className={`${s.dot} ${d.r ? s.r : ''}`} style={{ left: d.x, top: d.y, background: d.c, transform: d.r ? `rotate(${d.r}deg)` : undefined }} />)}
+      {!flip ? <><h2>翻開這次拜訪<br />獲得的道具卡！</h2><p className={s.sub2}>點一下卡片就能翻開</p></> : <><h2>獲得新的道具卡！</h2><span className={s.ok2}><CheckIcon width={14} height={14} />已放入道具箱</span></>}
       <div className={s.stageC}>
         {burst && conf.map((c, i) => <i key={i} className={`${s.cf} ${s.go}`} style={{ left: `${c.l}%`, top: '60%', background: c.c, ['--dx' as string]: `${c.dx}px`, ['--dy' as string]: `${c.dy}px` }} />)}
-        <div className={`${s.flip} ${flip ? s.f : ''}`} onClick={open} role="button" aria-label="翻開道具卡">
-          <div className={`${s.face} ${s.back1}`}><span className={s.badge}>{c.badge}</span><span className={s.ring}>🧳</span><small>NO. ? ?<br />這次拜訪換到了什麼呢？</small></div>
-          <div className={`${s.face} ${s.front}`}>
-            <div className={s.pic}><em>NO.{prop.no}</em><img src={prop.img} alt="" style={{ width: 68, height: 61, objectFit: 'contain' }} /></div>
-            <h3>{prop.name}<span>{prop.tag}</span></h3>
-            <h5>• 它是什麼？</h5><p>{prop.what}</p><h5>• 什麼時候用？</h5><p>{prop.when}</p><h5>• 大概多少錢？</h5><p>{prop.price}</p>
+        <div className={`${s.tiltW} ${flip ? s.t2 : ''}`}>
+          <div className={`${s.behind} ${flip ? s.gone : ''}`} />
+          <div className={`${s.flip} ${flip ? s.f : ''}`} onClick={open} role="button" aria-label="翻開道具卡">
+            <div className={`${s.face} ${s.back1}`}>
+              <span className={s.badge}>{c.badge}</span>
+              <span className={s.ring}><i className={f.kind === 'care' ? '' : s.k}><img src={f.kind === 'care' ? careBack : medBack} alt="" /></i></span>
+              <b>NO. ？？</b><small>這次拜訪換到了什麼呢？</small>
+              {[[24, 60], [226, 76], [34, 250], [216, 238], [120, 300]].map(([x, y], i) => <span key={i} className={s.sp} style={{ left: x, top: y }} />)}
+            </div>
+            <div className={`${s.face} ${s.front}`}>
+              <div className={s.pic}><em>NO.{prop.no}</em><img src={prop.img} alt="" style={{ width: 84, height: 76, objectFit: 'contain' }} /></div>
+              <h3>{prop.name}<span>{prop.tag}</span></h3>
+              <h5>它是什麼？</h5><p>{prop.what}</p><h5>什麼時候用？</h5><p>{prop.when}</p><h5>大概多少錢？</h5><p>{prop.price}</p>
+            </div>
           </div>
         </div>
       </div>
