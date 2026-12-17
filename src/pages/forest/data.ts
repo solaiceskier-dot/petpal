@@ -21,7 +21,6 @@ export interface Plan {
 export const CATS = ['一般看診', '夜間急診', '住院加護', '到府安寧']
 const seedPlans = (): Plan[] => [
   { id: 'p-seed1', name: '寵樂動物醫院', addr: '新北市永和區文化路 30 號', hours: '09:00–21:00', dist: '1.2 km', doctor: '林醫師', note: '之後感冒可以來這間；院內有皮下輸液組、止痛貼片。', category: '一般看診', phone: '02-2920-0000', fee: '', treat: '感冒、腸胃不適、慢性腎病回診', drugs: '皮下輸液組、止痛貼片', thoughts: '', prep: '', questions: [], visits: 0 },
-  { id: 'p-seed2', name: '豆皮動物醫院', addr: '新北市永和區竹林路 7 號', hours: '09:00–21:00', dist: '1.2 km', doctor: '林醫師', note: '醫生能在 12:30 幫忙安排看診。', category: '夜間急診', phone: '02-2921-1111', fee: '', treat: '', drugs: '', thoughts: '', prep: '', questions: [], visits: 0 },
 ]
 export function usePlans(petId: string) {
   const flow = useFlow()
