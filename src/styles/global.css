@@ -24,8 +24,7 @@ input, textarea, select { font: inherit; color: inherit; }
 
 /* 發光圓圈游標（電腦版） */
 .glow-cursor, .glow-cursor * { cursor: none !important; }
-.gc-main, .gc-trail { position: fixed; left: 0; top: 0; z-index: 99999; pointer-events: none; border-radius: 50%; will-change: transform; }
+.gc-main { position: fixed; left: 0; top: 0; z-index: 99999; pointer-events: none; border-radius: 50%; will-change: transform; }
 .gc-main { width: 26px; height: 26px; border: 1.5px solid rgba(255, 255, 255, .95); background: radial-gradient(circle, rgba(255, 214, 160, .55), rgba(247, 141, 68, .18) 70%); box-shadow: 0 0 10px 2px rgba(247, 160, 90, .55), 0 0 22px 6px rgba(247, 160, 90, .25); transition: opacity .2s, width .15s, height .15s; }
 .gc-main.hot { width: 34px; height: 34px; }
 .gc-main.down { width: 20px; height: 20px; }
-.gc-trail { width: 16px; height: 16px; background: radial-gradient(circle, rgba(255, 200, 140, .9), rgba(247, 160, 90, 0) 70%); }
