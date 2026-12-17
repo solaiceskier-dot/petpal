@@ -1,0 +1,59 @@
+.page { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; background: #fbf7f1; padding-bottom: 130px; isolation: isolate; }
+.page::-webkit-scrollbar { display: none; }
+.mist { position: absolute; left: 0; right: 0; top: 0; height: 260px; background: linear-gradient(180deg, #3f5e45 0%, #7f9b72 55%, #e8ddb0 100%); opacity: .55; z-index: -2; pointer-events: none; }
+.fade { position: absolute; left: 0; right: 0; top: 0; height: 260px; background: linear-gradient(180deg, rgba(251, 247, 241, 0) 20%, #fbf7f1 100%); z-index: -1; pointer-events: none; }
+.star { position: absolute; z-index: -1; pointer-events: none; color: #fff3d1; filter: drop-shadow(0 0 4px #f2b880); }
+.top { position: relative; height: 72px; display: flex; align-items: center; justify-content: center; }
+.back { position: absolute; left: 20px; top: 26px; width: 24px; height: 24px; color: #2b2622; display: flex; align-items: center; justify-content: center; }
+.top h1 { margin: 0; font-size: 17px; line-height: 24px; font-weight: 700; color: #2b2622; }
+.sum { margin: 0 20px; background: #fff; border-radius: 20px; padding: 14px 14px 14px 18px; display: flex; align-items: center; gap: 12px; box-shadow: 0 4px 16px #2b26221a, 0 1px 3px #2b26220f; }
+.sum .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.sum .lb { font-size: 12px; line-height: 18px; color: #6f665d; }
+.sum .num { display: flex; align-items: baseline; gap: 4px; font-weight: 700; white-space: nowrap; }
+.sum .num b { font-size: 32px; line-height: 40px; }
+.sum .num span { font-size: 14px; line-height: 22px; color: #6f665d; }
+.bar { height: 8px; border-radius: 4px; overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: 4px; transition: width .35s ease; }
+.sum .hint { font-size: 12px; line-height: 18px; color: #6f665d; word-break: normal; line-break: strict; }
+.head { width: 78px; height: 70px; flex: none; object-fit: contain; }
+.tabs { margin: 16px 20px 0; padding: 4px; background: #fff; border-radius: 99px; display: flex; gap: 4px; box-shadow: 0 2px 8px #2b262214; }
+.tabs button { flex: 1; min-width: 0; padding: 7px 4px; border-radius: 99px; font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: .5px; color: #6f665d; white-space: nowrap; transition: background .2s, color .2s; }
+.tabs button.on { color: #fff; }
+.grid { margin: 16px 20px 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 14px; }
+.card { position: relative; height: 140px; border-radius: 14px; text-align: left; display: block; width: 100%; }
+.card .pic { position: absolute; left: 0; right: 0; top: 0; height: 70px; border-radius: 10px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.card .pic img { width: 64px; height: 58px; object-fit: contain; }
+.card .no { position: absolute; left: 10px; top: 80px; font-size: 11px; line-height: 16px; }
+.card .nm { position: absolute; left: 10px; right: 6px; top: 95px; font-size: 14px; line-height: 22px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card .sub { position: absolute; left: 10px; right: 6px; top: 117px; font-size: 11px; line-height: 16px; color: #6f665d; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.got { background: #fff; filter: drop-shadow(0 4px 8px #2b26221a) drop-shadow(0 1px 1.5px #2b26220f); }
+.got .pic { left: 6px; right: 6px; top: 6px; }
+.got .nm { color: #2b2622; }
+.lock { border: 1.5px dashed; }
+.lock .pic { left: 4.5px; right: 4.5px; top: 4.5px; background: none !important; }
+.lock .pic img { opacity: .5; }
+.lock .no { left: 8.5px; top: 78.5px; }
+.lock .nm { left: 8.5px; top: 93.5px; }
+.lock .sub { left: 8.5px; top: 115.5px; }
+.new { position: absolute; right: -6px; top: -6px; padding: 2px 8px; border-radius: 99px; background: #f2b880; font-size: 11px; line-height: 16px; color: #2b2622; z-index: 1; }
+/* 詳細卡 */
+.detail { background: #fff; border: 2px solid; border-radius: 24px; padding: 16px; width: 300px; max-width: 100%; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 8px 24px #2b262224, 0 2px 6px #2b262214; max-height: 100%; overflow-y: auto; text-align: left; animation: pop .2s ease; }
+@keyframes pop { from { opacity: 0; transform: scale(.94) } to { opacity: 1; transform: none } }
+.detail .art { position: relative; height: 148px; border-radius: 16px; display: flex; align-items: center; justify-content: center; flex: none; }
+.detail .art img { width: 150px; height: 134px; object-fit: contain; filter: drop-shadow(0 0 6px #e8ddb073); }
+.detail .badge { position: absolute; left: 10px; top: 10px; padding: 3px 10px; border-radius: 99px; background: #f2b880; font-size: 12px; line-height: 18px; color: #2b2622; }
+.detail .sp { position: absolute; color: #fff; }
+.detail .nameRow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.detail .nameRow h3 { margin: 0; font-size: 17px; line-height: 24px; font-weight: 700; color: #2b2622; }
+.detail .nameRow span { padding: 2px 10px; border-radius: 99px; font-size: 12px; line-height: 18px; }
+.detail h5 { margin: 0; display: flex; align-items: center; gap: 6px; font-size: 14px; line-height: 22px; font-weight: 700; }
+.detail h5 i { width: 6px; height: 6px; border-radius: 50%; background: #f2b880; flex: none; }
+.detail p { margin: 4px 0 0; font-size: 13px; line-height: 20px; color: #2b2622; word-break: normal; line-break: strict; text-wrap: pretty; }
+/* 未獲得提示 */
+.tip { background: #fff; border-radius: 24px; padding: 24px 22px 18px; width: 272px; max-width: 100%; text-align: center; box-shadow: 0 8px 24px #2b262224, 0 2px 6px #2b262214; animation: pop .2s ease; }
+.tip img { width: 64px; height: 58px; object-fit: contain; opacity: .5; }
+.tip h4 { margin: 8px 0 6px; font-size: 16px; line-height: 24px; font-weight: 700; color: #2b2622; }
+.tip p { margin: 0 0 16px; font-size: 13px; line-height: 21px; color: #6f665d; word-break: normal; line-break: strict; text-wrap: balance; }
+.tip .btns { display: flex; gap: 8px; }
+.tip .btns button { flex: 1; height: 38px; border-radius: 19px; font-size: 14px; font-weight: 700; padding: 0 8px; }
+.tip .ghost { background: #f3ece2; color: #2b2622; }

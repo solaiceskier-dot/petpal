@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import BottomNav from '../components/BottomNav'
-import Toast from '../components/Toast'
 import usePhoneSize from '../components/usePhoneSize'
 import { hasSeen } from '../state/progress'
 import scene from '../assets/v2/scene.webp'
@@ -20,7 +19,6 @@ export default function Home() {
   const nav = useNavigate()
   const { w, h } = usePhoneSize()
   const [leaving, setLeaving] = useState<Zone | null>(null)
-  const [toast, setToast] = useState('')
   const busy = useRef(false)
   const k = Math.max(w / SW, h / SH)
   const sw = SW * k, sh = SH * k
@@ -54,9 +52,8 @@ export default function Home() {
           </div>
         </div>
         <div className={`${s.white} ${leaving ? s.whiteOn : ''}`} />
-        <button className={s.props} onClick={() => setToast('道具頁面尚未開放')}>道具</button>
+        <button className={s.props} onClick={() => nav('/props')}>道具</button>
       </div>
-      {toast && <Toast text={toast} onDone={() => setToast('')} />}
       <BottomNav />
     </>
   )

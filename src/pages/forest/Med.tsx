@@ -11,6 +11,7 @@ import { BackIcon, PlusCircleIcon, SearchIcon, SmallPlusCircleIcon, CheckIcon } 
 import SortableList from '../../components/SortableList'
 import useLeaveGuard from '../../components/useLeaveGuard'
 import PetSwitch from './PetSwitch'
+import { awardProp, CATALOG, peekProp } from '../props/catalog'
 import { AREAS, useFlow, useForestPet, usePlans, type Hospital, type Plan } from './data'
 import { QUESTIONS, type Rec } from '../Assessment'
 import { useStored } from '../../data/storage'
@@ -392,12 +393,13 @@ export function MedCard() {
   const { pet } = useForestPet()
   const { plans } = usePlans(pet?.id ?? 'x')
   const plan = plans.find((p) => p.id === pid)
-  const [flip, setFlip] = useState(false)
+  const cat = f.kind
+  const [got, setGot] = useState(() => peekProp(cat, pid ?? ''))
+  const [flip, setFlip] = useState(() => !!got)
   const [burst, setBurst] = useState(false)
-  const [toast, setToast] = useState('')
-  const prop = f.props[(Math.max(1, (plan?.visits ?? 1)) - 1) % f.props.length]
+  const prop = got ?? CATALOG[cat][0]
   const conf = useRef(Array.from({ length: 22 }, (_, i) => ({ dx: (Math.random() - 0.5) * 340, dy: -60 - Math.random() * 260, c: ['#f4b880', '#9fd3c2', '#fbe3a0', '#c9c4ee'][i % 4], l: 30 + Math.random() * 40 }))).current
-  const open = () => { if (flip) return; setBurst(true); setTimeout(() => setFlip(true), 350) }
+  const open = () => { if (flip) return; setBurst(true); setTimeout(() => { setGot(awardProp(cat, plan?.name || (cat === 'med' ? '醫療院所' : '長照機構'), pid ?? '') ?? CATALOG[cat][CATALOG[cat].length - 1]); setFlip(true) }, 350) }
   return (
     <div className={s.cardPg}>
       {!flip ? <><h2>翻開這次拜訪<br />獲得的道具卡！</h2><p className={s.sub2}>點一下卡片就能翻開</p></> : <><h2>獲得新的道具卡！</h2><span className={s.ok2}>✓ 已放入道具箱</span></>}
@@ -406,16 +408,15 @@ export function MedCard() {
         <div className={`${s.flip} ${flip ? s.f : ''}`} onClick={open} role="button" aria-label="翻開道具卡">
           <div className={`${s.face} ${s.back1}`}><span className={s.badge}>{c.badge}</span><span className={s.ring}>🧳</span><small>NO. ? ?<br />這次拜訪換到了什麼呢？</small></div>
           <div className={`${s.face} ${s.front}`}>
-            <div className={s.pic}><em>NO.{prop.no}</em>{prop.icon}</div>
+            <div className={s.pic}><em>NO.{prop.no}</em><img src={prop.img} alt="" style={{ width: 68, height: 61, objectFit: 'contain' }} /></div>
             <h3>{prop.name}<span>{prop.tag}</span></h3>
             <h5>• 它是什麼？</h5><p>{prop.what}</p><h5>• 什麼時候用？</h5><p>{prop.when}</p><h5>• 大概多少錢？</h5><p>{prop.price}</p>
           </div>
         </div>
       </div>
       <div className={s.cardBtns}>
-        {!flip ? <button className={s.o} onClick={open}>翻開道具卡</button> : <><button className={s.o} onClick={() => setToast('道具箱尚未開放')}>去道具箱看看</button><button className={s.w} onClick={() => nav(f.base, { replace: true })}>{c.home}</button></>}
+        {!flip ? <button className={s.o} onClick={open}>翻開道具卡</button> : <><button className={s.o} onClick={() => nav('/props')}>去道具箱看看</button><button className={s.w} onClick={() => nav(f.base, { replace: true })}>{c.home}</button></>}
       </div>
-      {toast && <Toast text={toast} onDone={() => setToast('')} />}
       <BottomNav />
     </div>
   )

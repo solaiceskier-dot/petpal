@@ -1,3 +1,4 @@
+import Props from './pages/props/Props'
 import { Route, Routes } from 'react-router-dom'
 import Home from './pages/Home'
 import { ForestIntro, SkyIntro, SkyMenu } from './pages/Areas'
@@ -44,6 +45,7 @@ export default function App() {
         <Route path="/forest/care/record/:pid" element={<MedRecord />} />
         <Route path="/forest/care/view/:pid" element={<MedView />} />
         <Route path="/forest/care/card/:pid" element={<MedCard />} />
+        <Route path="/props" element={<Props />} />
         <Route path="/me" element={<Me />} />
         <Route path="/me/owner" element={<OwnerForm />} />
         <Route path="/me/pet/:petId" element={<PetForm />} />

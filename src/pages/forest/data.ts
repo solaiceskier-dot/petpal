@@ -58,14 +58,6 @@ export function makeQuestions(text: string, hospital: string): Question[] {
   return out
 }
 
-export interface Prop { no: string; name: string; tag: string; icon: string; what: string; when: string; price: string }
-export const PROPS: Prop[] = [
-  { no: '07', name: '拋棄式尿墊', tag: '居家照護', icon: '🐾', what: '吸水防漏、保持乾淨，避免毛孩尿濕或弄髒環境。', when: '緊張漏尿、術後／住院／生病、外出搭車、幼犬貓訓練，或觀察尿量與顏色。', price: '一包約幾十到兩百多元（單片多為幾塊到十幾塊）；院內使用依各診所收費為準。' },
-  { no: '12', name: '皮下輸液組', tag: '醫療用品', icon: '💧', what: '協助毛孩補充水分，常用於慢性腎病或食慾不佳時。', when: '醫師評估需要居家補液時，依指示頻率與劑量使用。', price: '耗材約數十到兩百元一組；藥水與衛教依院所收費為準。' },
-  { no: '19', name: '止痛貼片', tag: '疼痛控制', icon: '🩹', what: '持續釋放止痛成分，減輕關節或術後疼痛。', when: '醫師開立後貼於指定位置，觀察毛孩的活動與食慾變化。', price: '依品項與天數而異，建議與醫師確認後購買。' },
-  { no: '23', name: '防滑運動鞋墊', tag: '行動輔助', icon: '👟', what: '增加肉墊抓地力，降低老年毛孩在地板滑倒的風險。', when: '走路不穩、起身困難、地板光滑的居家環境。', price: '一組約一兩百到數百元。' },
-]
-
 
 // ───────── 長照規劃（Figma「長照規劃」區塊；流程同醫療，換資料與文案）─────────
 export const CARE_TAGS = ['日托照顧', '餵食照護', '到府照護', '復健與輔具', '清潔護理', '短期住宿', '安寧陪伴']
@@ -80,12 +72,6 @@ export const CARE_ORGS: Hospital[] = [
 const careSeeds = (): Plan[] => [
   { id: 'c-seed1', hid: 'c2', name: '樂齡日間照顧站', addr: '新北市永和區成功路 18 號', hours: '08:00–20:00', dist: '1.2 km', doctor: '王照護員', note: '地板有防滑墊，豆豆願意走進去；人員會幫忙起身與翻身。', category: '日間照顧', phone: '02-2927-3381', fee: '每日 800 元', treat: '餵食、起身與翻身、清潔', drugs: '防滑墊、輔助吊帶', thoughts: '地板有防滑墊，人員說明很仔細', prep: '', questions: [], visits: 1 },
 ]
-export const CARE_PROPS: Prop[] = [
-  { no: '01', name: '後肢輔助帶', tag: '行動輔助', icon: '🦮', what: '托住毛孩後半身的提帶，讓牠起身、上下階梯時省力。', when: '後腳無力、上下階梯、起身如廁。', price: '一般約數百到一兩千元，依尺寸與品牌而異。' },
-  { no: '02', name: '防滑地墊', tag: '居家環境', icon: '🟫', what: '鋪在光滑地板上增加抓地力，降低滑倒與關節負擔。', when: '走路不穩、起身困難、地板為磁磚或木地板。', price: '依尺寸約數百到數千元。' },
-  { no: '03', name: '餵食輔助杯', tag: '飲食照護', icon: '🥣', what: '斜口與增高設計，讓虛弱或吞嚥吃力的毛孩吃喝更輕鬆。', when: '低頭吃飯吃力、食慾差、需要少量多餐。', price: '約一兩百到五百元。' },
-  { no: '04', name: '護理清潔濕巾', tag: '清潔護理', icon: '🧻', what: '低敏、免沖洗，協助臥床或行動不便的毛孩保持乾爽。', when: '大小便後、長時間趴臥、無法洗澡時。', price: '一包約一百到三百元。' },
-]
 export function makeCareQuestions(text: string, org: string): Question[] {
   const q = (cat: string, t: string): Question => ({ id: uid(), cat, q: t, checked: false, a: '' })
   const out = [
@@ -99,20 +85,20 @@ export function makeCareQuestions(text: string, org: string): Question[] {
 }
 
 export interface Flow {
-  kind: 'med' | 'care'; base: string; orgs: Hospital[]; tags: string[]; cats: string[]; props: Prop[]; seeds: () => Plan[]
+  kind: 'med' | 'care'; base: string; orgs: Hospital[]; tags: string[]; cats: string[]; seeds: () => Plan[]
   makeQuestions: (text: string, org: string) => Question[]
   copy: Record<'title' | 'unit' | 'search' | 'add' | 'addToPlan' | 'nearBtn' | 'nearSub' | 'cond' | 'svc' | 'reward' | 'prepIntro' | 'prepPh' | 'staff' | 'fee' | 'feePh' | 'treat' | 'gear' | 'badge' | 'home' | 'empty', string> & { hints: Record<string, string> }
 }
 export const FLOWS: Record<'med' | 'care', Flow> = {
   med: {
-    kind: 'med', base: '/forest/med', orgs: HOSPITALS, tags: TAGS, cats: CATS, props: PROPS, seeds: seedPlans, makeQuestions,
+    kind: 'med', base: '/forest/med', orgs: HOSPITALS, tags: TAGS, cats: CATS, seeds: seedPlans, makeQuestions,
     copy: { title: '醫療規劃', unit: '間醫療院所', search: '查找醫療機構', add: '新增醫療規劃', addToPlan: '加入醫療規劃', nearBtn: '找附近的醫院', nearSub: '用目前位置，搜尋 3 公里內的院所', cond: '條件', svc: '專長與服務',
       reward: '拜訪後會得到一張道具卡，認識之後可能用到的照護用具。', prepIntro: '可以從醫院的環境、人員態度列出觀察清單，也可以寫下你想了解的事情，AI 會幫你整理成拜訪時的提問。',
       prepPh: '挑選醫療院所時，你最看重什麼？\n最近毛孩的狀態怎麼樣呢？\n你目前做了哪些不確定的醫療處置呢？\n（寫得越詳細越好）', staff: '醫師', fee: '費用範圍', feePh: '例：回診 500 元', treat: '可以來處理的狀況', gear: '院內有的藥品／器材', badge: '醫療道具卡', home: '回醫療首頁', empty: '沒有符合的醫療規劃',
       hints: { 等候環境: '等候環境：', 人員態度: '人員態度：', 毛孩近況: '毛孩近況：', 費用: '費用：' } },
   },
   care: {
-    kind: 'care', base: '/forest/care', orgs: CARE_ORGS, tags: CARE_TAGS, cats: CARE_CATS, props: CARE_PROPS, seeds: careSeeds, makeQuestions: makeCareQuestions,
+    kind: 'care', base: '/forest/care', orgs: CARE_ORGS, tags: CARE_TAGS, cats: CARE_CATS, seeds: careSeeds, makeQuestions: makeCareQuestions,
     copy: { title: '長照規劃', unit: '間長照機構', search: '查找長照機構', add: '新增長照規劃', addToPlan: '加入長照規劃', nearBtn: '找附近的長照機構', nearSub: '用目前位置，搜尋 3 公里內', cond: '長照項目（可複選）', svc: '長照項目與服務',
       reward: '拜訪或電話諮詢後會得到一張道具卡，認識之後可能用到的照護用具。', prepIntro: '可以從照護環境、人員和費用列出觀察清單，也可以寫下你想了解的事情，AI 會幫你整理成拜訪時的提問。',
       prepPh: '毛孩在哪些時候最需要人幫忙？\n牠現在的行動、吃飯、如廁狀況怎麼樣呢？\n你最擔心照顧上的哪些事情？\n（寫得越詳細越好）', staff: '照護人員', fee: '費用範圍', feePh: '例：每日 800 元', treat: '可以協助的項目', gear: '現場有的設備／輔具', badge: '長照道具卡', home: '回長照首頁', empty: '沒有符合的長照規劃',
