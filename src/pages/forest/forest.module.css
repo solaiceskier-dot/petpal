@@ -248,9 +248,15 @@
 /* 矮螢幕：有底部按鈕的頁面多留空間，內容可捲到按鈕上方 */
 .page:has(.dim) { padding-bottom: 250px; }
 .page:has(.bot) { padding-bottom: 180px; }
-/* 長照山谷：依 Figma 為淺灰底、橄欖黃主色、藍灰導覽列 */
-.page.care { --bg: #f4f4f4; --nav: #bad3e0; --accent: #e1dfba; --primary: #e1dfba; --accent-soft: #f0efda; background: #f4f4f4; }
+/* 長照規劃：依 Figma 為黃色漸層底、深橄欖色強調、底部森林插圖 */
+.page.care { --bg: #fbf5eb; --brown: #6f6224; --peach: #f7f1d6; --accent-soft: #f0efda; background: linear-gradient(180deg, #e7daa4 0, #ebe0b6 12%, #f8f2e1 36%, #fbf7f1 50%, #fbf5eb 64%, #f6e4c2 76%, #f4e1b8 100%); }
 .page.care.warm::before { display: none; }
-.cardPg.care { --accent: #e1dfba; background: linear-gradient(180deg, #e1dfba 0%, #f0efda 40%, #f4f4f4 100%); }
-.page.care, .cardPg.care { --o: #e1dfba; --nav: #bad3e0; }
-.care .bot .o, .care .dim .o, .care .cardBtns .o, .care .btnO { color: #222; }
+.page.care::after { content: ''; position: fixed; left: 0; right: 0; bottom: 0; height: 158px; background: url('../../assets/v2/care/forest.webp') bottom center / 100% 100% no-repeat; z-index: -1; pointer-events: none; }
+.cardPg.care { background: linear-gradient(180deg, #f1e4b0 0%, #f8f0d2 45%, #fbf7f1 100%); }
+.care .addPlan { border-color: #d9c98a; background: rgba(247, 241, 214, .7); }
+.care .back1 { background: #e3dcae; border-color: #fbf7f1; color: #5c5019; }
+.care .back1 .ring { box-shadow: 0 0 0 5px #efe9c8; }
+.care .face { box-shadow: 0 10px 28px rgba(111, 98, 36, .25); }
+.care .cardPg h2, .cardPg.care h2 { color: #2b2622; } .cardPg.care .sub2 { color: #5c5019; }
+.cardPg.care .front h5 { color: #6f6224; } .cardPg.care .front h3 span { background: #f0ebc9; color: #6f6224; } .cardPg.care .front .pic { background: #f3efd6; }
+.care .back1 .badge { color: #2b2622; font-weight: 700; } .cardPg.care .cardBtns .o { background: #f4b880; color: #2b2622; }
