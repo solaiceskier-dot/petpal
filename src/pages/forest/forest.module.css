@@ -300,3 +300,6 @@
 .mmCard img { width: 64px; height: 64px; flex: none; border-radius: 14px; }
 .page.medMap { padding-bottom: 120px; }
 .pm .pmAdd { color: var(--brown, #a0541c); } .pm .pmAdd .pav { background: #fcefe2; border-style: dashed; border-color: #e9c9a8; box-shadow: none; color: inherit; }
+.care .mmChips button { color: #6f6224; box-shadow: 0 1px 4px rgba(111, 98, 36, .14); }
+.care .mmCard { box-shadow: 0 4px 14px rgba(111, 98, 36, .14); }
+.care .mmCard img { background: #f7f1d6; }

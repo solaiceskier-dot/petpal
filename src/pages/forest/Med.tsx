@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { uid } from '../../data/storage'
 import medBack from '../../assets/v2/cards/med-back.svg'
+import careHouse from '../../assets/v2/cards/care-b.svg'
 import careBack from '../../assets/v2/cards/care-a.svg'
 import { useSeen } from '../../state/progress'
 import { host } from '../../components/portal'
@@ -192,8 +193,8 @@ function MedMapOld() {
 
 // ───── 醫療：地圖＋垂直機構卡片（Figma 醫療規劃-V2） ─────
 const PIN_SLOTS: [number, number][] = [[47.7, 64.8], [63.6, 34.5], [12.3, 57.1], [88, 97.9], [84, 70], [30, 36]]
-const MedPinSvg = ({ c }: { c: string }) => (
-  <svg width="30" height="38" viewBox="0 0 30 38" aria-hidden><path d="M15 37C15 37 2 23 2 14a13 13 0 0 1 26 0c0 9-13 23-13 23z" fill={c} /><circle cx="15" cy="14" r="8" fill="#fff" /><path d="M15 9.5v9M10.5 14h9" stroke={c} strokeWidth="3" strokeLinecap="round" /></svg>
+const MedPinSvg = ({ c, plain }: { c: string; plain?: boolean }) => (
+  <svg width="30" height="38" viewBox="0 0 30 38" aria-hidden><path d="M15 37C15 37 2 23 2 14a13 13 0 0 1 26 0c0 9-13 23-13 23z" fill={c} /><circle cx="15" cy="14" r="8" fill="#fff" />{plain ? <circle cx="15" cy="14" r="3.5" fill={c} /> : <path d="M15 9.5v9M10.5 14h9" stroke={c} strokeWidth="3" strokeLinecap="round" />}</svg>
 )
 const MedMapArt = () => (
   <svg viewBox="0 0 302 287" preserveAspectRatio="none" aria-hidden style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}>
@@ -239,7 +240,7 @@ function MedMapV2() {
           const slot = PIN_SLOTS[i % PIN_SLOTS.length]
           return (
             <button key={h.id} className={`${s.mmPin} ${on ? s.on : ''}`} style={{ left: `${slot[0]}%`, top: `${slot[1]}%` }} aria-label={h.name} onClick={() => { setSel(h.id); refs.current[h.id]?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }) }}>
-              {on && <span className={s.mmLabel}>{h.name}</span>}<MedPinSvg c={on ? '#f4b880' : '#9a5424'} />
+              {on && <span className={s.mmLabel}>{h.name}</span>}<MedPinSvg plain={f.kind === 'care'} c={on ? '#f4b880' : f.kind === 'care' ? '#6f6224' : '#9a5424'} />
             </button>
           )
         })}
@@ -248,7 +249,7 @@ function MedMapV2() {
       <div className={s.mmList}>
         {order.map((h) => (
           <button key={h.id} ref={(el) => { refs.current[h.id] = el }} className={`${s.mmCard} ${h.id === cur.id ? s.on : ''}`} onClick={() => nav(`${f.base}/h/${h.id}`)}>
-            <span><b>{h.name}</b><small>☆ {h.rating}・{h.hours.split('（')[0]}</small><small>{h.addr}</small></span><img src={medKit} alt="" />
+            <span><b>{h.name}</b><small>☆ {h.rating}・{h.hours.split('（')[0]}</small><small>{h.addr}</small></span><img src={f.kind === 'care' ? careHouse : medKit} alt="" />
           </button>
         ))}
       </div>
@@ -256,7 +257,7 @@ function MedMapV2() {
   )
 }
 const CloseX = () => <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
-export function MedMap() { return useFlow().kind === 'med' ? <MedMapV2 /> : <MedMapOld /> }
+export function MedMap() { return <MedMapV2 /> }
 
 // ───── 醫院詳情 ─────
 export function HospitalDetail() {
