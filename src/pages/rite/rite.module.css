@@ -151,3 +151,4 @@
 .page .o { background: #b8cfd9; }
 .recActs { display: inline-flex; gap: 2px; }
 .recAct { display: inline-flex; padding: 6px; color: #222; }
+.recTrash { display: block; margin: 22px auto 0; padding: 8px; color: #222; }

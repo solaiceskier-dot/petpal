@@ -443,7 +443,7 @@ export function MedView() {
   const inp = (k: string, key: 'doctor' | 'fee' | 'treat' | 'drugs' | 'thoughts') => <><label>{k}</label><textarea className={s.fi} rows={1} value={d[key]} onChange={(e) => set({ [key]: e.target.value })} /></>
   const act = edit
     ? <button className={s.recAct} onClick={save} aria-label="儲存"><SaveCheckIcon /></button>
-    : <span className={s.recActs}><button className={s.recAct} onClick={() => { setD(plan); setEdit(true) }} aria-label="修改"><PencilIcon width={20} height={20} /></button><button className={s.recAct} onClick={() => setAskDel(true)} aria-label="刪除"><TrashIcon width={22} height={22} /></button></span>
+    : <button className={s.recAct} onClick={() => { setD(plan); setEdit(true) }} aria-label="修改"><PencilIcon width={20} height={20} /></button>
   return (
     <Shell title={`${plan.name}的紀錄`} onBack={requestLeave} warm right={act}>
       <div className={s.rec}>
@@ -453,6 +453,7 @@ export function MedView() {
       <div className={s.secH}><DocI />提問與回答</div>
       {plan.questions.length === 0 && <p style={{ margin: '0 22px', fontSize: 12, color: '#666' }}>還沒有收錄的提問。</p>}
       {(edit ? d : plan).questions.map((q, i) => <div key={q.id} className={s.qa}><div className={s.t}>{q.checked ? '☑' : '☐'} {q.cat}</div><p>{q.q}</p>{edit ? <textarea className={s.fi} rows={2} value={q.a} onChange={(e) => set({ questions: d.questions.map((x, k) => (k === i ? { ...x, a: e.target.value } : x)) })} /> : <div className={s.fi} style={{ minHeight: 0 }}>{q.a || '（尚未記錄回答）'}</div>}</div>)}
+      {!edit && <button className={s.recTrash} onClick={() => setAskDel(true)} aria-label="刪除"><TrashIcon width={22} height={22} /></button>}
       <div style={{ height: 120 }} />
       {dialog}
       {askDel && <DangerConfirm title="要刪除這份紀錄嗎？" body="拜訪紀錄與提問回答會被清空，無法復原。" yesLabel="刪除" onNo={() => setAskDel(false)} onYes={del} />}

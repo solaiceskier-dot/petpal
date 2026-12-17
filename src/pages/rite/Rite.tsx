@@ -482,7 +482,7 @@ export function RiteView() {
   const inp = (k: string, key: 'help' | 'fee' | 'contract' | 'thoughts') => <><label>{k}</label><textarea className={s.inp} rows={2} value={d[key]} onChange={(e) => set({ [key]: e.target.value })} /></>
   const act = edit
     ? <button className={s.recAct} onClick={save} aria-label="儲存"><SaveCheckIcon /></button>
-    : <span className={s.recActs}><button className={s.recAct} onClick={() => { setD(plan); setEdit(true) }} aria-label="修改"><PencilIcon width={20} height={20} /></button><button className={s.recAct} onClick={() => setAskDel(true)} aria-label="刪除"><TrashIcon width={22} height={22} /></button></span>
+    : <button className={s.recAct} onClick={() => { setD(plan); setEdit(true) }} aria-label="修改"><PencilIcon width={20} height={20} /></button>
   return (
     <Shell title={`${plan.name}的紀錄`} onBack={requestLeave} noNav={false} right={act}>
       <section className={s.form}>
@@ -491,6 +491,7 @@ export function RiteView() {
       </section>
       <h3 className={s.aiH}>{ico('doc', 16)}提問與回答</h3>
       {(edit ? d : plan).questions.map((q, i) => <div key={q.id} className={s.qa} style={{ margin: '0 20px 10px' }}><b>{q.checked ? '☑' : '☐'} {q.cat}</b><p>{q.q}</p>{edit ? <textarea className={s.inp} rows={2} value={q.a} onChange={(e) => set({ questions: d.questions.map((x, k) => (k === i ? { ...x, a: e.target.value } : x)) })} /> : <div className={s.val}>{q.a || '（尚未記錄）'}</div>}</div>)}
+      {!edit && <button className={s.recTrash} onClick={() => setAskDel(true)} aria-label="刪除"><TrashIcon width={22} height={22} /></button>}
       <div style={{ height: 120 }} />
       {dialog}
       {askDel && <DangerConfirm title="要刪除這份紀錄嗎？" body="拜訪紀錄與提問回答會被清空，無法復原。" yesLabel="刪除" onNo={() => setAskDel(false)} onYes={del} />}

@@ -112,10 +112,10 @@ function Detail({ cat, card }: { cat: PropCat; card: PropCard }) {
         <span className={s.sp} style={{ right: 56, top: 40 }}><StarIcon size={8} color="#fff" /></span>
         <span className={s.sp} style={{ left: 20, bottom: 28 }}><StarIcon size={10} color="#fff" /></span>
       </div>
-      <div className={s.nameRow}><h3>{card.name}</h3><span style={{ background: i.soft, color: i.deep }}>{card.tag}</span></div>
-      {(cat === 'rite'
+      <div className={s.nameRow}><h3>{card.name}</h3>{cat !== 'mind' && <span style={{ background: i.soft, color: i.deep }}>{card.tag}</span>}</div>
+      {cat === 'mind' ? <p>{card.what}</p> : (cat === 'rite'
         ? [['它是什麼？', card.what], ['什麼時候準備？', card.when], ['怎麼準備？', card.how ?? ''], ['大概多少錢？', card.price]]
-        : [['它是什麼？', card.what], [cat === 'mind' ? '什麼時候獲得？' : '什麼時候用？', card.when], ['大概多少錢？', card.price]]).map(([t, x]) => (
+        : [['它是什麼？', card.what], ['什麼時候用？', card.when], ['大概多少錢？', card.price]]).map(([t, x]) => (
         <div key={t}><h5 style={{ color: i.deep }}><i />{t}</h5><p>{x}</p></div>
       ))}
     </div>

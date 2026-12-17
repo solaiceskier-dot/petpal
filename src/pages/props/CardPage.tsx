@@ -40,10 +40,11 @@ export default function CardPage({ cat, pid, source, badge, homeLabel, onHome, r
               <b>NO. ？？</b><small>這次拜訪換到了什麼呢？</small>
               {[[24, 60], [226, 76], [34, 250], [216, 238], [120, 300]].map(([x, y], i) => <span key={i} className={s.sp} style={{ left: x, top: y }} />)}
             </div>
-            <div className={`${s.face} ${s.front}`}>
-              <div className={s.pic}><em>NO.{prop.no}</em><img src={prop.img} alt="" style={{ width: 84, height: 76, objectFit: 'contain' }} /></div>
-              <h3>{prop.name}<span>{prop.tag}</span></h3>
-              <h5>它是什麼？</h5><p>{prop.what}</p><h5>{cat === 'mind' ? '什麼時候獲得？' : '什麼時候用？'}</h5><p>{prop.when}</p><h5>大概多少錢？</h5><p>{prop.price}</p>
+            <div className={`${s.face} ${s.front} ${cat === 'mind' ? s.frontMind : ''}`}>
+              <div className={s.pic}><em>NO.{prop.no}</em><img src={prop.img} alt="" style={cat === 'mind' ? { width: 140, height: 128, objectFit: 'contain' } : { width: 84, height: 76, objectFit: 'contain' }} /></div>
+              {cat === 'mind' ? <><h3>{prop.name}</h3><p>{prop.what}</p></> : <>
+                <h3>{prop.name}<span>{prop.tag}</span></h3>
+                <h5>它是什麼？</h5><p>{prop.what}</p><h5>什麼時候用？</h5><p>{prop.when}</p><h5>大概多少錢？</h5><p>{prop.price}</p></>}
             </div>
           </div>
         </div>

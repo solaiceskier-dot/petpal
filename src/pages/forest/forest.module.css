@@ -313,3 +313,10 @@
 .mind .face { box-shadow: 0 10px 28px rgba(60, 120, 100, .22); }
 .mind .cardBtns .o { color: #2b2622; }
 .mind .ok2 { background: #e6f4ee; }
+.recTrash { display: block; margin: 22px auto 0; padding: 8px; color: #222; }
+/* 心靈卡正面：只有插圖、卡名與一小段說明（Figma 773:12128） */
+.mind .stageC { height: 400px; }
+.front.frontMind { top: 28px; bottom: 28px; }
+.frontMind .pic { height: 200px; }
+.frontMind h3 { margin-top: 16px; font-size: 18px; }
+.frontMind p { margin-top: 4px; font-size: 13px; line-height: 21px; }
