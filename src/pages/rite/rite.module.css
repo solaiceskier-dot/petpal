@@ -1,5 +1,5 @@
 .page, .pop { --deep: #3a6070; --soft: #eaf1f4; --ac: #f2b880; --mut: #6f665d; }
-.page { --deep: #3a6070; --soft: #eaf1f4; --ac: #f2b880;  --mut: #6f665d; position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; background: linear-gradient(180deg, #b8cfd9 0, #dfe8ea 200px, #fbf7f1 480px); isolation: isolate; padding-bottom: 110px; color: #2b2622; }
+.page { --deep: #3a6070; --soft: #eaf1f4; --ac: #f2b880;  --mut: #6f665d; position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; background: var(--page-bg); isolation: isolate; padding-bottom: 110px; color: #2b2622; }
 .page::-webkit-scrollbar { display: none; }
 .page > :global(header) { z-index: 6; }
 .bare { background: #ece4d9; padding-bottom: 0; overflow: hidden; }
@@ -124,7 +124,7 @@
 .form { margin: 0 20px; background: #fff; border-radius: 20px; padding: 14px 16px 16px; box-shadow: 0 4px 16px #2b26221a; } .form label { display: block; margin: 10px 0 4px; font-size: 13px; color: var(--mut); } .form label:first-child { margin-top: 0; }
 .form .inp { background: #fbf4e8; } .val { padding: 6px 0; font-size: 14px; line-height: 22px; white-space: pre-wrap; }
 /* 12 13 */
-.cardPg { background: linear-gradient(180deg, #cfe0e7 0, #e0e9eb 200px, #f4f3e7 400px, #fbf7f1 600px); }
+.cardPg { --page-bg: linear-gradient(180deg, #cfe0e7 0, #e0e9eb 200px, #f4f3e7 400px, #fbf7f1 600px) top / 100% var(--ph, 844px) no-repeat, #fbf7f1; }
 .cardPg::before { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(circle at 50% 42%, rgba(255, 243, 209, .95), rgba(255, 243, 209, 0) 60%); opacity: 0; transition: opacity 1s ease; } .lit::before { opacity: 1; }
 .cHead { text-align: center; margin: 0 20px; } .cHead h2 { margin: 0; font-size: 24px; line-height: 34px; font-weight: 700; } .cHead p { margin: 6px 0 0; font-size: 14px; color: var(--mut); }
 .inBox { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; padding: 4px 14px; border-radius: 99px; background: #fff; font-size: 13px; font-weight: 700; color: var(--deep); }
@@ -152,4 +152,4 @@
 .recActs { display: inline-flex; gap: 2px; }
 .recAct { display: inline-flex; padding: 6px; color: #222; }
 .recTrash { display: block; margin: 22px auto 0; padding: 8px; color: #222; }
-.page { --bar-bg: #b8cfd9; }
+.page { --page-bg: linear-gradient(180deg, #b8cfd9 0, #dfe8ea 200px, #fbf7f1 480px) top / 100% var(--ph, 844px) no-repeat, #fbf7f1; --bar-bg: var(--page-bg); }

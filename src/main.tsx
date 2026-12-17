@@ -11,6 +11,13 @@ function fit() {
 }
 fit()
 window.addEventListener('resize', fit)
+function phoneH() {
+  const el = document.querySelector('.phone') as HTMLElement | null
+  if (el) document.documentElement.style.setProperty('--ph', el.clientHeight + 'px')
+}
+phoneH()
+window.addEventListener('resize', phoneH)
+new MutationObserver(phoneH).observe(document.body, { childList: true, subtree: true })
 
 createRoot(document.getElementById('root')!).render(
   <HashRouter><App /></HashRouter>,

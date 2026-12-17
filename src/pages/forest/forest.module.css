@@ -1,7 +1,8 @@
 .cardPg, .sel, .mapWrap { --accent: #f4b880; --o: #f68b45; --brown: #a0541c; --peach: #fcefe2; --muted: #6a645b; }
 .page { isolation: isolate; position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; padding-bottom: 110px; background: var(--bg); --accent: #f4b880; --accent-soft: #e9f2e0; --primary: #f4b880; --o: #f68b45; --brown: #a0541c; --peach: #fcefe2; --muted: #6a645b; }
 .page::-webkit-scrollbar { display: none; }
-.warm::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 360px; background: linear-gradient(180deg, #e6c6a6 0%, #f1e0cb 45%, var(--bg) 100%); z-index: -1; pointer-events: none; }
+.page.warm { --page-bg: linear-gradient(180deg, #e6c6a6 0%, #f1e0cb 45%, var(--bg) 100%) top / 100% 360px no-repeat, var(--bg); --bar-bg: var(--page-bg); background: var(--page-bg); }
+.warm::before { display: none; }
 .page > :global(header) { z-index: 6; }
 .fill { position: absolute; inset: 0; display: flex; flex-direction: column; }
 .pad { padding: 0 20px; }
@@ -273,13 +274,14 @@
 .page:has(.dim) { padding-bottom: 250px; }
 .page:has(.bot) { padding-bottom: 180px; }
 /* 長照規劃：依 Figma 為黃色漸層底、深橄欖色強調、底部森林插圖 */
-.page.care { --bg: #fbf5eb; --brown: #6f6224; --peach: #f7f1d6; --accent-soft: #f0efda; background: linear-gradient(180deg, #e7daa4 0, #ebe0b6 12%, #f8f2e1 36%, #fbf7f1 50%, #fbf5eb 64%, #f6e4c2 76%, #f4e1b8 100%); }
+.page.care { --bg: #fbf5eb; --brown: #6f6224; --peach: #f7f1d6; --accent-soft: #f0efda; --page-bg: linear-gradient(180deg, #e7daa4 0, #ebe0b6 12%, #f8f2e1 36%, #fbf7f1 50%, #fbf5eb 64%, #f6e4c2 76%, #f4e1b8 100%) top / 100% var(--ph, 844px) no-repeat, #fbf5eb; background: var(--page-bg); }
 .page.care.warm::before { display: none; }
 .page.care::after { content: ''; position: fixed; left: 0; right: 0; bottom: 0; height: 360px; background: url('../../assets/v2/care/forest.svg') bottom center / 100% 100% no-repeat; z-index: -1; pointer-events: none; }
 .care .addPlan { border-color: #d9c98a; background: rgba(247, 241, 214, .7); }
 /* ───── 醫療規劃 V2（Figma 醫療規劃-V2）───── */
 .page.med { --brown: #9a5424; }
-.page.med.warm::before { height: 560px; background: linear-gradient(180deg, #d9c0a5 0%, #e2ceb7 18%, #ede1d2 45%, #f9f4ed 72%, #fbf7f1 100%); }
+.page.med.warm { --page-bg: linear-gradient(180deg, #d9c0a5 0%, #e2ceb7 18%, #ede1d2 45%, #f9f4ed 72%, #fbf7f1 100%) top / 100% 560px no-repeat, var(--bg); background: var(--page-bg); }
+.page.med.warm::before { display: none; }
 .med .search input { height: 40px; border-radius: 20px; padding-left: 16px; box-shadow: none; }
 .med .row2 button { height: 40px; border-radius: 20px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .med .row2 .clr { background: #f6efe6; } .med .row2 .ok { background: #f78d44; color: #2b2622; }
@@ -320,5 +322,5 @@
 .frontMind .pic { height: 200px; }
 .frontMind h3 { margin-top: 16px; font-size: 18px; }
 .frontMind p { margin-top: 4px; font-size: 13px; line-height: 21px; }
-.page.care { --bar-bg: #e7daa4; }
-.page.med.warm { --bar-bg: #d9c0a5; }
+.page.care { --bar-bg: var(--page-bg); }
+.page.med.warm { --bar-bg: var(--page-bg); }

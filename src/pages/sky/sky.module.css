@@ -1,6 +1,5 @@
-.page { isolation: isolate; position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; padding-bottom: 110px; background: var(--bg); }
+.page { isolation: isolate; position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; padding-bottom: 110px; background: var(--page-bg); }
 .page::-webkit-scrollbar { display: none; }
-.page::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 330px; background: linear-gradient(180deg, var(--ac) 0%, color-mix(in srgb, var(--ac) 35%, var(--bg)) 55%, var(--bg) 100%); z-index: -1; pointer-events: none; }
 .memory { --ac: #aab4e4; --tint: #eceffa; --btn: #aeb8e6; }
 .places { --ac: #9fd3c2; --tint: #e8f5f1; --btn: #9fd3c2; }
 .respite { --ac: #f5bb8f; --tint: #fcefe2; --btn: #f6c19c; }
@@ -42,8 +41,7 @@
 .hint { margin: 2px 0 0; text-align: center; font-size: 10px; line-height: 16px; color: #555; }
 
 /* 引導 */
-.guide { position: absolute; inset: 0; overflow-y: auto; padding-bottom: 100px; background: var(--bg); }
-.guide::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 330px; background: linear-gradient(180deg, var(--ac) 0%, var(--bg) 100%); }
+.guide { position: absolute; inset: 0; overflow-y: auto; padding-bottom: 100px; background: var(--page-bg); }
 .gin { position: relative; min-height: calc(100% - 64px); display: flex; flex-direction: column; padding: 0 32px 18px; animation: gfade .55s ease both; }
 .gin.out { animation: gout .25s ease both; }
 @keyframes gfade { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
@@ -118,4 +116,6 @@ textarea.in { min-height: 64px; }
 .arrive .y { background: var(--btn); }
 .arrive .n { border: 1px solid #ddd; }
 @media (prefers-reduced-motion: reduce) { .gin, .pop, .stars svg { animation: none !important; } }
-.page, .guide { --bar-bg: var(--ac); }
+.page { --page-bg: linear-gradient(180deg, var(--ac) 0%, color-mix(in srgb, var(--ac) 35%, var(--bg)) 55%, var(--bg) 100%) top / 100% 330px no-repeat, var(--bg); }
+.guide { --page-bg: linear-gradient(180deg, var(--ac) 0%, var(--bg) 100%) top / 100% 330px no-repeat, var(--bg); }
+.page, .guide { --bar-bg: var(--page-bg); }

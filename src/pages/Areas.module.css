@@ -1,4 +1,4 @@
-.skyBg { background: linear-gradient(180deg, #2f3a70 0%, #4a4f90 34%, #7a6c9c 62%, #c29490 86%, #d9a48c 100%); color: #fff; }
+.skyBg { --page-bg: linear-gradient(180deg, #2f3a70 0%, #4a4f90 34%, #7a6c9c 62%, #c29490 86%, #d9a48c 100%) top / 100% var(--ph, 844px) no-repeat, #2f3a70; background: var(--page-bg); color: #fff; }
 .skyBg :global(h1) { color: #fff; }
 .cards { display: flex; flex-direction: column; gap: 36px; padding: 28px 11% calc(84px + 32px + env(safe-area-inset-bottom, 0px)); }
 .card { position: relative; overflow: hidden; height: 164px; border-radius: 20px; color: #2b2622; text-align: center; box-shadow: 0 0 16px rgba(255, 243, 209, .35); transition: transform .15s ease, box-shadow .15s; display: flex; flex-direction: column; justify-content: center; align-items: center; }
@@ -12,4 +12,4 @@
 .respite { background: #f5c19b; }
 .stub { background: var(--bg); }
 .stub p { margin: 80px 28px; text-align: center; color: var(--sub); font-size: 14px; line-height: 24px; word-break: normal; line-break: strict; text-wrap: balance; }
-.skyBg { --bar-bg: #2f3a70; }
+.skyBg { --bar-bg: var(--page-bg); }
