@@ -1,4 +1,4 @@
-.nav { position: fixed; left: 0; right: 0; bottom: 0; height: calc(84px + env(safe-area-inset-bottom, 0px)); background: var(--nav); border-radius: 40px 40px 0 0; box-shadow: 0 -4px 20px rgba(0,0,0,.08); z-index: 20; }
+.nav { position: fixed; left: 0; right: 0; bottom: 0; height: calc(84px + env(safe-area-inset-bottom, 0px)); background: var(--nav); border-radius: 40px 40px 0 0; box-shadow: 0 -4px 20px rgba(0,0,0,.08); z-index: 50; }
 .row { position: absolute; left: 0; right: 0; top: 22px; height: 36px; display: flex; justify-content: space-around; padding: 0 28px; }
 .item { position: relative; display: block; width: 44px; height: 36px; padding-top: 27px; font-size: 10px; font-weight: 600; letter-spacing: 1px; line-height: 32px; text-align: center; white-space: nowrap; color: #000; cursor: pointer; transition: transform .15s ease; }
 .icon { position: absolute; left: 4px; top: 0; width: 36px; height: 36px; transition: transform .15s ease; }
