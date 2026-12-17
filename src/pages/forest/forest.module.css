@@ -251,7 +251,7 @@
 /* 長照規劃：依 Figma 為黃色漸層底、深橄欖色強調、底部森林插圖 */
 .page.care { --bg: #fbf5eb; --brown: #6f6224; --peach: #f7f1d6; --accent-soft: #f0efda; background: linear-gradient(180deg, #e7daa4 0, #ebe0b6 12%, #f8f2e1 36%, #fbf7f1 50%, #fbf5eb 64%, #f6e4c2 76%, #f4e1b8 100%); }
 .page.care.warm::before { display: none; }
-.page.care::after { content: ''; position: fixed; left: 0; right: 0; bottom: 0; height: 158px; background: url('../../assets/v2/care/forest.webp') bottom center / 100% 100% no-repeat; z-index: -1; pointer-events: none; }
+.page.care::after { content: ''; position: fixed; left: 0; right: 0; bottom: 0; height: 360px; background: url('../../assets/v2/care/forest.svg') bottom center / 100% 100% no-repeat; z-index: -1; pointer-events: none; }
 .cardPg.care { background: linear-gradient(180deg, #f1e4b0 0%, #f8f0d2 45%, #fbf7f1 100%); }
 .care .addPlan { border-color: #d9c98a; background: rgba(247, 241, 214, .7); }
 .care .back1 { background: #e3dcae; border-color: #fbf7f1; color: #5c5019; }
