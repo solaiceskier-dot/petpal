@@ -199,7 +199,7 @@ function Guide({ kind, onFinish, onDone }: { kind: Kind; onFinish: (item: Item) 
   }
   return (
     <div className={`${s.guide} ${s[kind]}`}>
-      <TopBar title={step === 4 && kind === 'respite' && sub === 'place' ? c.name : c.name} bg="transparent" />
+      <TopBar title={step === 4 && kind === 'respite' && sub === 'place' ? c.name : c.name} />
       <div key={step} className={`${s.gin} ${out ? s.out : ''}`}>{body}</div>
       <BottomNav />
     </div>
@@ -299,7 +299,7 @@ function SkyListInner({ kind }: { kind: Kind }) {
 
   return (
     <div className={`${s.page} ${s[kind]}`}>
-      <TopBar title={c.name} bg="transparent" onBack={() => nav('/sky/menu')} />
+      <TopBar title={c.name} onBack={() => nav('/sky/menu')} />
       <button className={s.plus} aria-label={`新增${c.unit}`} onClick={() => (kind === 'respite' ? setMenu((m) => !m) : nav(`/sky/${kind}/edit/new`))}><PlusCircleIcon /></button>
       {menu && <>
         <div style={{ position: 'fixed', inset: 0, zIndex: 25 }} onClick={() => setMenu(false)} />
@@ -389,7 +389,7 @@ export function SkyEdit() {
   const addr = kind === 'places' || d.sub === 'place'
   return (
     <div className={`${s.page} ${s[kind]}`}>
-      <TopBar title={c.name} bg="transparent" onBack={requestLeave} right={<button onClick={save} aria-label="儲存"><SaveCheckIcon /></button>} />
+      <TopBar title={c.name} onBack={requestLeave} right={<button onClick={save} aria-label="儲存"><SaveCheckIcon /></button>} />
       <div className={s.ecard}>
         <TitlePill value={d.title} ph={c.newTitle} onChange={(v) => set({ title: v })} />
         {addr && <><label className={s.fl}>地址</label><input className={s.in} value={d.address} onChange={(e) => set({ address: e.target.value })} /></>}

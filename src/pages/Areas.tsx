@@ -72,7 +72,7 @@ export function SkyMenu() {
   const nav = useNavigate()
   return (
     <div className={`scroll ${s.skyBg}`}>
-      <TopBar title="心靈天空" bg="transparent" onBack={() => nav('/')} />
+      <TopBar title="心靈天空" onBack={() => nav('/')} />
       <div className={s.cards}>
         {CARDS.map((c) => (
           <button key={c.id} className={`${s.card} ${c.cls}`} onClick={() => nav(`/sky/${c.id}`)}>

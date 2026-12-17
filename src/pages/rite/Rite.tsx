@@ -38,7 +38,7 @@ function Shell({ title, children, onBack, harbor: h = false, noNav, bare, right 
   return (
     <div className={`${s.page} ${bare ? s.bare : ''}`}>
       {h && <img className={s.harbor} src={harbor} alt="" aria-hidden />}
-      <TopBar title={title ?? ''} bg="transparent" onBack={onBack} right={right} />
+      <TopBar title={title ?? ''} onBack={onBack} right={right} />
       {children}
       {!noNav && <BottomNav />}
     </div>
@@ -200,7 +200,7 @@ export function RiteFind() {
   return (
     <div className={s.page}>
       <img className={s.harbor} src={harbor} alt="" aria-hidden />
-      <TopBar title="" bg="transparent" />
+      <TopBar title="" />
       <label className={s.search}><input value={kw} placeholder="尋找禮儀公司" onChange={(e) => setKw(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && go()} />{ico('search', 18)}</label>
       {kw.trim() && <div className={s.sugg}>{hits.length ? hits.map((o) => <button key={o.id} onClick={() => nav(`${BASE}/h/${o.id}`)}><b>{o.name}</b><small>{o.dist}・{o.note}</small></button>) : <p>找不到相符的公司，可以按「尋找」看看附近的。</p>}</div>}
       <section className={s.box}>
@@ -260,7 +260,7 @@ export function RiteMap() {
   const sel = rows.find((r) => r.o.id === cur) ?? rows[0]
   return (
     <div className={s.page}>
-      <TopBar title="" bg="transparent" />
+      <TopBar title="" />
       <label className={s.search}><input readOnly value="" placeholder="尋找禮儀公司" onClick={() => nav(-1)} />{ico('search', 18)}</label>
       <div className={s.chipsX}>
         {area && <button onClick={() => setArea('')}>✕ {area.slice(3)}</button>}
@@ -522,7 +522,7 @@ export function RiteCard() {
   const prop = got ?? CATALOG.rite[0]
   return (
     <div className={`${s.page} ${s.cardPg} ${light ? s.lit : ''}`}>
-      <TopBar title="" bg="transparent" onBack={() => (flip ? home() : stash())} />
+      <TopBar title="" onBack={() => (flip ? home() : stash())} />
       {!flip ? <div className={s.cHead}><h2>為{name}收好的<br />一張道具卡</h2><p>準備好的時候，再輕輕翻開</p></div>
         : <div className={s.cHead}><h2>{prop.name}</h2><span className={s.inBox}>{ico('check', 14)}已放進道具箱</span></div>}
       <div className={s.stage}>

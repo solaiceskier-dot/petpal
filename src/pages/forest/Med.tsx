@@ -32,7 +32,7 @@ const Overlay = ({ children, onClose }: { children: ReactNode; onClose: () => vo
 const Shell = ({ title, children, warm = true, onBack, right, noNav, cls = '' }: { title?: string; children: ReactNode; warm?: boolean; onBack?: () => void; right?: ReactNode; noNav?: boolean; cls?: string }) => {
   const kind = useFlow().kind
   return (
-    <div className={`${s.page} ${warm ? s.warm : ''} ${kind === 'care' ? s.care : s.med} ${cls}`}><TopBar title={title ?? ''} bg="transparent" onBack={onBack} right={right} />{children}{!noNav && <BottomNav />}</div>
+    <div className={`${s.page} ${warm ? s.warm : ''} ${kind === 'care' ? s.care : s.med} ${cls}`}><TopBar title={title ?? ''} onBack={onBack} right={right} />{children}{!noNav && <BottomNav />}</div>
   )
 }
 

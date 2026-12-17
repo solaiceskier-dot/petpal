@@ -9,7 +9,7 @@ import { host } from '../../components/portal'
 import TopBar from '../../components/TopBar'
 import BottomNav from '../../components/BottomNav'
 import Toast from '../../components/Toast'
-import { HelpIcon } from '../../components/Icons'
+import { HelpIcon, TrashIcon } from '../../components/Icons'
 import DangerConfirm from '../../components/DangerConfirm'
 import useLeaveGuard from '../../components/useLeaveGuard'
 import PetSwitch from './PetSwitch'
@@ -33,7 +33,6 @@ function ForestMenuInner() {
   const weeks = useMemo(() => { const cur = weekOf(t0); return Array.from({ length: WEEKS_BACK }, (_, i) => { const d = parse(cur[0]); d.setDate(d.getDate() - (WEEKS_BACK - 1 - i) * 7); return weekOf(fmt(d)) }) }, [t0])
   const [weekIdx, setWeekIdx] = useState(() => { const last = [...recs].sort((a, b) => a.date.localeCompare(b.date)).pop(); const i = last ? weeks.findIndex((w) => w.includes(last.date)) : -1; return i >= 0 ? i : WEEKS_BACK - 1 })
   const [sel, setSel] = useState<string | null>(null)
-  const [delId, setDelId] = useState<string | null>(null)
   const [help, setHelp] = useState(false)
   const [tip, setTip] = useState(false)
   const [toast, setToast] = useState('')
@@ -50,7 +49,7 @@ function ForestMenuInner() {
         <h1 className={s.h1}>寵物生活品質評估量表（5H2M）<button className={s.help} onClick={() => setHelp(true)} aria-label="說明"><HelpIcon width={16} height={16} /></button></h1>
         <div style={{ zoom: k, width: 310, margin: '12px auto 0' }}>
           <Chart weeks={weeks} weekIdx={weekIdx} h={ch} recs={recs} selId={sel} onSelect={setSel} onWeekChange={(i) => { setWeekIdx(i); setSel(null) }}
-            onDelete={(id) => setDelId(id)} />
+            onOpen={(d) => nav(`/forest/assess?d=${d}`)} />
         </div>
         <button className={`${s.bigBtn} ${s.fill1}`} onClick={() => nav('/forest/assess')}>{first ? '開始填寫' : '填寫量表'}</button>
         <div className={s.fnList}>
@@ -59,7 +58,6 @@ function ForestMenuInner() {
           <button className={`${s.bigBtn} ${s.m3}`} onClick={() => nav('/forest/rite')}>禮儀</button>
         </div>
       </div>
-      {delId && <DangerConfirm title="要刪除這筆評估記錄嗎？" body="刪除後，這一天的分數將從折線圖移除，無法復原。" yesLabel="刪除" onNo={() => setDelId(null)} onYes={() => { setRecs((l) => l.filter((r) => r.id !== delId)); setSel(null); setDelId(null) }} />}
       {help && <Overlay onClose={() => setHelp(false)}><div className={s.win}><HelpBody /></div></Overlay>}
       {tip && <Overlay onClose={() => setTip(false)}><div className={s.win}>{TIPS.usage}</div></Overlay>}
       {toast && <Toast text={toast} onDone={() => setToast('')} />}
@@ -79,8 +77,11 @@ function ForestAssessInner() {
   const [introSeen, markIntro] = useSeen('forest:assessIntro')
   const firstUse = useRef(!hasSeen('forest:assess:done')).current
   const [recs, setRecs] = useStored<Rec[]>(`forest:assess:${pet?.id}`, [])
-  const [scores, setScores] = useState<number[]>(Array(7).fill(7))
-  const [date, setDate] = useState(today())
+  const qd = new URLSearchParams(useLocation().search).get('d')
+  const initRec = qd ? recs.find((r) => r.date === qd) : undefined
+  const [scores, setScores] = useState<number[]>(() => initRec?.scores ?? Array(7).fill(7))
+  const [date, setDate] = useState(() => (initRec ? initRec.date : today()))
+  const [askDel, setAskDel] = useState(false)
   const [help, setHelp] = useState(false)
   const [tip, setTip] = useState<'score' | 'total' | null>(null)
   const sumRef = useRef<HTMLDivElement>(null)
@@ -91,8 +92,9 @@ function ForestAssessInner() {
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) showTip('total') }), { threshold: 0.9 })
     io.observe(el); return () => io.disconnect()
   }, [introSeen]) // eslint-disable-line
-  const dirty = date !== t0 || scores.some((v) => v !== 7)
-  const { requestLeave, dialog } = useLeaveGuard(dirty, () => nav(-1))
+  const base = recs.find((r) => r.date === date)
+  const dirty = base ? base.scores.some((v, i) => v !== scores[i]) || date !== (initRec?.date ?? t0) : date !== t0 || scores.some((v) => v !== 7)
+  const { requestLeave, dialog } = useLeaveGuard(dirty, () => nav('/forest/menu'))
   const pick = (d: string) => { const r = recs.find((x) => x.date === d); setDate(d); if (r) setScores(r.scores) }
   if (!introSeen) {
     return (
@@ -134,6 +136,8 @@ function ForestAssessInner() {
       ))}
       <div className={s.sum} ref={sumRef}><b>{sum}/70</b><small>{sum >= 35 ? '總分35分以上，生活品質不錯，繼續維持吧！' : '分數低於35，需多加注意'}</small></div>
       <div style={{ padding: '0 24px' }}><button className={s.btnO} onClick={add}>加入記錄</button></div>
+      {base && <button className={s.recTrash} onClick={() => setAskDel(true)} aria-label="刪除"><TrashIcon width={22} height={22} /></button>}
+      {askDel && base && <DangerConfirm title="要刪除這筆評估記錄嗎？" body="刪除後，這一天的分數將從折線圖移除，無法復原。" yesLabel="刪除" onNo={() => setAskDel(false)} onYes={() => { setRecs((l) => l.filter((r) => r.id !== base.id)); setAskDel(false); nav('/forest/menu', { replace: true }) }} />}
       {dialog}
       {help && <Overlay onClose={() => setHelp(false)}><div className={s.win}><HelpBody /></div></Overlay>}
       {tip && <Overlay onClose={() => setTip(null)}><div className={s.win}>{TIPS[tip]}</div></Overlay>}

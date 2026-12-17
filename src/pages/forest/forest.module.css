@@ -145,7 +145,7 @@
 .bot button { height: 42px; border-radius: 21px; font-size: 14px; font-weight: 700; flex: 1; transition: transform .12s, filter .15s; }
 .bot button:active { transform: scale(.98); }
 .bot .w { background: #fff; color: #222; box-shadow: 0 2px 8px rgba(0, 0, 0, .1); } .bot .o { background: var(--o); color: #fff; flex: 1.2; }
-.add { position: absolute; right: 16px; top: 14px; display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 12px; border-radius: 15px; background: #fff; font-size: 12px; color: var(--brown); font-weight: 600; z-index: 7; }
+.add { position: fixed; z-index: 12; right: 16px; top: 14px; display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 12px; border-radius: 15px; background: #fff; font-size: 12px; color: var(--brown); font-weight: 600; z-index: 7; }
 
 /* 拜訪前準備 */
 .sp { width: 46px; height: 46px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: 22px; margin: 36px 20px 14px; box-shadow: 0 2px 8px rgba(120, 80, 30, .12); }
@@ -320,3 +320,5 @@
 .frontMind .pic { height: 200px; }
 .frontMind h3 { margin-top: 16px; font-size: 18px; }
 .frontMind p { margin-top: 4px; font-size: 13px; line-height: 21px; }
+.page.care { --bar-bg: #e7daa4; }
+.page.med.warm { --bar-bg: #d9c0a5; }

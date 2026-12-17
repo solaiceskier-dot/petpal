@@ -49,7 +49,7 @@ const CW = 310, AX = 14, RW = 292, TOP = 7, FOOT = 19
 export const calcChartH = (ph: number) => Math.max(150, Math.min(260, ph - 525))
 
 /** 單一週的折線（只含 X 軸線、點、X 軸標籤；Y 軸固定在外面，不跟著滑） */
-function WeekChart({ week, h, recs, selId, onSelect, onDelete }: { week: string[]; h: number; recs: Rec[]; selId: string | null; onSelect: (id: string | null) => void; onDelete: (id: string) => void }) {
+function WeekChart({ week, h, recs, selId, onSelect, onDelete, onOpen }: { week: string[]; h: number; recs: Rec[]; selId: string | null; onSelect: (id: string | null) => void; onDelete?: (id: string) => void; onOpen?: (date: string) => void }) {
   const axisY = h - FOOT, plotH = axisY - TOP
   const inWeek = recs.filter((r) => week.includes(r.date)).sort((a, b) => a.date.localeCompare(b.date))
   const px = (d: string) => 20 + (week.indexOf(d) / 6) * (RW - 40)
@@ -72,9 +72,9 @@ function WeekChart({ week, h, recs, selId, onSelect, onDelete }: { week: string[
         <text x={RW} y={axisY + 14} fontSize="10" fill="#222" textAnchor="end">{md(week[6])}</text>
       </svg>
       {sel && (
-        <div className={s.pop} style={{ left: bx, top: Math.max(sel.y - 46, 0) }} onClick={(e) => e.stopPropagation()}>
+        <div className={s.pop} style={{ left: bx, top: Math.max(sel.y - 46, 0), cursor: onOpen ? 'pointer' : undefined }} role={onOpen ? 'button' : undefined} aria-label={onOpen ? `查看${md(sel.r.date)}的評估量表` : undefined} onClick={(e) => { e.stopPropagation(); onOpen?.(sel.r.date) }}>
           <div><small>{md(sel.r.date)}</small><b>{total(sel.r.scores)}/70</b></div>
-          <button className={u.iconBtn} onClick={() => onDelete(sel.r.id)} aria-label="刪除記錄"><TrashIcon width={17} height={17} /></button>
+          {onOpen ? <span style={{ fontSize: 16, color: '#8a8178' }}>›</span> : onDelete && <button className={u.iconBtn} onClick={(e) => { e.stopPropagation(); onDelete(sel.r.id) }} aria-label="刪除記錄"><TrashIcon width={17} height={17} /></button>}
         </div>
       )}
     </div>
@@ -82,7 +82,7 @@ function WeekChart({ week, h, recs, selId, onSelect, onDelete }: { week: string[
 }
 
 /** 圖表：Y 軸（70／0 與軸線）固定在左側；右邊的軌道可左右滑動換週（觸控、觸控板、滑鼠拖曳皆可） */
-export function Chart({ weeks, weekIdx, h, recs, selId, onSelect, onDelete, onWeekChange }: { weeks: string[][]; weekIdx: number; h: number; recs: Rec[]; selId: string | null; onSelect: (id: string | null) => void; onDelete: (id: string) => void; onWeekChange: (idx: number) => void }) {
+export function Chart({ weeks, weekIdx, h, recs, selId, onSelect, onDelete, onOpen, onWeekChange }: { weeks: string[][]; weekIdx: number; h: number; recs: Rec[]; selId: string | null; onSelect: (id: string | null) => void; onDelete?: (id: string) => void; onOpen?: (date: string) => void; onWeekChange: (idx: number) => void }) {
   const railRef = useRef<HTMLDivElement>(null)
   const settle = useRef<number | undefined>(undefined)
   const drag = useRef<{ x: number; left: number; moved: boolean } | null>(null)
@@ -130,7 +130,7 @@ export function Chart({ weeks, weekIdx, h, recs, selId, onSelect, onDelete, onWe
           }
         }}
         onClickCapture={(e) => { if (drag.current?.moved) { e.stopPropagation(); e.preventDefault() } }}>
-        {weeks.map((w) => <WeekChart key={w[0]} week={w} h={h} recs={recs} selId={selId} onSelect={onSelect} onDelete={onDelete} />)}
+        {weeks.map((w) => <WeekChart key={w[0]} week={w} h={h} recs={recs} selId={selId} onSelect={onSelect} onDelete={onDelete} onOpen={onOpen} />)}
       </div>
     </div>
   )
