@@ -1,10 +1,10 @@
 .skyBg { background: linear-gradient(180deg, #2f3a70 0%, #4a4f90 34%, #7a6c9c 62%, #c29490 86%, #d9a48c 100%); color: #fff; }
 .skyBg :global(h1) { color: #fff; }
 .cards { display: flex; flex-direction: column; gap: 36px; padding: 28px 11% calc(84px + 32px + env(safe-area-inset-bottom, 0px)); }
-.card { position: relative; overflow: hidden; height: 164px; border-radius: 20px; color: #2b2622; text-align: center; box-shadow: 0 0 16px rgba(255, 243, 209, .35); transition: transform .15s ease, box-shadow .15s; }
+.card { position: relative; overflow: hidden; height: 164px; border-radius: 20px; color: #2b2622; text-align: center; box-shadow: 0 0 16px rgba(255, 243, 209, .35); transition: transform .15s ease, box-shadow .15s; display: flex; flex-direction: column; justify-content: center; align-items: center; }
 .card:hover { transform: translateY(-3px); box-shadow: 0 0 28px rgba(255, 255, 255, .42); }
 .card:active { transform: scale(.98); }
-.card h2 { position: relative; z-index: 1; margin: 34px 0 8px; font-size: 24px; font-weight: 700; line-height: 32px; }
+.card h2 { position: relative; z-index: 1; margin: 0 0 8px; font-size: 24px; font-weight: 700; line-height: 32px; }
 .card p { position: relative; z-index: 1; margin: 0; font-size: 14px; line-height: 22px; word-break: normal; line-break: strict; }
 .art { position: absolute; inset: 0; width: 100%; height: 100%; }
 .memory { background: #aeb9e8; }

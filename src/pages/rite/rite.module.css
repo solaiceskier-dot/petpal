@@ -149,3 +149,5 @@
 .page.bare:has(.dock), .page.bare:has(.dock2) { padding-bottom: 0; }
 /* Figma：禮儀頁主按鈕為淡藍色 */
 .page .o { background: #b8cfd9; }
+.recActs { display: inline-flex; gap: 2px; }
+.recAct { display: inline-flex; padding: 6px; color: #222; }

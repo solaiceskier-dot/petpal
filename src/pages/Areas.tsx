@@ -14,7 +14,7 @@ const SkyArt = () => (
   </div>
 )
 const ForestArt = () => (
-  <svg width="190" height="150" viewBox="0 0 190 150" aria-hidden style={{ filter: 'drop-shadow(0 0 14px rgba(190,255,190,.45))' }}>
+  <svg width="190" height="162" viewBox="0 -12 190 162" aria-hidden overflow="visible" style={{ filter: 'drop-shadow(0 0 14px rgba(190,255,190,.45))' }}>
     <rect x="30" y="110" width="22" height="26" rx="4" fill="#c7a3a0" />
     <ellipse cx="42" cy="82" rx="34" ry="44" fill="#a6dc9b" />
     <rect x="88" y="52" width="7" height="84" rx="3" fill="#b07c7c" />

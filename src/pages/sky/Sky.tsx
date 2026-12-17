@@ -15,6 +15,9 @@ import SortableList from '../../components/SortableList'
 import useLeaveGuard from '../../components/useLeaveGuard'
 import usePhoneSize from '../../components/usePhoneSize'
 import { ChevronDownIcon, PencilIcon, PlusCircleIcon, SaveCheckIcon, TrashIcon, UploadIcon } from '../../components/Icons'
+import ArriveBanner from '../../components/ArriveBanner'
+import CardPage from '../props/CardPage'
+import { countMind } from '../props/catalog'
 import dogImg from '../../assets/me/dog.jpg'
 import park1 from '../../assets/v2/park1.jpg'
 import park2 from '../../assets/v2/park2.jpg'
@@ -268,7 +271,8 @@ function SkyListInner({ kind }: { kind: Kind }) {
   const [pop, setPop] = useState<string | null>(null)
   const [arrive, setArrive] = useState<string | null>(null)
   const [toast, setToast] = useState('')
-  const st = loc.state as { newId?: string; fromGuide?: boolean } | null
+  const st = loc.state as { newId?: string; fromGuide?: boolean; mind?: string } | null
+  const [mindPid, setMindPid] = useState<string | null>(st?.mind ?? null)
   const [freshId, setFreshId] = useState<string | null>(null)
   const { w } = usePhoneSize()
 
@@ -282,6 +286,7 @@ function SkyListInner({ kind }: { kind: Kind }) {
   const patch = (id: string, f: (i: Item) => Item) => setItems((l) => l.map((i) => (i.id === id ? f(i) : i)))
   const saveMem = (itId: string, m: Mem, isNew: boolean) => {
     patch(itId, (i) => ({ ...i, mems: isNew ? [...i.mems, m] : i.mems.map((x) => (x.id === m.id ? m : x)) }))
+    if (isNew && kind === 'respite') { const g = countMind('respite'); if (g) setMindPid(g) }
     setEdit(null); setView(null); setPop(isNew ? (kind === 'respite' ? '你成功新增了一則心情！' : '你成功新增了一則記憶！') : '已修改完成！')
   }
   const starItems = items.filter(hasContent)
@@ -333,14 +338,8 @@ function SkyListInner({ kind }: { kind: Kind }) {
       {edit && <MemEdit kind={kind} m={edit.m} label={label} isNew={edit.isNew} onClose={() => setEdit(null)} onSave={(m) => saveMem(edit.it, m, edit.isNew)}
         onDelete={() => { patch(edit.it, (i) => ({ ...i, mems: i.mems.filter((x) => x.id !== edit.m.id) })); setEdit(null) }} />}
       {pop && <Pop text={pop} kind={kind} photo={undefined} onDone={() => setPop(null)} />}
-      {arrivingItem && (
-        <div className={s.arrive} role="dialog" aria-label="抵達提示">
-          <b>抵達「{arrivingItem.title}」了嗎？</b>
-          <p>已在 Google 地圖開啟導航。抵達後按「我到了」，就能解鎖里程碑。</p>
-          <div><button className={s.n} onClick={() => setArrive(null)}>還沒</button>
-            <button className={s.y} onClick={() => { patch(arrivingItem.id, (i) => ({ ...i, visited: true })); setArrive(null); setToast('抵達囉！解鎖了新的里程碑') }}>我到了</button></div>
-        </div>
-      )}
+      {arrivingItem && <ArriveBanner name={arrivingItem.title} onClick={() => { patch(arrivingItem.id, (i) => ({ ...i, visited: true })); setArrive(null); nav(`/sky/card/${arrivingItem.id}`, { state: { source: arrivingItem.title, kind: 'places' } }) }} />}
+      {!arrivingItem && mindPid && !pop && <ArriveBanner lead="獲得一張心靈道具卡！" name="點按翻開看看" onClick={() => { const g = mindPid; setMindPid(null); nav(`/sky/card/${g}`, { replace: false, state: { source: kind === 'memory' ? '回憶' : '喘息', kind, random: true } }) }} />}
       {toast && <Toast text={toast} onDone={() => setToast('')} />}
       <BottomNav />
     </div>
@@ -378,11 +377,13 @@ export function SkyEdit() {
   const [saved, setSaved] = useState(false)
   const [ask, setAsk] = useState(false)
   const [pop, setPop] = useState(false)
+  const mindRef = useRef<string | null>(null)
   const set = (p: Partial<Item>) => setD((o) => ({ ...o, ...p }))
   const { requestLeave, dialog } = useLeaveGuard(!saved && JSON.stringify(d) !== base, () => nav(-1))
   const save = () => {
     const clean = { ...d, title: d.title.trim() || (kind === 'respite' ? (d.sub === 'place' ? '去一個地方' : '做一件事') : c.newTitle) }
     setItems((l) => (isNew ? [...l, clean] : l.map((i) => (i.id === clean.id ? clean : i))))
+    if (isNew && (kind === 'memory' || kind === 'respite')) mindRef.current = countMind(kind)
     setD(clean); setSaved(true); setPop(true)
   }
   const addr = kind === 'places' || d.sub === 'place'
@@ -399,9 +400,15 @@ export function SkyEdit() {
       {!isNew && <button className={s.trash} onClick={() => setAsk(true)} aria-label="刪除"><TrashIcon width={22} height={22} /></button>}
       {ask && <DangerConfirm title={`要刪除「${d.title}」嗎？`} body={`刪除後，這個${c.unit}的內容將無法復原。`} yesLabel="刪除" onNo={() => setAsk(false)} onYes={() => { setItems((l) => l.filter((i) => i.id !== d.id)); nav(-1) }} />}
       {dialog}
-      {pop && <Pop text={isNew ? c.popup : '已修改完成！'} kind={kind} photo={kind === 'memory' ? d.img || undefined : undefined} fly={kind === 'memory' && hasContent(d)} onDone={() => nav(`/sky/${kind}`, { replace: true, state: { newId: d.id } })} />}
+      {pop && <Pop text={isNew ? c.popup : '已修改完成！'} kind={kind} photo={kind === 'memory' ? d.img || undefined : undefined} fly={kind === 'memory' && hasContent(d)} onDone={() => nav(`/sky/${kind}`, { replace: true, state: { newId: d.id, mind: mindRef.current ?? undefined } })} />}
       <BottomNav />
     </div>
   )
+}
+export function SkyCard() {
+  const { pid } = useParams()
+  const nav = useNavigate()
+  const st = useLocation().state as { source?: string; kind?: string; random?: boolean } | null
+  return <CardPage cat="mind" pid={pid ?? ''} source={st?.source ?? '心靈天空'} badge="心靈道具卡" homeLabel="回心靈天空" random={st?.random} onHome={() => nav(`/sky/${st?.kind ?? 'places'}`, { replace: true })} />
 }
 void park1; void park2

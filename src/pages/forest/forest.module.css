@@ -303,3 +303,13 @@
 .care .mmChips button { color: #6f6224; box-shadow: 0 1px 4px rgba(111, 98, 36, .14); }
 .care .mmCard { box-shadow: 0 4px 14px rgba(111, 98, 36, .14); }
 .care .mmCard img { background: #f7f1d6; }
+.recActs { display: inline-flex; gap: 2px; }
+.recAct { display: inline-flex; padding: 6px; color: #222; }
+/* 心靈道具卡（Figma 779:12252：薄荷綠） */
+.cardPg.mind { --cbg: linear-gradient(180deg, #fdf0e4 0%, #fff 45%, #eaf6f1 100%); --cacc: #9fd3c2; --cback: #9fd3c2; --cline: #fff; --ctxt: #2f6a58; --cpanel: #e6f4ee; --ctag: #d3ece2; --cglow: rgba(190, 235, 215, .6); }
+.mind .back1 .badge { background: #5b9c88; color: #fff; }
+.mind .back1 { color: #fff; }
+.mind .front .pic em { background: #cfe9de; color: #2f6a58; }
+.mind .face { box-shadow: 0 10px 28px rgba(60, 120, 100, .22); }
+.mind .cardBtns .o { color: #2b2622; }
+.mind .ok2 { background: #e6f4ee; }

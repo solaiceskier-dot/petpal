@@ -1,16 +1,17 @@
 import Props from './pages/props/Props'
-import { RiteHome, RiteLearn, RiteThink, RiteFind, RiteMap, RiteDetail, RiteWrite, RitePrep, RiteGo, RiteArrive, RiteCall, RiteRecord, RiteView, RiteCard, RiteHelp } from './pages/rite/Rite'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { RiteHome, RiteLearn, RiteThink, RiteFind, RiteMap, RiteDetail, RiteWrite, RitePrep, RiteArrive, RiteCall, RiteRecord, RiteView, RiteCard, RiteHelp } from './pages/rite/Rite'
+import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import Home from './pages/Home'
 import { ForestIntro, SkyIntro, SkyMenu } from './pages/Areas'
 import { ForestAssess, ForestMenu } from './pages/forest/Forest'
-import { HospitalDetail, MedArrive, MedCall, MedCard, MedFind, MedGo, MedHome, MedMap, MedPrep, MedRecord, MedView } from './pages/forest/Med'
-import { SkyEdit, SkyList } from './pages/sky/Sky'
+import { HospitalDetail, MedArrive, MedCall, MedCard, MedFind, MedHome, MedMap, MedPrep, MedRecord, MedView } from './pages/forest/Med'
+import { SkyCard, SkyEdit, SkyList } from './pages/sky/Sky'
 import Me from './pages/me/Me'
 import { OwnerForm, PetForm } from './pages/me/Forms'
 import { Account, Display, Help, MemorySave, Notify, Privacy } from './pages/me/Settings'
 import { KnowledgeArticle, KnowledgeList, LearnHome, ResourceDetail, ResourcesList, SavedPage, StoriesList, StoryArticle } from './pages/learn/Learn'
 
+const GoRedirect = () => { const { pid } = useParams(); const p = useLocation().pathname.replace(/\/go\/.*/, ''); return <Navigate to={`${p}/arrive/${pid}`} replace /> }
 export default function App() {
   return (
     <div className="phone">
@@ -18,6 +19,7 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/sky" element={<SkyIntro />} />
         <Route path="/sky/menu" element={<SkyMenu />} />
+        <Route path="/sky/card/:pid" element={<SkyCard />} />
         <Route path="/sky/:kind" element={<SkyList />} />
         <Route path="/sky/:kind/edit/:id" element={<SkyEdit />} />
         <Route path="/forest" element={<ForestIntro />} />
@@ -30,7 +32,7 @@ export default function App() {
         <Route path="/forest/med/map" element={<MedMap />} />
         <Route path="/forest/med/h/:hid" element={<HospitalDetail />} />
         <Route path="/forest/med/prep/:pid" element={<MedPrep />} />
-        <Route path="/forest/med/go/:pid" element={<MedGo />} />
+        <Route path="/forest/med/go/:pid" element={<GoRedirect />} />
         <Route path="/forest/med/arrive/:pid" element={<MedArrive />} />
         <Route path="/forest/med/record/:pid" element={<MedRecord />} />
         <Route path="/forest/med/view/:pid" element={<MedView />} />
@@ -40,7 +42,7 @@ export default function App() {
         <Route path="/forest/care/map" element={<MedMap />} />
         <Route path="/forest/care/h/:hid" element={<HospitalDetail />} />
         <Route path="/forest/care/prep/:pid" element={<MedPrep />} />
-        <Route path="/forest/care/go/:pid" element={<MedGo />} />
+        <Route path="/forest/care/go/:pid" element={<GoRedirect />} />
         <Route path="/forest/care/arrive/:pid" element={<MedArrive />} />
         <Route path="/forest/care/call/:pid" element={<MedCall />} />
         <Route path="/forest/care/record/:pid" element={<MedRecord />} />
@@ -54,7 +56,7 @@ export default function App() {
         <Route path="/forest/rite/h/:hid" element={<RiteDetail />} />
         <Route path="/forest/rite/write/:pid" element={<RiteWrite />} />
         <Route path="/forest/rite/prep/:pid" element={<RitePrep />} />
-        <Route path="/forest/rite/go/:pid" element={<RiteGo />} />
+        <Route path="/forest/rite/go/:pid" element={<GoRedirect />} />
         <Route path="/forest/rite/arrive/:pid" element={<RiteArrive />} />
         <Route path="/forest/rite/call/:pid" element={<RiteCall />} />
         <Route path="/forest/rite/record/:pid" element={<RiteRecord />} />

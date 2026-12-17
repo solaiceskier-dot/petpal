@@ -4,9 +4,12 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import TopBar from '../../components/TopBar'
 import BottomNav from '../../components/BottomNav'
 import Toast from '../../components/Toast'
+import { PencilIcon, TrashIcon, SaveCheckIcon } from '../../components/Icons'
 import Loading from '../../components/Loading'
 import { host } from '../../components/portal'
 import useLeaveGuard from '../../components/useLeaveGuard'
+import ArriveBanner from '../../components/ArriveBanner'
+import DangerConfirm from '../../components/DangerConfirm'
 import { useSeen } from '../../state/progress'
 import { useForestPet } from '../forest/data'
 import { awardProp, CATALOG, loadGot, peekProp } from '../props/catalog'
@@ -31,11 +34,11 @@ const ico = (k: keyof typeof I, size?: number) => <Ico d={I[k]} size={size} />
 
 const Pop = ({ children, onClose }: { children: ReactNode; onClose?: () => void }) => createPortal(<div className={m.backdrop} onClick={onClose}><div className={s.pop} onClick={(e) => e.stopPropagation()}>{children}</div></div>, host())
 
-function Shell({ title, children, onBack, harbor: h = false, noNav, bare }: { title?: string; children: ReactNode; onBack?: () => void; harbor?: boolean; noNav?: boolean; bare?: boolean }) {
+function Shell({ title, children, onBack, harbor: h = false, noNav, bare, right }: { title?: string; children: ReactNode; onBack?: () => void; right?: ReactNode; harbor?: boolean; noNav?: boolean; bare?: boolean }) {
   return (
     <div className={`${s.page} ${bare ? s.bare : ''}`}>
       {h && <img className={s.harbor} src={harbor} alt="" aria-hidden />}
-      <TopBar title={title ?? ''} bg="transparent" onBack={onBack} />
+      <TopBar title={title ?? ''} bg="transparent" onBack={onBack} right={right} />
       {children}
       {!noNav && <BottomNav />}
     </div>
@@ -63,7 +66,6 @@ function RiteHomeInner() {
   const [toast, setToast] = useState('')
   const answered = RQS.filter((q) => (st.ans[q.id] ?? []).length).length
   const want = tagsFromAnswers(st.ans)
-  const best = useMemo(() => [...RITE_ORGS].map((o) => ({ o, hit: want.filter((t) => o.tags.includes(t)) })).sort((a, b) => b.hit.length - a.hit.length)[0], [st.ans]) // eslint-disable-line
   const cont = () => nav(learnSeen || answered ? `${BASE}/think` : `${BASE}/learn`)
   const card = (o: RiteOrg, hit: string[]) => {
     const saved = st.plans.find((p) => p.oid === o.id)
@@ -89,9 +91,8 @@ function RiteHomeInner() {
           {RQS.map((q) => { const v = summary(st.ans, q); return <button key={q.id} className={`${s.tile} ${v ? s.has : ''}`} onClick={() => nav(`${BASE}/think?q=${q.id}`)}><small>{q.label}</small><b>{v || '還沒想好'}</b></button> })}
         </div>
       </section>
-      <h2 className={s.h2}>離你不遠的禮儀公司</h2>
+      <h2 className={s.h2}>收藏的禮儀公司</h2>
       {savedOrgs.map((x) => card(x.o, x.hit))}
-      {!st.plans.some((p) => p.oid === best.o.id) && card(best.o, best.hit)}
       <button className={s.dashBtn} onClick={() => nav(`${BASE}/find`)}>{ico('plus', 18)}尋找其他禮儀公司</button>
       <div style={{ height: 220 }} />
       {!introSeen && <Pop onClose={markIntro}><p className={s.introTx}>這裡會談到和{name}道別的準備。你可以只看一點點，隨時離開，選過的也都能改。</p><button className={s.popClose} onClick={markIntro}>知道了</button></Pop>}
@@ -361,7 +362,7 @@ export function RitePrep() {
       <div className={s.qs}>{plan.questions.map((q, i) => <div key={q.id} className={s.q}><em>{i + 1}</em><div><b>{q.cat}</b><p>{q.q}</p></div></div>)}</div>
       <button className={s.dashBtn} style={{ margin: '12px 20px 0' }} onClick={() => setAdding(true)}>{ico('plus', 18)}加上自己的問題</button>
       <div className={s.dock}>
-        <button className={s.o} onClick={() => { window.open(mapUrl(plan.name, plan.addr), '_blank', 'noopener'); nav(`${BASE}/go/${plan.id}`, { replace: true }) }}>{ico('nav', 18)}出發，開啟地圖</button>
+        <button className={s.o} onClick={() => { window.open(mapUrl(plan.name, plan.addr), '_blank', 'noopener'); nav(`${BASE}/arrive/${plan.id}`, { replace: true, state: { just: true } }) }}>{ico('nav', 18)}出發，開啟地圖</button>
         <button className={s.w} onClick={() => { setToast('已存起來，之後再去'); setTimeout(() => nav(BASE, { replace: true }), 900) }}>先存起來，改天再去</button>
       </div>
       {adding && <Pop onClose={() => setAdding(false)}><div className={s.diff}><h3>加上自己的問題</h3><textarea className={s.inp} rows={3} value={nq} onChange={(e) => setNq(e.target.value)} placeholder="例如：可以先參觀道別的空間嗎？" /><button className={s.o} onClick={() => { if (nq.trim()) patch(plan.id, (p) => ({ questions: [...p.questions, { id: uid(), cat: '我的問題', q: nq.trim(), checked: false, a: '' }] })); setNq(''); setAdding(false) }}>加入</button></div></Pop>}
@@ -371,26 +372,6 @@ export function RitePrep() {
 }
 
 // ───── 09 導航（連結 Google 地圖；到達以模擬）─────
-export function RiteGo() {
-  const nav = useNavigate()
-  const { pid } = useParams()
-  const { st } = useRiteCtx()
-  const plan = st.plans.find((p) => p.id === pid)
-  if (!plan) return null
-  return (
-    <div className={`${s.page} ${s.bare}`}>
-      <div className={s.navMap}><MapArt route /></div>
-      <div className={s.turn}>{ico('turn', 26)}<span><b>直走 200 公尺後右轉</b><small>進入 {plan.addr.replace(/^.{6}/, '').split(/\d/)[0] || '前方道路'}</small></span></div>
-      <div className={s.arrive}>
-        <div><span><b>{plan.name}</b><small>約 8 分鐘・1.8 公里</small></span><button onClick={() => nav(`${BASE}/arrive/${plan.id}`, { replace: true })}>到了</button></div>
-        <button className={s.skip} onClick={() => nav(BASE, { replace: true })}>今天不想去了，也沒關係</button>
-        <button className={s.skip} onClick={() => window.open(mapUrl(plan.name, plan.addr), '_blank', 'noopener')}>再開一次 Google 地圖</button>
-      </div>
-      <BottomNav />
-    </div>
-  )
-}
-
 // ───── 10／10a 到了之後・電話詢問：記下回答 ─────
 function QA({ plan, ph, patch }: { plan: RitePlan; ph: string; patch: (id: string, f: (p: RitePlan) => Partial<RitePlan>) => void }) {
   const setQ = (id: string, g: Partial<RitePlan['questions'][0]>) => patch(plan.id, (p) => ({ questions: p.questions.map((q) => (q.id === id ? { ...q, ...g } : q)) }))
@@ -405,11 +386,14 @@ export function RiteArrive() {
   const { pid } = useParams()
   const { name, st, patch } = useRiteCtx()
   const plan = st.plans.find((p) => p.id === pid)
+  const loc = useLocation()
+  const [banner, setBanner] = useState(() => !!(loc.state as { just?: boolean } | null)?.just)
   useEffect(() => { if (plan && !plan.questions.length) patch(plan.id, { questions: makeRiteQuestions(plan.notes, name) }) }, [plan?.id]) // eslint-disable-line
   if (!plan) return null
   return (
     <Shell onBack={() => nav(BASE, { replace: true })} noNav={false}>
-      <div className={s.where}><span className={s.liIc}>{ico('pin')}</span><span><small>你到了，先深呼吸一下</small><b>{plan.name}</b></span></div>
+      {banner && <ArriveBanner name={plan.name} color="#3a6070" bg="#eaf1f4" onClick={() => { setBanner(false); nav(loc.pathname, { replace: true, state: null }); nav(`${BASE}/card/${plan.id}`, { state: { from: 'arrive' } }) }} />}
+      {!banner && <div className={s.where}><span className={s.liIc}>{ico('pin')}</span><span><small>你到了，先深呼吸一下</small><b>{plan.name}</b></span></div>}
       <h3 className={s.aiH}>{ico('doc', 16)}想記的時候再記就好</h3>
       <QA plan={plan} ph="你的感覺／對方的回答" patch={patch} />
       <div style={{ height: 150 }} />
@@ -467,9 +451,11 @@ export function RiteRecord() {
       {done && (
         <Pop>
           <h3 className={s.popH}>今天做到這裡，就很好了</h3>
-          <p className={s.popP}>你為{pet?.name ?? '毛孩'}多準備了一件事。我們也幫你收好了一張卡，想看的時候再打開。</p>
-          <button className={s.o} onClick={() => nav(`${BASE}/card/${plan.id}`, { replace: true })}>現在看看</button>
-          <button className={s.w} onClick={() => { award(); nav(BASE, { replace: true }) }}>先收著，去陪{name}</button>
+          <p className={s.popP}>你為{pet?.name ?? '毛孩'}多準備了一件事。{peekProp('rite', plan.id) ? '' : '我們也幫你收好了一張卡，想看的時候再打開。'}</p>
+          {peekProp('rite', plan.id)
+            ? <button className={s.o} onClick={() => nav(BASE, { replace: true })}>回禮儀規劃</button>
+            : <><button className={s.o} onClick={() => nav(`${BASE}/card/${plan.id}`, { replace: true })}>現在看看</button>
+              <button className={s.w} onClick={() => { award(); nav(BASE, { replace: true }) }}>先收著，去陪{name}</button></>}
         </Pop>
       )}
     </Shell>
@@ -480,16 +466,34 @@ export function RiteRecord() {
 export function RiteView() {
   const nav = useNavigate()
   const { pid } = useParams()
-  const { st } = useRiteCtx()
+  const { st, patch } = useRiteCtx()
   const plan = st.plans.find((p) => p.id === pid)
-  if (!plan) return null
+  const [edit, setEdit] = useState(false)
+  const [d, setD] = useState<RitePlan | null>(plan ?? null)
+  const [askDel, setAskDel] = useState(false)
+  const keys = ['feeling', 'help', 'fee', 'contract', 'thoughts'] as const
+  const dirty = !!plan && !!d && edit && (keys.some((k) => d[k] !== plan[k]) || d.questions.some((q, i) => q.a !== plan.questions[i]?.a))
+  const { requestLeave, dialog } = useLeaveGuard(dirty, () => nav(-1))
+  if (!plan || !d) return null
+  const set = (x: Partial<RitePlan>) => setD((o) => (o ? { ...o, ...x } : o))
+  const save = () => { patch(plan.id, { feeling: d.feeling, help: d.help, fee: d.fee, contract: d.contract, thoughts: d.thoughts, questions: d.questions }); setEdit(false) }
+  const del = () => { patch(plan.id, { feeling: '', help: '', fee: '', contract: '', thoughts: '', visits: 0, questions: plan.questions.map((q) => ({ ...q, checked: false, a: '' })) }); nav(BASE, { replace: true }) }
   const row = (k: string, v: string) => <><label>{k}</label><div className={s.val}>{v || '—'}</div></>
+  const inp = (k: string, key: 'help' | 'fee' | 'contract' | 'thoughts') => <><label>{k}</label><textarea className={s.inp} rows={2} value={d[key]} onChange={(e) => set({ [key]: e.target.value })} /></>
+  const act = edit
+    ? <button className={s.recAct} onClick={save} aria-label="儲存"><SaveCheckIcon /></button>
+    : <span className={s.recActs}><button className={s.recAct} onClick={() => { setD(plan); setEdit(true) }} aria-label="修改"><PencilIcon width={20} height={20} /></button><button className={s.recAct} onClick={() => setAskDel(true)} aria-label="刪除"><TrashIcon width={22} height={22} /></button></span>
   return (
-    <Shell title={`${plan.name}的紀錄`} onBack={() => nav(-1)} noNav={false}>
-      <section className={s.form}>{row('感覺', plan.feeling)}{row('可以幫忙的事', plan.help)}{row('費用範圍', plan.fee)}{row('合約', plan.contract)}{row('我的想法', plan.thoughts)}</section>
+    <Shell title={`${plan.name}的紀錄`} onBack={requestLeave} noNav={false} right={act}>
+      <section className={s.form}>
+        {edit ? <><label>感覺</label><div className={s.feels} style={{ margin: 0 }}>{FEELINGS.map((x) => <button key={x} className={d.feeling === x ? s.on : ''} onClick={() => set({ feeling: d.feeling === x ? '' : x })}>{x}</button>)}</div>{inp('可以幫忙的事', 'help')}{inp('費用範圍', 'fee')}{inp('合約', 'contract')}{inp('我的想法', 'thoughts')}</>
+          : <>{row('感覺', plan.feeling)}{row('可以幫忙的事', plan.help)}{row('費用範圍', plan.fee)}{row('合約', plan.contract)}{row('我的想法', plan.thoughts)}</>}
+      </section>
       <h3 className={s.aiH}>{ico('doc', 16)}提問與回答</h3>
-      {plan.questions.map((q) => <div key={q.id} className={s.qa} style={{ margin: '0 20px 10px' }}><b>{q.checked ? '☑' : '☐'} {q.cat}</b><p>{q.q}</p><div className={s.val}>{q.a || '（尚未記錄）'}</div></div>)}
+      {(edit ? d : plan).questions.map((q, i) => <div key={q.id} className={s.qa} style={{ margin: '0 20px 10px' }}><b>{q.checked ? '☑' : '☐'} {q.cat}</b><p>{q.q}</p>{edit ? <textarea className={s.inp} rows={2} value={q.a} onChange={(e) => set({ questions: d.questions.map((x, k) => (k === i ? { ...x, a: e.target.value } : x)) })} /> : <div className={s.val}>{q.a || '（尚未記錄）'}</div>}</div>)}
       <div style={{ height: 120 }} />
+      {dialog}
+      {askDel && <DangerConfirm title="要刪除這份紀錄嗎？" body="拜訪紀錄與提問回答會被清空，無法復原。" yesLabel="刪除" onNo={() => setAskDel(false)} onYes={del} />}
     </Shell>
   )
 }
@@ -497,6 +501,8 @@ export function RiteView() {
 // ───── 12／13 收好的卡・道具卡內容 ─────
 export function RiteCard() {
   const nav = useNavigate()
+  const fromArrive = (useLocation().state as { from?: string } | null)?.from === 'arrive'
+  const home = () => nav(fromArrive ? `${BASE}/arrive/${pid}` : BASE, { replace: true })
   const { pid } = useParams()
   const { name, st } = useRiteCtx()
   const plan = st.plans.find((p) => p.id === pid)
@@ -511,11 +517,11 @@ export function RiteCard() {
     setLight(true)
     timers.current.push(window.setTimeout(() => { setGot(awardProp('rite', plan?.name ?? '禮儀公司', pid ?? '') ?? CATALOG.rite[CATALOG.rite.length - 1]); setFlip(true) }, 1100))
   }
-  const stash = () => { awardProp('rite', plan?.name ?? '禮儀公司', pid ?? ''); nav(BASE, { replace: true }) }
+  const stash = () => { awardProp('rite', plan?.name ?? '禮儀公司', pid ?? ''); home() }
   const prop = got ?? CATALOG.rite[0]
   return (
     <div className={`${s.page} ${s.cardPg} ${light ? s.lit : ''}`}>
-      <TopBar title="" bg="transparent" onBack={() => (flip ? nav(BASE, { replace: true }) : stash())} />
+      <TopBar title="" bg="transparent" onBack={() => (flip ? home() : stash())} />
       {!flip ? <div className={s.cHead}><h2>為{name}收好的<br />一張道具卡</h2><p>準備好的時候，再輕輕翻開</p></div>
         : <div className={s.cHead}><h2>{prop.name}</h2><span className={s.inBox}>{ico('check', 14)}已放進道具箱</span></div>}
       <div className={s.stage}>
@@ -529,7 +535,7 @@ export function RiteCard() {
       </div>
       <div className={s.dock}>
         {!flip ? <><button className={s.o} onClick={open}>輕輕翻開</button><button className={s.w} onClick={stash}>先放進道具箱</button></>
-          : <><button className={s.o} onClick={() => nav(BASE, { replace: true })}>回禮儀規劃</button><button className={s.w} onClick={() => nav('/props')}>去道具箱看看</button></>}
+          : <><button className={s.o} onClick={home}>{fromArrive ? '回到記錄' : '回禮儀規劃'}</button><button className={s.w} onClick={() => nav('/props')}>去道具箱看看</button></>}
       </div>
       <BottomNav />
     </div>

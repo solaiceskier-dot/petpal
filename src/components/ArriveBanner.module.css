@@ -1,0 +1,7 @@
+.bn { position: absolute; left: 12px; right: 12px; top: 14px; z-index: 200; display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-radius: 22px; background: #fff; text-align: left; box-shadow: 0 8px 24px rgba(40, 60, 50, .22); animation: drop .45s cubic-bezier(.2, .9, .3, 1) both; }
+.bn i { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; }
+.bn span { display: flex; flex-direction: column; min-width: 0; }
+.bn small { font-size: 12px; line-height: 18px; color: #6a645b; }
+.bn b { font-size: 17px; line-height: 24px; color: #2b2622; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bn:active { transform: scale(.98); }
+@keyframes drop { from { opacity: 0; transform: translateY(-30px) } to { opacity: 1; transform: none } }

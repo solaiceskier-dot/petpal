@@ -11,7 +11,7 @@
 .body { margin: 0; max-width: 300px; font-size: 14px; line-height: 24px; word-break: normal; line-break: strict; text-wrap: balance; }
 .lead { margin: 26px 0 8px; font-size: 14px; line-height: 24px; }
 .bullet { margin: 8px 0 0; font-size: 14px; font-weight: 700; line-height: 22px; max-width: 320px; word-break: normal; line-break: strict; text-wrap: balance; }
-.enter { margin-top: 34px; align-self: stretch; width: 100%; height: 46px; border-radius: 23px; background: var(--orange); color: #222; font-size: 16px; font-weight: 700; box-shadow: 0 4px 12px rgba(0, 0, 0, .18); transition: transform .12s, filter .15s; }
+.enter { margin-top: 34px; align-self: stretch; width: 100%; height: 46px; border-radius: 23px; background: #fff; color: #222; font-size: 16px; font-weight: 700; box-shadow: 0 4px 12px rgba(0, 0, 0, .18); transition: transform .12s, filter .15s; }
 .enter:hover { filter: brightness(1.04); }
 .enter:active { transform: scale(.98); }
 .in { opacity: 0; transform: translateY(8px); animation: rise .55s ease both; }
