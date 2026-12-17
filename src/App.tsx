@@ -2,7 +2,7 @@ import { Route, Routes } from 'react-router-dom'
 import Home from './pages/Home'
 import { ForestIntro, SkyIntro, SkyMenu } from './pages/Areas'
 import { ForestAssess, ForestMenu, ForestPet, ForestStatus } from './pages/forest/Forest'
-import { HospitalDetail, MedArrive, MedCard, MedFind, MedGo, MedHome, MedMap, MedPrep, MedRecord, MedView } from './pages/forest/Med'
+import { HospitalDetail, MedArrive, MedCall, MedCard, MedFind, MedGo, MedHome, MedMap, MedPrep, MedRecord, MedView } from './pages/forest/Med'
 import { SkyEdit, SkyList } from './pages/sky/Sky'
 import Me from './pages/me/Me'
 import { OwnerForm, PetForm } from './pages/me/Forms'
@@ -33,6 +33,17 @@ export default function App() {
         <Route path="/forest/med/record/:pid" element={<MedRecord />} />
         <Route path="/forest/med/view/:pid" element={<MedView />} />
         <Route path="/forest/med/card/:pid" element={<MedCard />} />
+        <Route path="/forest/care" element={<MedHome />} />
+        <Route path="/forest/care/find" element={<MedFind />} />
+        <Route path="/forest/care/map" element={<MedMap />} />
+        <Route path="/forest/care/h/:hid" element={<HospitalDetail />} />
+        <Route path="/forest/care/prep/:pid" element={<MedPrep />} />
+        <Route path="/forest/care/go/:pid" element={<MedGo />} />
+        <Route path="/forest/care/arrive/:pid" element={<MedArrive />} />
+        <Route path="/forest/care/call/:pid" element={<MedCall />} />
+        <Route path="/forest/care/record/:pid" element={<MedRecord />} />
+        <Route path="/forest/care/view/:pid" element={<MedView />} />
+        <Route path="/forest/care/card/:pid" element={<MedCard />} />
         <Route path="/me" element={<Me />} />
         <Route path="/me/owner" element={<OwnerForm />} />
         <Route path="/me/pet/:petId" element={<PetForm />} />

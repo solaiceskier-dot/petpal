@@ -241,3 +241,7 @@
 .sugg button b { font-size: 14px; line-height: 22px; color: #222; }
 .sugg button em { font-style: normal; font-size: 11px; line-height: 16px; color: var(--muted); word-break: break-word; }
 .sugg button i { font-style: normal; font-size: 20px; color: var(--brown); }
+
+/* 長照：依評估推薦 */
+.recH { margin: 6px 20px 10px; font-size: 14px; font-weight: 700; }
+.fit { margin-left: 8px; padding: 1px 8px; border-radius: 10px; background: #fcefe2; font-size: 11px; font-style: normal; font-weight: 600; color: var(--brown); vertical-align: 2px; }

@@ -101,7 +101,7 @@ function ForestMenuInner() {
         <button className={`${s.bigBtn} ${s.fill1}`} onClick={() => nav('/forest/assess')}>{first ? '開始填寫' : '填寫量表'}</button>
         <div className={s.fnList}>
           <button className={`${s.bigBtn} ${s.m1}`} onClick={() => nav('/forest/med')}>醫療</button>
-          <button className={`${s.bigBtn} ${s.m2}`} onClick={() => setToast('長照機構尚未開放')}>長照</button>
+          <button className={`${s.bigBtn} ${s.m2}`} onClick={() => nav('/forest/care')}>長照</button>
           <button className={`${s.bigBtn} ${s.m3}`} onClick={() => setToast('禮儀機構尚未開放')}>禮儀</button>
         </div>
       </div>
