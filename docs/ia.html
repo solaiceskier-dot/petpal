@@ -1,0 +1,60 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><title>毛孩小旅圖 IA 資訊架構圖</title>
+<style>
+body{margin:0;padding:32px;background:#faf6ee;font:14px/1.5 "Noto Sans TC","PingFang TC",sans-serif;color:#2b2622;width:1500px}
+h1{margin:0 0 4px;font-size:26px}p.sub{margin:0 0 24px;color:#6a645b}
+.root{display:block;width:260px;margin:0 auto 18px;padding:10px;text-align:center;background:#f68b45;color:#fff;font-weight:700;border-radius:12px}
+.bar{height:2px;background:#d9cfbf;margin:0 150px 14px}
+.cols{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;align-items:start}
+.col{background:#fff;border-radius:14px;padding:12px;box-shadow:0 2px 8px rgba(0,0,0,.06);border-top:6px solid var(--c)}
+.col>h2{margin:0 0 2px;font-size:17px;color:var(--c)}.col>small{color:#8a8178;display:block;margin-bottom:8px}
+ul{list-style:none;margin:0;padding-left:14px;border-left:2px solid #eadfcd}li{margin:4px 0;position:relative}
+li::before{content:'';position:absolute;left:-14px;top:11px;width:10px;height:2px;background:#eadfcd}
+li b{font-weight:700}li span{color:#8a8178;font-size:12px}
+.tag{display:inline-block;font-size:11px;padding:0 6px;border-radius:8px;background:#f0e6d2;margin-left:4px}
+.foot{margin-top:20px;padding:12px 16px;background:#fff;border-radius:12px;color:#6a645b}
+.nav{display:flex;gap:10px;justify-content:center;margin:0 0 14px}.nav i{font-style:normal;padding:4px 16px;border-radius:14px;background:#f3ede3;border:1px solid #d9cfbf}
+</style>
+<h1>毛孩小旅圖｜資訊架構圖（IA）</h1>
+<p class="sub">Version 2 prototype・行動版優先・資料皆存 localStorage・以路由（HashRouter）整理</p>
+<span class="root">毛孩小旅圖 App</span>
+<div class="nav"><i>底部導覽：主頁 /</i><i>學習 /learn</i><i>個人 /me</i></div>
+<div class="bar"></div>
+<div class="cols">
+
+<div class="col" style="--c:#f68b45"><h2>主頁 /</h2><small>旅圖場景</small><ul>
+<li><b>心靈天空</b> <span>/sky</span><ul>
+<li>引言 /sky</li><li>選單 /sky/menu</li>
+<li>記憶 <span>/sky/memory</span><ul><li>新增／修改 edit/:id</li></ul></li>
+<li>地點 <span>/sky/places</span><ul><li>新增／修改 edit/:id</li></ul></li>
+<li>喘息旅程 <span>/sky/respite</span><ul><li>做一件事／去一個地方／自訂 edit/:id</li></ul></li></ul></li>
+<li><b>規劃森林</b> <span>/forest</span> <small>(下一欄)</small></li>
+<li><b>道具箱</b> <span>/props</span><ul><li>醫療／長照／禮儀 三分頁</li><li>道具卡詳情、未取得提示</li><li>前往對應規劃</li></ul></li>
+<li>我的旅程（旅圖任務）</li></ul></div>
+
+<div class="col" style="--c:#6a8f4e"><h2>規劃森林 /forest</h2><small>引言→選單</small><ul>
+<li>選擇毛孩 /forest/pet</li>
+<li>目前狀態 /forest/status</li>
+<li>生活品質評估 /forest/assess</li>
+<li><b>功能選單</b> /forest/menu<ul>
+<li><b>醫療</b> /forest/med <ul><li>找院所 find</li><li>地圖 map</li><li>院所詳情 h/:id</li><li>準備 prep → 出發 go → 抵達 arrive</li><li>紀錄 record → 檢視 view</li><li>獲得道具卡 card</li></ul></li>
+<li><b>長照</b> /forest/care <ul><li>同醫療流程＋電話諮詢 call</li></ul></li>
+<li><b>禮儀</b> /forest/rite <ul><li>了解 learn／想一想 think</li><li>找禮儀公司 find／map／h/:id</li><li>寫下想問的 write</li><li>準備 prep／出發 go／抵達 arrive／電話 call</li><li>紀錄 record／檢視 view／道具卡 card</li><li>現在就需要協助 help</li></ul></li></ul></li></ul></div>
+
+<div class="col" style="--c:#3a6070"><h2>禮儀規劃細節</h2><small>/forest/rite/*</small><ul>
+<li>首頁（首次進入說明）</li><li>學習：禮儀公司能幫什麼</li><li>想一想 4 題 → 摘要標籤</li>
+<li>找禮儀公司（依標籤配對 3 間）</li><li>公司詳情→寫下想問的</li><li>前往：路線地圖</li><li>抵達→電話／現場記錄</li>
+<li>記錄「今天做到這裡就很好」</li><li>道具卡（禮儀）→ 道具箱</li><li>求助 → 心靈天空・喘息旅程</li></ul></div>
+
+<div class="col" style="--c:#8a6d3b"><h2>學習 /learn</h2><small>內容中心</small><ul>
+<li>學習首頁 /learn</li><li>我的收藏 /learn/saved</li>
+<li>知識 /learn/knowledge<ul><li>文章 :id</li></ul></li>
+<li>故事 /learn/stories<ul><li>文章 :id</li></ul></li>
+<li>資源 /learn/resources<ul><li>詳情 :id</li></ul></li></ul></div>
+
+<div class="col" style="--c:#7a5a8a"><h2>個人 /me</h2><small>設定與毛孩資料</small><ul>
+<li>飼主資料 /me/owner</li><li>毛孩資料 /me/pet/:petId</li><li>帳號 /me/account</li><li>通知 /me/notify</li>
+<li>顯示 /me/display</li><li>隱私 /me/privacy</li><li>記憶儲存 /me/memory</li><li>說明 /me/help</li></ul></div>
+</div>
+<div class="foot"><b>跨區連結</b>：主頁→各分區；道具箱「前往規劃」→ /forest/med｜care｜rite；規劃流程「獲得道具卡」→ 道具箱；禮儀求助→心靈天空喘息旅程；評估表→長照推薦機構。<br>
+<b>全域規則</b>：底部導覽固定；未知路徑回主頁；資料僅存 localStorage（前綴 petpal:v2:），AI 功能為模擬。</div>
+</html>
